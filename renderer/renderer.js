@@ -173,6 +173,8 @@ const MODS = [
   ['comps', 'Comps', () => ({ x: W() / 2 - 300, y: 90, w: 600, h: 600, vis: false })],
   ['hist', 'History', () => ({ x: W() / 2 - 180, y: 140, w: 360, h: 260, vis: false })],
   ['diag', 'Diagnostics', () => ({ x: W() / 2 - 200, y: 120, w: 400, h: 380, vis: false })]];
+const FRAMEONLY = new Set(['ctr']);
+const setOp = (m, id, v) => { if (FRAMEONLY.has(id)) { m.classList.add('fa'); m.style.opacity = 1; m.style.setProperty('--fo', v); } else m.style.opacity = v; };
 const geom = id => ({ vis: true, ...MODS.find(m => m[0] === id)[2](), ...(cfg.mods[id] || {}) });
 const setG = (id, p) => { cfg.mods[id] = { ...(cfg.mods[id] || {}), ...p }; save(); };
 function build() {
@@ -193,7 +195,7 @@ function layout() {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
     if (id !== 'dock') { m.style.width = g.w + 'px'; m.style.height = g.col ? 'auto' : g.h + 'px'; }
-    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && id !== 'pool'); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; m.style.opacity = g.a ?? cfg.a;
+    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && id !== 'pool'); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
     if (id === 'comps' && g.vis && !wvOn) { wvOn = true; m.querySelector('.mc').innerHTML = '<webview id="wv" src="https://hsreplay.net/battlegrounds/comps/" partition="persist:hsr" useragent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" allowpopups></webview>'; }
   }
@@ -218,7 +220,7 @@ function render() {
     const m = $('#m-' + id); if (m.hidden || m.classList.contains('col')) continue;
     const c = m.querySelector('.mc'), y = c.scrollTop; c.innerHTML = R[id](); c.scrollTop = y;
   }
-  for (const [id] of MODS) { const m = $('#m-' + id); m.style.opacity = geom(id).a ?? cfg.a; m.dataset.theme = geom(id).theme || cfg.theme || 'tavern'; }
+  for (const [id] of MODS) { const m = $('#m-' + id); setOp(m, id, geom(id).a ?? cfg.a); m.dataset.theme = geom(id).theme || cfg.theme || 'tavern'; }
   drawZones(); drawLabels();
   const st = $('#st'); if (st) st.textContent = S && S.isBG ? `T${Math.ceil(S.turn / 2)}` : 'no BG game';
 }
@@ -342,7 +344,7 @@ document.addEventListener('input', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.z) { cfg.zone[t.dataset.z] = +t.value; save(); drawZones(); }
-  else if (t.dataset.mo) { setG(t.dataset.mo, { a: t.value / 100 }); $('#m-' + t.dataset.mo).style.opacity = t.value / 100; }
+  else if (t.dataset.mo) { setG(t.dataset.mo, { a: t.value / 100 }); setOp($('#m-' + t.dataset.mo), t.dataset.mo, t.value / 100); }
 });
 addEventListener('resize', () => layout());
 
