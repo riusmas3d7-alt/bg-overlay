@@ -38,7 +38,7 @@ const dots = rs => (rs || []).map(r => `<i class="td" style="--rc:${RC[r] || ''}
 const pinId = id => String(id).replace(/_G$/, '');
 const inShop = id => !!(S && S.shop && S.shop.includes(pinId(id)));
 const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name || '').replace(/^Timewarped\s+/i, ''), `<div class="mr ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} ${ROWPIN && cfg.pins.includes(pinId(id)) ? 'pinned' : ''} ${ROWPIN && inShop(id) ? 'shop' : ''}" style="--rc:${o.rc || '#8c6a47'};--bg:url(${art(id)})" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
-  `${o.cost ? `<i class="c">${o.cost}</i>` : ''}<span class="nm">${esc(o.name)}</span>${o.st ? `<b class="sv">${o.st}</b>` : ''}${o.kw ? `<u>${o.kw}</u>` : ''}${dots(o.races)}${ROWPIN ? `<button class="pin" data-pin="${esc(pinId(id))}" title="Pin: highlight when it shows up in the tavern">📌</button>` : ''}<i class="ar"></i></div>`);
+  `${o.cost ? `<i class="c">${o.cost}</i>` : ''}<span class="nm">${esc(o.name)}</span>${o.st ? `<b class="sv">${o.st}</b>` : ''}${o.kw ? `<u>${o.kw}</u>` : ''}${ROWPIN ? `<button class="pin" data-pin="${esc(pinId(id))}" title="Pin: highlight when it shows up in the tavern">📌</button>` : ''}<i class="ar"></i></div>`);
 const tierBlock = (t, items) => `<div class="tier"><span class="star t${t}">★ ${t}</span>Tier ${t}</div><div class="list">${items}</div>`;
 const byName = (a, b) => a.name.localeCompare(b.name);
 function byTier(items, fn, maxT, cmp = byName) {
@@ -125,7 +125,8 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
     em.set(nm, o);
   }
   const ef = [...em.values()].filter(o => o.hasN === 2 || o.n > 0).map(({ ic, nm, n, a, b, hasN, tip }) => `<div class="ct" ${ic && ic.id ? `data-card="${esc(ic.id)}" data-cn="${esc(ic.cname || '')}"` : ''} data-name="${esc(nm)}" data-tip="${esc(tip)}">${ic && ic.id ? th(ic.id, { name: nm, cname: ic.cname }) : `<span class="ic">${(EMO.find(x => x[0].test(nm)) || [0, '✦'])[1]}</span>`}<span>${esc(nm)}</span><b>${hasN === 2 ? '+' + a + (b ? '/+' + b : '') : '×' + n}</b></div>`);
-  return rows.concat(ef).join('') || '<div class="dim">Nothing changed yet.</div>';
+  const tg = sh.filter(i => i.tag && S.nums && (S.nums[i.tag] || 0) >= 1).map(i => `<div class="ct" ${i.id ? `data-card="${esc(i.id)}" data-cn="${esc(i.cname || '')}"` : ''} data-name="${esc(i.label)}">${i.id ? th(i.id, { name: i.label, cname: i.cname }) : '<span class="ic">💀</span>'}<span>${esc(i.label)}</span><b>+${S.nums[i.tag]}</b></div>`);
+  return rows.concat(ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
 function hovBody() {
@@ -144,10 +145,11 @@ function pinBody() {
 }
 const pct = x => Math.round(x * 100);
 function fightBody() {
-  const f = S && S.fight; if (!f || !f.res) return '';
+  const f = S && S.fight; if (S && S.phase === 'combat' && (!f || !f.res)) return '<div class="dim">Combat: waiting for the first attack…</div>';
+  if (!f || !f.res) return '';
   const r = f.res, fmt = l => l.length ? l.map(([d, p]) => `<span><b>${d}</b> <i>${pct(p)}%</i></span>`).join('') : '<span class="dim">—</span>';
-  return `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>` +
-    `<div class="fbar"><i class="fw" style="width:${pct(r.win)}%">${r.win >= .08 ? 'Win ' + pct(r.win) + '%' : ''}</i><i class="ft" style="width:${pct(r.tie)}%">${r.tie >= .12 ? pct(r.tie) + '%' : ''}</i><i class="fl" style="width:${pct(r.loss)}%">${r.loss >= .08 ? 'Loss ' + pct(r.loss) + '%' : ''}</i></div>`;
+  return `<div class="fbar"><i class="fw" style="width:${pct(r.win)}%">${r.win >= .08 ? 'Win ' + pct(r.win) + '%' : ''}</i><i class="ft" style="width:${pct(r.tie)}%">${r.tie >= .12 ? pct(r.tie) + '%' : ''}</i><i class="fl" style="width:${pct(r.loss)}%">${r.loss >= .08 ? 'Loss ' + pct(r.loss) + '%' : ''}</i></div>` +
+    `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`;
 }
 const R = { pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, hov: hovBody, opp: oppBody, diag: diagBody };
 
@@ -158,7 +160,7 @@ const MODS = [
   ['pool', 'Pool', () => ({ x: W() - 390, y: 60, w: 370, h: Math.min(H() - 120, 660) })],
   ['ctr', 'Counters', () => ({ x: W() - 650, y: 60, w: 250, h: 160 })],
   ['hov', 'Opponent', () => ({ x: W() - 650, y: 240, w: 250, h: 430 })],
-  ['fight', 'Fight', () => ({ x: W() - 650, y: Math.max(60, H() - 140), w: 250, h: 100 })],
+  ['fight', 'Fight', () => ({ x: W() - 650, y: Math.max(60, H() - 190), w: 250, h: 150 })],
   ['pin', 'Pinned', () => ({ x: W() - 390 - 210, y: 60, w: 200, h: 200, vis: false })],
   ['opp', 'Opponents', () => ({ x: 10, y: 110, w: 290, h: Math.min(H() - 170, 560), vis: false })],
   ['cal', 'Zones', () => ({ x: W() / 2 - 150, y: 130, w: 300, h: 250, vis: false })],

@@ -78,6 +78,10 @@ function loadIcons(cards, hs) {
   }
   const out = cfg.map(e => {
     let id = e.id || '', cname = e.names && e.names[0] || '';
+    if (!id && e.pool && cards && cards.pool) { // e.g. the tier-1 Undead tavern minion
+      const re = e.pool.re ? new RegExp(e.pool.re, 'i') : null, l = cards.pool.filter(x => x.tier === e.pool.tier && (x.races || []).includes(e.pool.race));
+      const c = (re && l.find(x => re.test(x.name))) || l[0]; if (c) { id = c.id; cname = c.name; }
+    }
     for (const n of e.names || []) {
       if (id) break;
       const c = cards && cards.find(n), k = n.toLowerCase();
@@ -85,7 +89,7 @@ function loadIcons(cards, hs) {
       if (hs && !hid) { const kk = [...hs.byName.keys()].find(x => x.includes(k)); if (kk) { hid = hs.byName.get(kk); hn = kk; } }
       if (c) { id = c.id; cname = c.name; } else if (hid) { id = hid; cname = hn; }
     }
-    const b = { match: e.match, show: !!e.show, label: e.label };
+    const b = { match: e.match || '^NO_MATCH_TAG$', show: !!e.show, label: e.label, tag: e.tag || '' };
     return id ? { ...b, id, cname } : { ...b, missing: e.names || [] };
   });
   note('Icons: ' + out.map(i => `${i.label || i.match}=${i.id ? i.id + ' (' + i.cname + ')' : 'MISSING'}`).join(', '));
@@ -118,6 +122,7 @@ function schedule() {
     for (const h of s.heroes) if (!h.local && h.pname) { const n = h.pname.replace(/#\d+$/, ''); lookup(n); h.mmr = ratings.get(n.toLowerCase()); }
     try {
       const f = s.fightRaw; s.fight = null;
+      s.diag.fightWhy = { phase: s.phase, combatNo: s.combatNo, raw: f ? { no: f.no, mine: f.mine.length, theirs: f.theirs.length } : null };
       if (s.phase === 'combat' && f && f.no === s.combatNo && f.mine.length && f.theirs.length) {
         const h = s.heroes.find(x => x.pid === f.pid), hp = { mine: s.tavernTier || 0, theirs: h ? h.tier || 0 : 0 };
         const key = f.no + '|' + f.pid + JSON.stringify([f.mine, f.theirs]) + JSON.stringify(hp);

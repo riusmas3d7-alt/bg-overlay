@@ -67,5 +67,17 @@
   ],
   "label": "Spell boost",
   "show": true
+ },
+ {
+  "match": "^NO_MATCH_TAG$",
+  "tag": "",
+  "names": [],
+  "pool": {
+   "race": "UNDEAD",
+   "tier": 1,
+   "re": "skelet|bone|risen"
+  },
+  "label": "Undead atk",
+  "show": true
  }
 ]

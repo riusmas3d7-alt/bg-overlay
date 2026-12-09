@@ -181,7 +181,7 @@ class Tracker {
       if (/REFRESH|REROLL/i.test(g.name)) (this.enchSample = this.enchSample || []).length < 6 && this.enchSample.push({ id: e.cardId, tags: e.tags });
     }
     return { isBG: this.isBG, phase: this.phase, turn: this.turn, tavernTier: lh ? +lh.tags.PLAYER_TECH_LEVEL || 0 : 0,
-      nextOpp: this.nextOpp, combatNo: this.combatNo, heroes, boosts, enchants: [...grp.values()].map(g => ({ ...g, count: g.count - ((this.enchBase || {})[g.id] || 0) })).filter(g => g.count > 0 || /REFRESH/i.test(g.id)), seen: [...this.seen], tribes: [...this.tribes], shop: this.shop(), fightRaw: this.fight, myBoard: this.phase === 'combat' ? null : this.myBoard(),
+      nextOpp: this.nextOpp, combatNo: this.combatNo, nums: Object.fromEntries(Object.entries(pe ? pe.tags : {}).filter(([k]) => /^\d+$/.test(k)).map(([k, v]) => [k, +v || 0])), heroes, boosts, enchants: [...grp.values()].map(g => ({ ...g, count: g.count - ((this.enchBase || {})[g.id] || 0) })).filter(g => g.count > 0 || /REFRESH/i.test(g.id)), seen: [...this.seen], tribes: [...this.tribes], shop: this.shop(), fightRaw: this.fight, myBoard: this.phase === 'combat' ? null : this.myBoard(),
       diag: { lines: this.lines, entities: this.ents.size, isBG: this.isBG, localPid: lp, step: this.step, turn: this.turn,
         phase: this.phase, nextOpp: this.nextOpp, boardsStored: this.boards.size,
         enchAll: this.enchAll, enchBase: this.enchBase, enchSample: this.enchSample, shopCount: this.shop().length,
