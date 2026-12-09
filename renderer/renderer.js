@@ -153,10 +153,10 @@ function fightBody() {
     `<div class="fleg"><span class="w">Win <b>${pct(r.win)}%</b></span><span class="t">Draw <b>${pct(r.tie)}%</b></span><span class="l">Loss <b>${pct(r.loss)}%</b></span></div>` +
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
-const HIST = [
-  [27, 'Tavern-tier logos taken from the game art; slimmer tier bar in Pool; lighter minion names'],
-  [26, 'Fight: Draw probability shown next to Win / Loss'],
-  [25, 'Opponent pseudos shown above hero portraits (no hero names); History tab redesigned']];
+const HIST = [ // keep only the 3 latest builds, newest first
+  [34, 'History tab now lists the latest updates (it was stuck on v27)'],
+  [33, 'Pool: minion names and row backgrounds slightly softer'],
+  [32, 'Pool: removed the highlight on minions available in the tavern']];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
