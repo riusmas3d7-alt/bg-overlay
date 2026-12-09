@@ -151,7 +151,17 @@ function fightBody() {
   return `<div class="fbar"><i class="fw" style="width:${pct(r.win)}%">${r.win >= .08 ? 'Win ' + pct(r.win) + '%' : ''}</i><i class="ft" style="width:${pct(r.tie)}%">${r.tie >= .12 ? pct(r.tie) + '%' : ''}</i><i class="fl" style="width:${pct(r.loss)}%">${r.loss >= .08 ? 'Loss ' + pct(r.loss) + '%' : ''}</i></div>` +
     `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`;
 }
-const R = { pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, hov: hovBody, opp: oppBody, diag: diagBody };
+const HIST = [
+  [18, 'Fight: combat phase now read from the game flag (BACON_IN_COMBAT_PHASE)'],
+  [17, 'Update button (self-update from GitHub)'],
+  [16, 'Undead atk counter · hide dock (⌘⇧D) · auto-hide when game not in front'],
+  [15, 'Fight tab: win bar + damage dealt/taken odds, only during combat'],
+  [14, 'Pinned cards (📌) with tavern glow · hide absent tribes (right-click)'],
+  [13, '7 themes, per-module theme · opponent pseudo'],
+  [12, 'Counters: Ooze, Blood gem, Free refresh, Beast/Goldrinn, Ballers'],
+  [8, 'Minions filter · resizable modules · opponent hover panel · pool by tribe/tier']];
+const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div><b>v${b}</b><span>${esc(t)}</span></div>`).join('') + '</div>';
+const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, hov: hovBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
 const W = () => innerWidth, H = () => innerHeight;
@@ -165,6 +175,7 @@ const MODS = [
   ['opp', 'Opponents', () => ({ x: 10, y: 110, w: 290, h: Math.min(H() - 170, 560), vis: false })],
   ['cal', 'Zones', () => ({ x: W() / 2 - 150, y: 130, w: 300, h: 250, vis: false })],
   ['comps', 'Comps', () => ({ x: W() / 2 - 300, y: 90, w: 600, h: 600, vis: false })],
+  ['hist', 'History', () => ({ x: W() / 2 - 180, y: 140, w: 360, h: 260, vis: false })],
   ['diag', 'Diagnostics', () => ({ x: W() / 2 - 200, y: 120, w: 400, h: 380, vis: false })]];
 const geom = id => ({ vis: true, ...MODS.find(m => m[0] === id)[2](), ...(cfg.mods[id] || {}) });
 const setG = (id, p) => { cfg.mods[id] = { ...(cfg.mods[id] || {}), ...p }; save(); };
