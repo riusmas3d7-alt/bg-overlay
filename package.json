@@ -1,7 +1,7 @@
 {
   "name": "bg-overlay",
   "version": "0.1.0",
-  "build": 27,
+  "build": 28,
   "repo": "riusmas3d7-alt/bg-overlay",
   "description": "Hearthstone Battlegrounds overlay for macOS (reads Power.log)",
   "main": "main.js",

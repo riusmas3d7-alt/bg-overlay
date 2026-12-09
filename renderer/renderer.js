@@ -154,17 +154,10 @@ function fightBody() {
     `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`;
 }
 const HIST = [
-  [22, 'Tavern-tier star logos in Pool · only dock + Pool when no game · serif titles'],
-  [20, 'Opponent: small permanent pseudo/rating labels left of the leaderboard · no card on Spell boost hover · Growing Ooze card'],
-  [18, 'Fight: combat phase now read from the game flag (BACON_IN_COMBAT_PHASE)'],
-  [17, 'Update button (self-update from GitHub)'],
-  [16, 'Undead atk counter · hide dock (⌘⇧D) · auto-hide when game not in front'],
-  [15, 'Fight tab: win bar + damage dealt/taken odds, only during combat'],
-  [14, 'Pinned cards (📌) with tavern glow · hide absent tribes (right-click)'],
-  [13, '7 themes, per-module theme · opponent pseudo'],
-  [12, 'Counters: Ooze, Blood gem, Free refresh, Beast/Goldrinn, Ballers'],
-  [8, 'Minions filter · resizable modules · opponent hover panel · pool by tribe/tier']];
-const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div><b>v${b}</b><span>${esc(t)}</span></div>`).join('') + '</div>';
+  [27, 'Tavern-tier logos taken from the game art; slimmer tier bar in Pool; lighter minion names'],
+  [26, 'Fight: Draw probability shown next to Win / Loss'],
+  [25, 'Opponent pseudos shown above hero portraits (no hero names); History tab redesigned']];
+const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
@@ -294,7 +287,9 @@ function drawLabels() {
   const hs = (S && S.isBG && S.heroes) || [], z = cfg.zone, sz = z.size * H(), right = 0;
   const html = hs.map((h, i) => {
     if (h.local) return '';
-    const nm = h.pname ? h.pname.replace(/#\d+$/, '') : h.name, r = h.mmr > 10000 ? ` <i>${Math.round(h.mmr)}</i>` : '';
+    const nm = h.pname ? h.pname.replace(/#\d+$/, '') : '';
+    if (!nm) return '';
+    const r = h.mmr > 10000 ? ` <i>${Math.round(h.mmr)}</i>` : '';
     return `<div class="ol ${h.hp <= 0 ? 'dead' : ''}" style="left:${z.x * W()}px;top:${z.y * H() + i * z.step * H() - sz / 2 - 2}px">${esc(nm)}${r}</div>`;
   }).join('');
   if (box.dataset.k !== html) { box.dataset.k = html; box.innerHTML = html; }
