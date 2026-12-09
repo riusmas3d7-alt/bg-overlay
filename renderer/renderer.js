@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const NAMES = { MECHANICAL: 'Mech', ALL: 'All', NONE: 'Neutral' }, rn = r => NAMES[r] || r[0] + r.slice(1).toLowerCase();
 const ORDER = ['BEAST', 'DEMON', 'DRAGON', 'ELEMENTAL', 'MECHANICAL', 'MURLOC', 'NAGA', 'PIRATE', 'QUILBOAR', 'UNDEAD', 'ABERRATION', 'ALL', 'NONE'];
-const RC = { BEAST: '#4f9a3f', DEMON: '#8a3fb0', DRAGON: '#9b2c3c', ELEMENTAL: '#5fb8e6', MECHANICAL: '#d9b93a', MURLOC: '#2c4f9e', NAGA: '#3f9a9a', PIRATE: '#5c626b', QUILBOAR: '#8a5a35', UNDEAD: '#666c75', ABERRATION: '#a3a9b2', ALL: '#b8b8d0', NONE: '#8d8aa8' };
+const RC = { BEAST: '#4f9a3f', DEMON: '#8a3fb0', DRAGON: '#9b2c3c', ELEMENTAL: '#5fb8e6', MECHANICAL: '#d9b93a', MURLOC: '#2c4f9e', NAGA: '#3f9a9a', PIRATE: '#3d3c37', QUILBOAR: '#8a5a35', UNDEAD: '#36383f', ABERRATION: '#a2a39c', ALL: '#b8b8d0', NONE: '#8d8aa8' };
 const KWI = { TAUNT: '🛡', DIVINE_SHIELD: '✨', POISONOUS: '☠', VENOMOUS: '☠', REBORN: '♻', WINDFURY: '💨', MEGA_WINDFURY: '💨', STEALTH: '👁' };
 const TRIBE_TAG = [['MURLOC', 'MURLOC'], ['BEAST', 'BEAST'], ['MECH', 'MECHANICAL'], ['DEMON', 'DEMON'], ['DRAGON', 'DRAGON'], ['ELEMENTAL', 'ELEMENTAL'], ['PIRATE', 'PIRATE'], ['QUILBOAR', 'QUILBOAR'], ['NAGA', 'NAGA'], ['UNDEAD', 'UNDEAD'], ['ABERR', 'ABERRATION'], ['DEITY', 'ABERRATION']];
 const HOST = 'https://art.hearthstonejson.com/v1/', art = id => `${HOST}256x/${id}.jpg`;
@@ -164,7 +164,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
-  [44, 'Pool: Aberration, Undead and Pirate share the same grey family'],
+  [45, 'Pool: Aberration / Undead / Pirate colours measured on the real card frames'],
   [43, 'History can be shown outside a game; Timewarp + tribe shows only that tribe\'s Timewarp minions'],
   [42, 'Windows support (log path, shortcuts, auto-hide, update); Windows package for friends'],
   ];
