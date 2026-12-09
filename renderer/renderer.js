@@ -290,11 +290,11 @@ function drawZones() {
 // Small permanent labels left of each opponent on the game's leaderboard: pseudo, + rating when above 10,000.
 function drawLabels() {
   let box = $('#olab'); if (!box) { box = document.createElement('div'); box.id = 'olab'; $('#stage').append(box); }
-  const hs = (S && S.isBG && S.heroes) || [], z = cfg.zone, sz = z.size * H(), right = W() - (z.x * W() - sz * .6) + 6;
+  const hs = (S && S.isBG && S.heroes) || [], z = cfg.zone, sz = z.size * H(), right = 0;
   const html = hs.map((h, i) => {
     if (h.local) return '';
     const nm = h.pname ? h.pname.replace(/#\d+$/, '') : h.name, r = h.mmr > 10000 ? ` <i>${Math.round(h.mmr)}</i>` : '';
-    return `<div class="ol ${h.hp <= 0 ? 'dead' : ''}" style="right:${right}px;top:${z.y * H() + i * z.step * H()}px">${esc(nm)}${r}</div>`;
+    return `<div class="ol ${h.hp <= 0 ? 'dead' : ''}" style="left:${z.x * W()}px;top:${z.y * H() + i * z.step * H() - sz / 2 - 2}px">${esc(nm)}${r}</div>`;
   }).join('');
   if (box.dataset.k !== html) { box.dataset.k = html; box.innerHTML = html; }
   box.hidden = !!cfg.hideLabels;

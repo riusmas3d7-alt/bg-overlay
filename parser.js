@@ -189,6 +189,8 @@ class Tracker {
         phase: this.phase, nextOpp: this.nextOpp, boardsStored: this.boards.size,
         enchAll: this.enchAll, enchBase: this.enchBase, enchSample: this.enchSample, shopCount: this.shop().length,
         phaseLog: this.phaseLog, fightDiag: this.fight ? { no: this.fight.no, counts: this.fight.d } : null, gameTags: (this.ents.get(this.gameId) || {}).tags || null,
+        heroSubsets: (() => { const o = {}; for (const e of this.ents.values()) if (e.tags.CARDTYPE === 'HERO') for (const k in e.tags) if (/^BACON_SUBSET_/.test(k)) o[k] = (o[k] || 0) + 1; return o; })(),
+        offeredHeroes: [...this.ents.values()].filter(e => e.tags.CARDTYPE === 'HERO' && e.tags.BACON_HERO_CAN_BE_DRAFTED).slice(-12).map(e => ({ id: e.cardId, zone: e.tags.ZONE, subsets: Object.keys(e.tags).filter(k => /^BACON_SUBSET_/.test(k)) })),
         tagLog: this.tagLog, names: this.names, playerTags: pe ? pe.tags : null, heroTags: lh ? lh.tags : null } };
   }
 }
