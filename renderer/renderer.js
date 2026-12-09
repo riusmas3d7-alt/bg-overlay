@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const NAMES = { MECHANICAL: 'Mech', ALL: 'All', NONE: 'Neutral' }, rn = r => NAMES[r] || r[0] + r.slice(1).toLowerCase();
 const ORDER = ['BEAST', 'DEMON', 'DRAGON', 'ELEMENTAL', 'MECHANICAL', 'MURLOC', 'NAGA', 'PIRATE', 'QUILBOAR', 'UNDEAD', 'ABERRATION', 'ALL', 'NONE'];
-const RC = { BEAST: '#c98b4e', DEMON: '#a35bc2', DRAGON: '#d4605a', ELEMENTAL: '#4fb3c9', MECHANICAL: '#8f9db3', MURLOC: '#4fb39a', NAGA: '#5b7fd6', PIRATE: '#d8a24a', QUILBOAR: '#c9737f', UNDEAD: '#8fbf5f', ABERRATION: '#9a7be0', ALL: '#b8b8d0', NONE: '#8d8aa8' };
+const RC = { BEAST: '#4f9a3f', DEMON: '#8a3fb0', DRAGON: '#9b2c3c', ELEMENTAL: '#5fb8e6', MECHANICAL: '#d9b93a', MURLOC: '#2c4f9e', NAGA: '#3f9a9a', PIRATE: '#4a4e56', QUILBOAR: '#8a5a35', UNDEAD: '#666a72', ABERRATION: '#b9bcc4', ALL: '#b8b8d0', NONE: '#8d8aa8' };
 const KWI = { TAUNT: '🛡', DIVINE_SHIELD: '✨', POISONOUS: '☠', VENOMOUS: '☠', REBORN: '♻', WINDFURY: '💨', MEGA_WINDFURY: '💨', STEALTH: '👁' };
 const TRIBE_TAG = [['MURLOC', 'MURLOC'], ['BEAST', 'BEAST'], ['MECH', 'MECHANICAL'], ['DEMON', 'DEMON'], ['DRAGON', 'DRAGON'], ['ELEMENTAL', 'ELEMENTAL'], ['PIRATE', 'PIRATE'], ['QUILBOAR', 'QUILBOAR'], ['NAGA', 'NAGA'], ['UNDEAD', 'UNDEAD'], ['ABERR', 'ABERRATION'], ['DEITY', 'ABERRATION']];
 const HOST = 'https://art.hearthstonejson.com/v1/', art = id => `${HOST}256x/${id}.jpg`;
@@ -155,9 +155,10 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [37, 'Pool: tribe colours follow the card backgrounds (Murloc dark blue, Beast green, Mech yellow, Dragon burgundy…)'],
   [36, 'Fight: simulator reads the effects of the cards on both boards (deathrattle, start of combat, rally, avenge, auras) and flags what it cannot model'],
   [35, 'Pool: no white edge on the right of minions; softer tribe-coloured outline'],
-  [34, 'History tab now lists the latest updates']];
+  ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
