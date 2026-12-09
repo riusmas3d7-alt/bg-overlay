@@ -9,7 +9,7 @@ const HOST = 'https://art.hearthstonejson.com/v1/', art = id => `${HOST}256x/${i
 const renderUrls = id => { const f = x => `${HOST}render/latest/enUS/256x/${x}.png`; return /_G$/.test(id) ? [f(id), f(id.slice(0, -2))] : [f(id)]; };
 const WAIT = '<p class="dim">Waiting for a Battlegrounds game…</p>';
 const THEMES = [["tavern", "Tavern", "linear-gradient(90deg,#43301f,#8c6a47)"], ["arcane", "Arcane", "linear-gradient(90deg,#33194f,#b06cf0)"], ["slate", "Slate", "linear-gradient(90deg,#252d38,#566579)"], ["forest", "Forest", "linear-gradient(90deg,#243324,#5d7a48)"], ["ember", "Ember", "linear-gradient(90deg,#34201f,#c0583e)"], ["frost", "Frost", "linear-gradient(90deg,#1f3140,#4f8aa8)"], ["void", "Void", "linear-gradient(90deg,#000,#7fd0ff)"]];
-const DEF = { pins: [], theme: 'tavern', keep: false, zone: { x: .162, y: .19, step: .0872, size: .085 }, zshow: false, th: 46, cap: false, hideAbsent: false, dead: false, lock: false, a: .92, mods: {} };
+const DEF = { presets: {}, pins: [], theme: 'tavern', keep: false, zone: { x: .162, y: .19, step: .0872, size: .085 }, zshow: false, th: 46, cap: false, hideAbsent: false, dead: false, lock: false, a: .92, mods: {} };
 let ROWPIN = false, upd = {};
 let cfg = { ...DEF, mods: {} }, pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, icons = [], S = null, zhov = null, zkey = '';
 let hov = null, hovTimer = 0, seq = 0, pend = false, drag = null, inter = false, wvOn = false, rs = null;
@@ -162,9 +162,9 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [41, 'Layout presets (💾 in the main bar): save, apply, overwrite or delete window layout, opacity and themes'],
   [40, 'Out of a game (also after a game ends), only the main bar and Pool are shown'],
   [39, 'Lobby tribes read from the "Choose a Hero" banner (screen capture + OCR) so hide-absent-tribes works from the start'],
-  [38, 'Pool: picking several tribes shows one combined list (e.g. Beast + Undead), each minion once, sorted by tier'],
   ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
@@ -211,7 +211,7 @@ function layout() {
 }
 function dockHtml() {
   $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}">${m[1]}</button>`).join('') +
-    `<button data-theme-btn title="Visual theme">🎨</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (⌘⇧D or the ☰ handle to bring it back)">⌃</button><button data-keep title="Give focus back to Hearthstone after a click (can switch apps)">${cfg.keep ? '🎯' : '⭕'}</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
+    `<button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (⌘⇧D or the ☰ handle to bring it back)">⌃</button><button data-keep title="Give focus back to Hearthstone after a click (can switch apps)">${cfg.keep ? '🎯' : '⭕'}</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
 function persist() {
@@ -324,7 +324,11 @@ document.addEventListener('click', e => {
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
   else if ((x = q('data-pin'))) { const v = x.dataset.pin, i = cfg.pins.indexOf(v); i < 0 ? cfg.pins.push(v) : cfg.pins.splice(i, 1); save(); }
   else if ((x = q('data-unpin'))) { cfg.pins = cfg.pins.filter(v => v !== x.dataset.unpin); save(); }
-  else if ((x = q('data-theme-btn'))) { themeMenu(x, ''); }
+  else if ((x = q('data-pre-btn'))) { const open = !!$('#pm'); themeMenu(null); if (open) $('#pm').remove(); else presetMenu(x); re = false; }
+  else if ((x = q('data-pre-save'))) { const n = x.dataset.preSave || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
+  else if ((x = q('data-pre-del'))) { const c = { ...(cfg.presets || {}) }; delete c[x.dataset.preDel]; cfg.presets = c; save(); presetMenu(null); re = false; }
+  else if ((x = q('data-pre-apply'))) { const pz = (cfg.presets || {})[x.dataset.preApply]; if (pz) { Object.assign(cfg, JSON.parse(JSON.stringify(pz))); save(); layout(); dockHtml(); render(); } $('#pm') && $('#pm').remove(); re = false; }
+  else if ((x = q('data-theme-btn'))) { $('#pm') && $('#pm').remove(); themeMenu(x, ''); }
   else if ((x = q('data-mt'))) { themeMenu(x, x.dataset.mt); }
   else if ((x = q('data-set-theme'))) { const f = $('#tm').dataset.for; if (f) setG(f, { theme: x.dataset.setTheme || null }); else { cfg.theme = x.dataset.setTheme; save(); } themeMenu(null); layout(); }
   else if (q('data-upd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
@@ -388,6 +392,19 @@ function tintRows(root = document) {
 }
 new MutationObserver(() => tintRows()).observe(document.body, { childList: true, subtree: true });
 
+const PRESET_KEYS = ['theme', 'a', 'th', 'mods', 'zone', 'dockHide', 'hideDmg', 'hideAbsent'];
+const snapCfg = () => JSON.parse(JSON.stringify(Object.fromEntries(PRESET_KEYS.filter(k => cfg[k] !== undefined).map(k => [k, cfg[k]]))));
+function presetMenu(btn) { // btn = dock button to open under; null = refresh the open menu
+  const old = $('#pm'); let left, top;
+  if (btn) { const r = btn.getBoundingClientRect(); left = r.left; top = r.bottom + 6; } else if (old) { left = parseFloat(old.style.left); top = parseFloat(old.style.top); } else return;
+  if (old) old.remove();
+  const t = document.createElement('div'); t.id = 'pm'; t.className = 'mod'; t.dataset.theme = cfg.theme || 'tavern';
+  const names = Object.keys(cfg.presets || {});
+  t.innerHTML = names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-del="${esc(n)}" title="Delete">✕</button></div>`).join('') +
+    `<button class="new" data-pre-save="">＋ Save current layout as a new preset</button>` + (names.length ? '' : '<p class="dim">No preset yet.</p>');
+  t.style.left = Math.min(left, W() - 260) + 'px'; t.style.top = top + 'px'; t.style.opacity = 1;
+  $('#stage').append(t);
+}
 function themeMenu(btn, target) {
   let t = $('#tm'); if (t) t.remove(); if (!btn) return;
   t = document.createElement('div'); t.id = 'tm'; t.className = 'mod'; t.dataset.for = target || ''; t.dataset.theme = cfg.theme || 'tavern';
