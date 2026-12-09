@@ -63,9 +63,7 @@
  },
  {
   "match": "TAVERN_SPELL|SPELL.*(ATTACK|ATK|HEALTH|HP)",
-  "names": [
-   "Shiny Ring"
-  ],
+  "names": [],
   "label": "Spell boost",
   "show": true
  },

@@ -94,7 +94,7 @@ function loadIcons(cards, hs) {
     return id ? { ...b, id, cname } : { ...b, missing: e.names || [] };
   });
   note('Icons: ' + out.map(i => `${i.label || i.match}=${i.id ? i.id + ' (' + i.cname + ')' : 'MISSING'}`).join(', '));
-  out.filter(i => !i.id).forEach(i => note('Boost icon not found: ' + i.missing.join(' / ')));
+  out.filter(i => !i.id && i.missing.length).forEach(i => note('Boost icon not found: ' + i.missing.join(' / ')));
   return out;
 }
 

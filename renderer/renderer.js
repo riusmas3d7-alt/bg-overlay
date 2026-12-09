@@ -89,7 +89,7 @@ function oppDetail(h) {
 }
 const calBody = () => `<label><input type="checkbox" data-zshow ${cfg.zshow ? 'checked' : ''}> show zone outlines</label>` +
   [['x', 'X', .05, .4], ['y', 'First Y', .05, .4], ['step', 'Spacing', .05, .13], ['size', 'Size', .04, .14]].map(([k, l, mn, mx]) => `<label class="zl">${l}<input type="range" data-z="${k}" min="${mn}" max="${mx}" step=".001" value="${cfg.zone[k]}"></label>`).join('') +
-  '<p class="dim">Line the boxes up with the game\'s leaderboard portraits (left side), then turn the outlines off. In game, hover a portrait to see that opponent.</p>';
+  '<p class="dim">Line the boxes up with the game\'s leaderboard portraits (left side), then turn the outlines off. The pseudo (and rating above 10,000) is shown just left of each portrait; full details are in Opponents.</p>';
 function renderCal() { const m = $('#m-cal'); if (m && !m.hidden) m.querySelector('.mc').innerHTML = calBody(); }
 function oppBody() {
   if (!S || !S.heroes.length) return WAIT;
@@ -152,6 +152,7 @@ function fightBody() {
     `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`;
 }
 const HIST = [
+  [20, 'Opponent: small permanent pseudo/rating labels left of the leaderboard · no card on Spell boost hover · Growing Ooze card'],
   [18, 'Fight: combat phase now read from the game flag (BACON_IN_COMBAT_PHASE)'],
   [17, 'Update button (self-update from GitHub)'],
   [16, 'Undead atk counter · hide dock (⌘⇧D) · auto-hide when game not in front'],
@@ -161,7 +162,7 @@ const HIST = [
   [12, 'Counters: Ooze, Blood gem, Free refresh, Beast/Goldrinn, Ballers'],
   [8, 'Minions filter · resizable modules · opponent hover panel · pool by tribe/tier']];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div><b>v${b}</b><span>${esc(t)}</span></div>`).join('') + '</div>';
-const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, hov: hovBody, opp: oppBody, diag: diagBody };
+const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
 const W = () => innerWidth, H = () => innerHeight;
@@ -169,7 +170,6 @@ const MODS = [
   ['dock', '', () => ({ x: W() / 2 - 230, y: 6 })],
   ['pool', 'Pool', () => ({ x: W() - 390, y: 60, w: 370, h: Math.min(H() - 120, 660) })],
   ['ctr', 'Counters', () => ({ x: W() - 650, y: 60, w: 250, h: 160 })],
-  ['hov', 'Opponent', () => ({ x: W() - 650, y: 240, w: 250, h: 430 })],
   ['fight', 'Fight', () => ({ x: W() - 650, y: Math.max(60, H() - 190), w: 250, h: 150 })],
   ['pin', 'Pinned', () => ({ x: W() - 390 - 210, y: 60, w: 200, h: 200, vis: false })],
   ['opp', 'Opponents', () => ({ x: 10, y: 110, w: 290, h: Math.min(H() - 170, 560), vis: false })],
@@ -220,7 +220,7 @@ function render() {
     const c = m.querySelector('.mc'), y = c.scrollTop; c.innerHTML = R[id](); c.scrollTop = y;
   }
   for (const [id] of MODS) { const m = $('#m-' + id); m.style.opacity = geom(id).a ?? cfg.a; m.dataset.theme = geom(id).theme || cfg.theme || 'tavern'; }
-  drawZones(); if (zhov != null) zoneShow();
+  drawZones(); drawLabels();
   const st = $('#st'); if (st) st.textContent = S && S.isBG ? `T${Math.ceil(S.turn / 2)}` : 'no BG game';
 }
 const refresh = () => { if ($('#pv').hidden) render(); else pend = true; };
@@ -272,7 +272,7 @@ document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 
 
 // ---- Zones over the game's leaderboard: hovering a portrait shows that opponent (no clicks needed).
 function drawZones() {
-  const n = Math.max(2, S && S.heroes.length || 8), z = cfg.zone, key = `${n}|${JSON.stringify(z)}|${W()}|${H()}|${cfg.zshow}`;
+  const n = cfg.zshow ? Math.max(2, S && S.heroes.length || 8) : 0, z = cfg.zone, key = `${n}|${JSON.stringify(z)}|${W()}|${H()}|${cfg.zshow}`;
   if (key === zkey) return; zkey = key;
   document.querySelectorAll('.zone').forEach(x => x.remove());
   const sz = z.size * H();
@@ -281,6 +281,18 @@ function drawZones() {
     Object.assign(d.style, { left: z.x * W() - sz * .6 + 'px', top: z.y * H() + i * z.step * H() - sz / 2 + 'px', width: sz * 1.2 + 'px', height: sz + 'px' });
     $('#stage').append(d);
   }
+}
+// Small permanent labels left of each opponent on the game's leaderboard: pseudo, + rating when above 10,000.
+function drawLabels() {
+  let box = $('#olab'); if (!box) { box = document.createElement('div'); box.id = 'olab'; $('#stage').append(box); }
+  const hs = (S && S.isBG && S.heroes) || [], z = cfg.zone, sz = z.size * H(), right = W() - (z.x * W() - sz * .6) + 6;
+  const html = hs.map((h, i) => {
+    if (h.local) return '';
+    const nm = h.pname ? h.pname.replace(/#\d+$/, '') : h.name, r = h.mmr > 10000 ? ` <i>${Math.round(h.mmr)}</i>` : '';
+    return `<div class="ol ${h.hp <= 0 ? 'dead' : ''}" style="right:${right}px;top:${z.y * H() + i * z.step * H()}px">${esc(nm)}${r}</div>`;
+  }).join('');
+  if (box.dataset.k !== html) { box.dataset.k = html; box.innerHTML = html; }
+  box.hidden = !!cfg.hideLabels;
 }
 function zoneShow() {
   const m = $('#m-hov'); if (!m || m.hidden || m.classList.contains('col')) return;
