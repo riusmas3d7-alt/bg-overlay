@@ -39,7 +39,8 @@ const pinId = id => String(id).replace(/_G$/, '');
 const inShop = id => !!(S && S.shop && S.shop.includes(pinId(id)));
 const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name || '').replace(/^Timewarped\s+/i, ''), `<div class="mr ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} ${ROWPIN && cfg.pins.includes(pinId(id)) ? 'pinned' : ''} ${ROWPIN && inShop(id) ? 'shop' : ''}" style="--rc:${o.rc || '#8c6a47'};--bg:url(${art(id)})" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
   `${o.cost ? `<i class="c">${o.cost}</i>` : ''}<span class="nm">${esc(o.name)}</span>${o.st ? `<b class="sv">${o.st}</b>` : ''}${o.kw ? `<u>${o.kw}</u>` : ''}${ROWPIN ? `<button class="pin" data-pin="${esc(pinId(id))}" title="Pin: highlight when it shows up in the tavern">📌</button>` : ''}<i class="ar"></i></div>`);
-const tierBlock = (t, items) => `<div class="tier"><span class="star t${t}">★ ${t}</span>Tier ${t}</div><div class="list">${items}</div>`;
+const tierLogo = t => `<span class="tl" title="Tavern tier ${t}"><span>${'★'.repeat(t > 3 ? Math.ceil(t / 2) : t)}</span>${t > 3 ? `<span>${'★'.repeat(Math.floor(t / 2))}</span>` : ''}</span>`;
+const tierBlock = (t, items) => `<div class="tier">${tierLogo(t)}<span class="tn">Tier ${t}</span></div><div class="list">${items}</div>`;
 const byName = (a, b) => a.name.localeCompare(b.name);
 function byTier(items, fn, maxT, cmp = byName) {
   let h = '';
@@ -58,7 +59,7 @@ function poolBody() {
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
   const active = ui.cats.size || ui.tiers.size;
   let h = `<div class="chips">${cats.map(c => chip('data-m', c[0], c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '')).join('')}</div>` +
-    `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, 'T' + t, ui.tiers.has(t))).join('')}${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
+    `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), ui.tiers.has(t), 'tc')).join('')}${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
     `<label class="dim"><input type="checkbox" data-abs ${cfg.hideAbsent ? 'checked' : ''}> hide tribes absent from this game${cfg.hideAbsent && !known ? ' (until the 5 tribes are seen: right-click a tribe to hide it)' : ''}</label>`;
   const vis = races.filter(r => !absent(r) && !(cfg.hideAbsent && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
   const list = ui.cats.size ? [...(allM ? vis : []), ...races.filter(r => ui.cats.has(r) && !(allM && vis.includes(r))), ...['SPELLS', 'TWMIN', 'TWMAJ'].filter(c => ui.cats.has(c))] : [...vis, 'SPELLS'];
@@ -152,6 +153,7 @@ function fightBody() {
     `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`;
 }
 const HIST = [
+  [22, 'Tavern-tier star logos in Pool · only dock + Pool when no game · serif titles'],
   [20, 'Opponent: small permanent pseudo/rating labels left of the leaderboard · no card on Spell boost hover · Growing Ooze card'],
   [18, 'Fight: combat phase now read from the game flag (BACON_IN_COMBAT_PHASE)'],
   [17, 'Update button (self-update from GitHub)'],
@@ -189,13 +191,15 @@ function build() {
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (⌘⇧D)'; dk.textContent = '☰'; st.append(dk);
 }
+const isIdle = () => !(S && S.isBG);
+let lastIdle = null;
 function layout() {
   const dk = $('#dk'), dg = geom('dock'); dk.hidden = !cfg.dockHide; dk.style.left = dg.x + 'px'; dk.style.top = dg.y + 'px'; dk.dataset.theme = cfg.theme || 'tavern';
   for (const [id] of MODS) {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
     if (id !== 'dock') { m.style.width = g.w + 'px'; m.style.height = g.col ? 'auto' : g.h + 'px'; }
-    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis; m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; m.style.opacity = g.a ?? cfg.a;
+    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && id !== 'pool'); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; m.style.opacity = g.a ?? cfg.a;
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
     if (id === 'comps' && g.vis && !wvOn) { wvOn = true; m.querySelector('.mc').innerHTML = '<webview id="wv" src="https://hsreplay.net/battlegrounds/comps/" partition="persist:hsr" useragent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" allowpopups></webview>'; }
   }
@@ -215,6 +219,7 @@ function persist() {
 }
 function render() {
   const r = document.documentElement.style; r.setProperty('--th', cfg.th + 'px'); r.setProperty('--a', cfg.a); document.documentElement.dataset.gt = cfg.theme || 'tavern';
+  if (lastIdle !== isIdle()) { lastIdle = isIdle(); layout(); }
   for (const id in R) {
     const m = $('#m-' + id); if (m.hidden || m.classList.contains('col')) continue;
     const c = m.querySelector('.mc'), y = c.scrollTop; c.innerHTML = R[id](); c.scrollTop = y;
