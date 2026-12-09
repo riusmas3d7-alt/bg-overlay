@@ -303,6 +303,8 @@ app.whenReady().then(async () => {
   spells = cards && cards.spells && cards.spells.length ? cards.spells.filter(m => !/BGDUO/.test(m.id)) : hs ? hs.spells : [];
   imgs = hs ? hs.imgs : {}; imgsByName = hs ? hs.imgsByName : {}; tw = hs ? hs.tw : [];
   if (!hj.length && hs) pool = hs.pool;
+  const NOT_IN_GAME = /^rot[\s-]*hide gnoll$/i; // cards present in the data but missing from the game
+  pool = pool.filter(c => !NOT_IN_GAME.test(c.name)); tw = tw.filter(c => !NOT_IN_GAME.test(c.name));
   const perTier = l => [1, 2, 3, 4, 5, 6, 7].map(t => l.filter(m => m.tier === t).length).join('/');
   note(`Pool source: ${hj.length > 60 ? 'HearthstoneJSON flags' : 'hsbg.cards'} (${pool.length} minions per tier 1-7: ${perTier(pool)}; ${spells.length} spells)`);
   if (0) note(hs ? `Pool source: hsbg.cards (current season: ${pool.length} minions, ${spells.length} spells, ${tw.length} timewarp cards)` : 'Pool source: HearthstoneJSON (hsbg.cards unavailable)');

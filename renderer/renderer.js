@@ -164,9 +164,9 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [46, 'Pool: Rot Hide Gnoll removed (not in the game)'],
   [45, 'Pool: Aberration / Undead / Pirate colours measured on the real card frames'],
   [43, 'History can be shown outside a game; Timewarp + tribe shows only that tribe\'s Timewarp minions'],
-  [42, 'Windows support (log path, shortcuts, auto-hide, update); Windows package for friends'],
   ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
