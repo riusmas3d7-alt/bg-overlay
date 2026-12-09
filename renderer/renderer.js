@@ -37,7 +37,7 @@ const dots = rs => (rs || []).map(r => `<i class="td" style="--rc:${RC[r] || ''}
 // Vertical list row: horizontal name on the left, card art strip on the right, hover = full card.
 const pinId = id => String(id).replace(/_G$/, '');
 const inShop = id => !!(S && S.shop && S.shop.includes(pinId(id)));
-const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name || '').replace(/^Timewarped\s+/i, ''), `<div class="mr ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} ${ROWPIN && cfg.pins.includes(pinId(id)) ? 'pinned' : ''} ${ROWPIN && inShop(id) ? 'shop' : ''}" style="--rc:${o.rc || '#8c6a47'};--bg:url(${art(id)})" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
+const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name || '').replace(/^Timewarped\s+/i, ''), `<div class="mr ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} ${ROWPIN && cfg.pins.includes(pinId(id)) ? 'pinned' : ''} " style="--rc:${o.rc || '#8c6a47'};--bg:url(${art(id)})" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
   `${o.cost ? `<i class="c">${o.cost}</i>` : ''}<span class="nm">${esc(o.name)}</span>${o.st ? `<b class="sv">${o.st}</b>` : ''}${o.kw ? `<u>${o.kw}</u>` : ''}${ROWPIN ? `<button class="pin" data-pin="${esc(pinId(id))}" title="Pin: highlight when it shows up in the tavern">📌</button>` : ''}<i class="ar"></i></div>`);
 const tierLogo = t => `<img class="tl" src="tiers/tier-${t}.png" alt="Tier ${t}" title="Tavern tier ${t}" draggable="false">`;
 const tierBlock = (t, items) => `<div class="tier">${tierLogo(t)}</div><div class="list">${items}</div>`;
