@@ -154,9 +154,9 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [35, 'Pool: no white edge on the right of minions; "seen" outline is softer and uses the tribe colour'],
   [34, 'History tab now lists the latest updates (it was stuck on v27)'],
-  [33, 'Pool: minion names and row backgrounds slightly softer'],
-  [32, 'Pool: removed the highlight on minions available in the tavern']];
+  [33, 'Pool: minion names and row backgrounds slightly softer']];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
