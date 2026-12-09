@@ -5,13 +5,14 @@ const { buildHsbg } = require('./hsbg');
 
 const fightHist = {};
 let autoHide = false, userHidden = false, autoHidden = false, fightKey = '', fightRes = null, keep = false, front = '', win, tracker, icons = [], pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, state = null, logsDir = null, curLog = null, off = 0, carry = '', timer;
+const WIN = process.platform === 'win32', MAC = process.platform === 'darwin';
 const notes = [];
 const lobby = { tribes: [], tries: 0, last: null, busy: false, prevBG: false };
 if (!app.requestSingleInstanceLock()) app.exit(0); // launching the app twice just keeps the first copy
 const note = s => { if (!notes.includes(s)) notes.push(s); };
 
 function ensureLogConfig() {
-  const f = path.join(os.homedir(), 'Library/Preferences/Blizzard/Hearthstone/log.config');
+  const f = WIN ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData/Local'), 'Blizzard/Hearthstone/log.config') : path.join(os.homedir(), 'Library/Preferences/Blizzard/Hearthstone/log.config');
   try {
     fs.mkdirSync(path.dirname(f), { recursive: true });
     const cur = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
@@ -24,6 +25,7 @@ function ensureLogConfig() {
 function findLogsDir() {
   const cfg = path.join(app.getPath('userData'), 'config.json');
   let hs = '/Applications/Hearthstone';
+  if (WIN) { const c = ['C:\\Program Files (x86)\\Hearthstone', 'C:\\Program Files\\Hearthstone', 'D:\\Hearthstone', 'D:\\Program Files (x86)\\Hearthstone', 'E:\\Hearthstone', 'C:\\Games\\Hearthstone', 'D:\\Games\\Hearthstone']; hs = c.find(p => fs.existsSync(p)) || c[0]; }
   try { hs = JSON.parse(fs.readFileSync(cfg, 'utf8')).hsDir || hs; } catch {}
   if (!fs.existsSync(hs)) {
     const r = dialog.showOpenDialogSync({ title: 'Select your Hearthstone folder', properties: ['openDirectory'] });
@@ -143,7 +145,7 @@ function schedule() {
 }
 
 async function pollLobby() { // hero selection: read the 5 tribes from the banner on screen
-  if (lobby.busy || !state || !state.isBG || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 40 || !win) return;
+  if (!MAC || lobby.busy || !state || !state.isBG || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 40 || !win) return;
   lobby.busy = true; lobby.tries++;
   try {
     const r = await require('./lobby').read(screen.getDisplayMatching(win.getBounds()).bounds, __dirname);
@@ -153,8 +155,9 @@ async function pollLobby() { // hero selection: read the 5 tribes from the banne
   lobby.busy = false;
 }
 
+const activateGame = () => { if (MAC) require('child_process').execFile('osascript', ['-e', 'tell application "Hearthstone" to activate'], () => {}); };
 function ingest(str) {
-  const parts = (carry + str).split('\n'); carry = parts.pop();
+  const parts = (carry + str).split(/\r?\n/); carry = parts.pop();
   for (const l of parts) tracker.feed(l);
   schedule();
 }
@@ -192,12 +195,12 @@ function tick() {
 app.whenReady().then(async () => {
   if (app.setActivationPolicy) app.setActivationPolicy('accessory'); // no Dock icon, never steals activation
   if (app.dock) app.dock.hide();
-  win = new BrowserWindow({ ...screen.getPrimaryDisplay().bounds, show: false, type: 'panel', focusable: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true,
+  win = new BrowserWindow({ ...screen.getPrimaryDisplay().bounds, show: false, ...(MAC ? { type: 'panel' } : {}), focusable: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true,
     skipTaskbar: true, resizable: false, movable: false, fullscreenable: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, webviewTag: true } });
   win.setIgnoreMouseEvents(true, { forward: true }); // click-through except over modules
   win.setAlwaysOnTop(true, 'screen-saver');
-  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  if (MAC) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   win.loadFile(path.join(__dirname, 'renderer/index.html'));
   win.once('ready-to-show', () => win.showInactive());
   // Safety net: if the overlay ever takes focus, hand it straight back to Hearthstone (restores its sound).
@@ -207,7 +210,7 @@ app.whenReady().then(async () => {
     taken++; note('Overlay took focus x' + taken); schedule();
     if (!keep || front !== 'Hearthstone') return;
     if (Date.now() - last < 400) return; last = Date.now();
-    require('child_process').execFile('osascript', ['-e', 'tell application "Hearthstone" to activate'], () => {});
+    activateGame();
   };
   win.on('focus', giveBack); app.on('browser-window-focus', giveBack); app.on('activate', giveBack);
 
@@ -218,22 +221,32 @@ app.whenReady().then(async () => {
   let lastAct = 0; // a click on a module may deactivate Hearthstone: hand activation straight back
   ipcMain.on('clicked', () => {
     if (!keep || front !== 'Hearthstone' || win.isFocusable() || Date.now() - lastAct < 150) return; lastAct = Date.now();
-    require('child_process').execFile('osascript', ['-e', 'tell application "Hearthstone" to activate'], () => {});
+    activateGame();
   });
   ipcMain.on('keep', (_, v) => { keep = !!v; });
   ipcMain.on('autohide', (_, v) => { autoHide = !!v; });
   // Remember which app is in front (so the overlay only hands focus back if Hearthstone really was the active app).
   const { execFile } = require('child_process');
-  setInterval(() => execFile('/usr/bin/lsappinfo', ['front'], (e, out) => {
+  const onFront = name => {
+    const own = /Electron|BG Overlay/i.test(name); if (!own) front = name;
+    const onGame = own || /Hearthstone/i.test(name);
+    if (autoHide && !onGame && win.isVisible() && !userHidden) { win.hide(); autoHidden = true; }
+    else if (autoHidden && (onGame || !autoHide) && !userHidden) { win.showInactive(); autoHidden = false; }
+  };
+  if (MAC) setInterval(() => execFile('/usr/bin/lsappinfo', ['front'], (e, out) => {
     const asn = (out || '').trim(); if (e || !asn) return;
-    execFile('/usr/bin/lsappinfo', ['info', '-only', 'name', asn], (e2, o2) => {
-      const x = /"LSDisplayName"="([^"]*)"/.exec(o2 || ''); if (!x) return;
-      const own = /Electron|BG Overlay/i.test(x[1]); if (!own) front = x[1];
-      const onGame = own || /Hearthstone/i.test(x[1]);
-      if (autoHide && !onGame && win.isVisible() && !userHidden) { win.hide(); autoHidden = true; }
-      else if (autoHidden && (onGame || !autoHide) && !userHidden) { win.showInactive(); autoHidden = false; }
-    });
+    execFile('/usr/bin/lsappinfo', ['info', '-only', 'name', asn], (e2, o2) => { const x = /"LSDisplayName"="([^"]*)"/.exec(o2 || ''); if (x) onFront(x[1]); });
   }), 700);
+  if (WIN) { // one long-running PowerShell prints the foreground process name every ~0.7 s
+    try {
+      const ps1 = path.join(os.tmpdir(), 'bg-overlay-front.ps1');
+      fs.writeFileSync(ps1, 'Add-Type @"\nusing System; using System.Runtime.InteropServices;\npublic class FG { [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid); }\n"@\n$ErrorActionPreference="SilentlyContinue"\nwhile($true){ $p=0; [void][FG]::GetWindowThreadProcessId([FG]::GetForegroundWindow(),[ref]$p); $n=(Get-Process -Id $p).ProcessName; [Console]::Out.WriteLine($n); [Console]::Out.Flush(); Start-Sleep -Milliseconds 700 }\n');
+      const ch = require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ps1], { windowsHide: true });
+      let buf = ''; ch.stdout.on('data', d => { buf += d; const l = buf.split(/\r?\n/); buf = l.pop(); const n = l.filter(Boolean).pop(); if (n) onFront(n); });
+      ch.on('error', e => note('Foreground watcher failed: ' + e.message));
+      app.on('will-quit', () => { try { ch.kill(); } catch {} });
+    } catch (e) { note('Foreground watcher error: ' + e.message); }
+  }
   // ---- Self-update from GitHub (public repo, or private with a token in ~/.bg-overlay-token)
   const fs2 = require('fs'), os2 = require('os'), path2 = require('path');
   const PK = () => JSON.parse(fs2.readFileSync(path2.join(__dirname, 'package.json'), 'utf8'));
@@ -256,9 +269,15 @@ app.whenReady().then(async () => {
       fs2.writeFileSync(zip, Buffer.from(await r.arrayBuffer()));
       const run = (c, a) => new Promise((res, rej) => require('child_process').execFile(c, a, e => (e ? rej(e) : res())));
       upd({ local: pk.build, busy: 'Installing…' });
-      await run('/usr/bin/ditto', ['-xk', zip, path2.join(dir, 'x')]);
-      const top = fs2.readdirSync(path2.join(dir, 'x'))[0];
-      await run('/bin/cp', ['-R', path2.join(dir, 'x', top) + '/.', __dirname + '/']);
+      if (WIN) {
+        await run('powershell.exe', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${zip}' -DestinationPath '${path2.join(dir, 'x')}' -Force`]);
+        const top = fs2.readdirSync(path2.join(dir, 'x'))[0];
+        await run('powershell.exe', ['-NoProfile', '-Command', `Copy-Item -Path '${path2.join(dir, 'x', top)}\\*' -Destination '${__dirname}' -Recurse -Force`]);
+      } else {
+        await run('/usr/bin/ditto', ['-xk', zip, path2.join(dir, 'x')]);
+        const top = fs2.readdirSync(path2.join(dir, 'x'))[0];
+        await run('/bin/cp', ['-R', path2.join(dir, 'x', top) + '/.', __dirname + '/']);
+      }
       upd({ local: pk.build, busy: 'Restarting…' });
       setTimeout(() => { app.relaunch(); app.exit(0); }, 600);
     } catch (e) { upd({ local: PK().build, error: 'Update failed: ' + e.message }); }

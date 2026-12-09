@@ -1,9 +1,9 @@
 {
   "name": "bg-overlay",
   "version": "0.1.0",
-  "build": 41,
+  "build": 42,
   "repo": "riusmas3d7-alt/bg-overlay",
-  "description": "Hearthstone Battlegrounds overlay for macOS (reads Power.log)",
+  "description": "Hearthstone Battlegrounds overlay for macOS and Windows (reads Power.log)",
   "main": "main.js",
   "scripts": { "start": "electron .", "test": "node test.js" },
   "devDependencies": { "electron": "^33.2.0" }
