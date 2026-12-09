@@ -6,6 +6,7 @@ const { buildHsbg } = require('./hsbg');
 const fightHist = {};
 let autoHide = false, userHidden = false, autoHidden = false, fightKey = '', fightRes = null, keep = false, front = '', win, tracker, icons = [], pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, state = null, logsDir = null, curLog = null, off = 0, carry = '', timer;
 const notes = [];
+const lobby = { tribes: [], tries: 0, last: null, busy: false, prevBG: false };
 if (!app.requestSingleInstanceLock()) app.exit(0); // launching the app twice just keeps the first copy
 const note = s => { if (!notes.includes(s)) notes.push(s); };
 
@@ -134,9 +135,22 @@ function schedule() {
       }
     } catch (e) { s.fight = null; note('Fight sim error: ' + e.message); }
     delete s.fightRaw;
-    state = { ...s, diag: { ...s.diag, logFile: curLog, logsDir, notes } };
+    if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; } lobby.prevBG = !!s.isBG;
+    if (lobby.tribes.length === 5) s.tribes = lobby.tribes;
+    state = { ...s, diag: { ...s.diag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last } } };
     win && win.webContents.send('state', state);
   }, 150);
+}
+
+async function pollLobby() { // hero selection: read the 5 tribes from the banner on screen
+  if (lobby.busy || !state || !state.isBG || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 40 || !win) return;
+  lobby.busy = true; lobby.tries++;
+  try {
+    const r = await require('./lobby').read(screen.getDisplayMatching(win.getBounds()).bounds, __dirname);
+    lobby.last = r.ok ? { text: r.text, tribes: r.tribes } : { error: r.why };
+    if (r.ok && r.tribes.length === 5) { lobby.tribes = r.tribes; schedule(); }
+  } catch (e) { lobby.last = { error: e.message }; }
+  lobby.busy = false;
 }
 
 function ingest(str) {
@@ -280,6 +294,7 @@ app.whenReady().then(async () => {
   win.webContents.send('icons', icons);
   schedule();
   timer = setInterval(tick, 500);
+  setInterval(pollLobby, 3000);
 });
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => { globalShortcut.unregisterAll(); clearInterval(timer); });

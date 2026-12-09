@@ -162,9 +162,9 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [39, 'Lobby tribes read from the "Choose a Hero" banner (screen capture + OCR) so hide-absent-tribes works from the start'],
   [38, 'Pool: picking several tribes shows one combined list (e.g. Beast + Undead), each minion once, sorted by tier'],
   [37, 'Pool: tribe colours follow the card backgrounds (Murloc dark blue, Beast green, Mech yellow, Dragon burgundy…)'],
-  [36, 'Fight: simulator reads the effects of the cards on both boards (deathrattle, start of combat, rally, avenge, auras) and flags what it cannot model'],
   ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
