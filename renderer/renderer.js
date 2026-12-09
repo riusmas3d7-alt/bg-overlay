@@ -151,7 +151,7 @@ function fightBody() {
   const r = f.res, fmt = l => l.length ? l.map(([d, p]) => `<span><b>${d}</b> <i>${pct(p)}%</i></span>`).join('') : '<span class="dim">—</span>';
   return `<div class="fbar"><i class="fw" style="width:${pct(r.win)}%">${r.win >= .08 ? 'Win ' + pct(r.win) + '%' : ''}</i><i class="ft" style="width:${pct(r.tie)}%">${r.tie >= .12 ? 'Draw ' + pct(r.tie) + '%' : ''}</i><i class="fl" style="width:${pct(r.loss)}%">${r.loss >= .08 ? 'Loss ' + pct(r.loss) + '%' : ''}</i></div>` +
     `<div class="fleg"><span class="w">Win <b>${pct(r.win)}%</b></span><span class="t">Draw <b>${pct(r.tie)}%</b></span><span class="l">Loss <b>${pct(r.loss)}%</b></span></div>` +
-    `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`;
+    (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [
   [27, 'Tavern-tier logos taken from the game art; slimmer tier bar in Pool; lighter minion names'],
@@ -182,7 +182,7 @@ function build() {
   for (const [id, title] of MODS) {
     const m = document.createElement('div'); m.className = 'mod ' + id; m.id = 'm-' + id;
     m.innerHTML = id === 'dock' ? '<div class="mh dockbar"></div>' :
-      `<div class="mh"><span>${title}</span><span class="mb">${id === 'comps' ? '<button data-w="back">◀</button><button data-w="reload">⟳</button><button data-w="open">↗</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="25" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
+      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'comps' ? '<button data-w="back">◀</button><button data-w="reload">⟳</button><button data-w="open">↗</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="25" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
     st.append(m);
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (⌘⇧D)'; dk.textContent = '☰'; st.append(dk);
@@ -320,6 +320,7 @@ document.addEventListener('click', e => {
   else if ((x = q('data-set-theme'))) { const f = $('#tm').dataset.for; if (f) setG(f, { theme: x.dataset.setTheme || null }); else { cfg.theme = x.dataset.setTheme; save(); } themeMenu(null); layout(); }
   else if (q('data-upd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
   else if (q('data-auto')) { cfg.autoHide = !cfg.autoHide; save(); api.autohide(cfg.autoHide); dockHtml(); }
+  else if (q('data-fdm')) { cfg.hideDmg = !cfg.hideDmg; save(); }
   else if (q('data-dockhide')) { cfg.dockHide = true; save(); layout(); }
   else if (q('data-dk')) { cfg.dockHide = false; save(); layout(); }
   else if (q('data-keep')) { cfg.keep = !cfg.keep; save(); api.keep(cfg.keep); dockHtml(); }
