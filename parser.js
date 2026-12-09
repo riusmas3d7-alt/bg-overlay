@@ -47,7 +47,7 @@ class Tracker {
     const n = this.pending.names;
     Object.assign(this, { ents: new Map(), cur: null, gameId: 1, playerEnt: {}, names: { ...n },
       isBG: /BATTLEGROUNDS/.test(this.pending.type), step: '', turn: 0, phase: 'idle', sawCombat: false,
-      combatNo: 0, snap: true, nextOpp: 0, boards: new Map(), base: {}, enchBase: null, fight: null, tagLog: [], seen: new Set(), tribes: new Set() });
+      combatNo: 0, snap: true, nextOpp: 0, boards: new Map(), base: {}, enchBase: null, combatFlag: false, fight: null, tagLog: [], seen: new Set(), tribes: new Set() });
     const loc = Object.keys(n).find(k => /#/.test(n[k]));
     this.lp = loc ? +loc : 1; // local player id
   }
@@ -96,8 +96,9 @@ class Tracker {
     if (TRACK.test(tag) && (e.pid === this.lp || +e.tags.CONTROLLER === this.lp) && !(tag in this.base)) this.base[tag] = this.phase === 'idle' ? +val || 0 : 0;
     if ((e.isPlayer ? e.pid === this.lp : e.tags.CARDTYPE === 'HERO' && +e.tags.CONTROLLER === this.lp) && !NOISE.test(tag)) { this.tagLog.push([this.turn, e.isPlayer ? 'player' : 'hero', tag, val]); if (this.tagLog.length > 150) this.tagLog.shift(); }
     if (e.isGame) {
-      if (tag === 'STEP') { this.step = val; this.stepPhase(); }
-      else if (tag === 'TURN') { this.turn = +val; if (!this.sawCombat && this.turn > 0) this.setPhase(this.turn % 2 === 0 ? 'combat' : 'recruit'); }
+      if (tag === 'BACON_IN_COMBAT_PHASE') { this.combatFlag = true; this.setPhase(val === '1' ? 'combat' : 'recruit'); } // authoritative flag set by the game
+      else if (tag === 'STEP') { this.step = val; if (!this.combatFlag) this.stepPhase(); }
+      else if (tag === 'TURN') { this.turn = +val; if (!this.combatFlag && !this.sawCombat && this.turn > 0) this.setPhase(this.turn % 2 === 0 ? 'combat' : 'recruit'); }
       else if (tag === 'PROPOSED_ATTACKER' && val !== '0') this.onAttack();
       return;
     }
