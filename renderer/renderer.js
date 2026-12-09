@@ -10,7 +10,7 @@ const renderUrls = id => { const f = x => `${HOST}render/latest/enUS/256x/${x}.p
 const WAIT = '<p class="dim">Waiting for a Battlegrounds game…</p>';
 const THEMES = [["tavern", "Tavern", "linear-gradient(90deg,#43301f,#8c6a47)"], ["arcane", "Arcane", "linear-gradient(90deg,#33194f,#b06cf0)"], ["slate", "Slate", "linear-gradient(90deg,#252d38,#566579)"], ["forest", "Forest", "linear-gradient(90deg,#243324,#5d7a48)"], ["ember", "Ember", "linear-gradient(90deg,#34201f,#c0583e)"], ["frost", "Frost", "linear-gradient(90deg,#1f3140,#4f8aa8)"], ["void", "Void", "linear-gradient(90deg,#000,#7fd0ff)"]];
 const DEF = { pins: [], theme: 'tavern', keep: false, zone: { x: .162, y: .19, step: .0872, size: .085 }, zshow: false, th: 46, cap: false, hideAbsent: false, dead: false, lock: false, a: .92, mods: {} };
-let ROWPIN = false;
+let ROWPIN = false, upd = {};
 let cfg = { ...DEF, mods: {} }, pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, icons = [], S = null, zhov = null, zkey = '';
 let hov = null, hovTimer = 0, seq = 0, pend = false, drag = null, inter = false, wvOn = false, rs = null;
 const ui = { banned: new Set(), cats: new Set(), tiers: new Set(), open: {} };
@@ -189,7 +189,7 @@ function layout() {
 }
 function dockHtml() {
   $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}">${m[1]}</button>`).join('') +
-    `<button data-theme-btn title="Visual theme">🎨</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (⌘⇧D or the ☰ handle to bring it back)">⌃</button><button data-keep title="Give focus back to Hearthstone after a click (can switch apps)">${cfg.keep ? '🎯' : '⭕'}</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
+    `<button data-theme-btn title="Visual theme">🎨</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (⌘⇧D or the ☰ handle to bring it back)">⌃</button><button data-keep title="Give focus back to Hearthstone after a click (can switch apps)">${cfg.keep ? '🎯' : '⭕'}</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
 function persist() {
@@ -290,6 +290,7 @@ document.addEventListener('click', e => {
   else if ((x = q('data-theme-btn'))) { themeMenu(x, ''); }
   else if ((x = q('data-mt'))) { themeMenu(x, x.dataset.mt); }
   else if ((x = q('data-set-theme'))) { const f = $('#tm').dataset.for; if (f) setG(f, { theme: x.dataset.setTheme || null }); else { cfg.theme = x.dataset.setTheme; save(); } themeMenu(null); layout(); }
+  else if (q('data-upd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
   else if (q('data-auto')) { cfg.autoHide = !cfg.autoHide; save(); api.autohide(cfg.autoHide); dockHtml(); }
   else if (q('data-dockhide')) { cfg.dockHide = true; save(); layout(); }
   else if (q('data-dk')) { cfg.dockHide = false; save(); layout(); }
@@ -321,6 +322,7 @@ addEventListener('resize', () => layout());
 
 api.onState(s => { if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
 document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-m]'); if (!c) return; e.preventDefault(); const v = c.dataset.m; if (/^(MINIONS|SPELLS|TWMIN|TWMAJ)$/.test(v)) return; ui.banned.has(v) ? ui.banned.delete(v) : ui.banned.add(v); render(); });
+api.onUpdate(u => { upd = u; dockHtml(); });
 api.onCmd(c => { if (c === 'dock') { cfg.dockHide = !cfg.dockHide; save(); layout(); } });
 api.onPool(p => { pool = p.pool; spells = p.spells || []; tw = p.tw || []; imgs = p.imgs || {}; imgsByName = p.imgsByName || {}; refresh(); });
 api.onIcons(i => { setIcons(i); refresh(); });

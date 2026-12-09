@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld('api', {
   clicked: () => ipcRenderer.send('clicked'),
   keep: v => ipcRenderer.send('keep', v),
   autohide: v => ipcRenderer.send('autohide', v),
+  updCheck: () => ipcRenderer.send('update-check'),
+  updRun: () => ipcRenderer.send('update-run'),
+  onUpdate: cb => ipcRenderer.on('update', (_, u) => cb(u)),
   onCmd: cb => ipcRenderer.on('cmd', (_, c) => cb(c)),
   quit: () => ipcRenderer.send('quit'),
 });

@@ -212,6 +212,38 @@ app.whenReady().then(async () => {
       else if (autoHidden && (onGame || !autoHide) && !userHidden) { win.showInactive(); autoHidden = false; }
     });
   }), 700);
+  // ---- Self-update from GitHub (public repo, or private with a token in ~/.bg-overlay-token)
+  const fs2 = require('fs'), os2 = require('os'), path2 = require('path');
+  const PK = () => JSON.parse(fs2.readFileSync(path2.join(__dirname, 'package.json'), 'utf8'));
+  const tok = () => { try { return fs2.readFileSync(path2.join(os2.homedir(), '.bg-overlay-token'), 'utf8').trim(); } catch { return ''; } };
+  const gh = url => net.fetch(url, { headers: { 'User-Agent': 'bg-overlay', ...(tok() ? { Authorization: 'token ' + tok() } : {}) } });
+  const upd = o => win && win.webContents.send('update', o);
+  let remoteBuild = 0;
+  async function checkUpdate() {
+    try {
+      const pk = PK(), r = await gh(`https://raw.githubusercontent.com/${pk.repo}/main/package.json`);
+      if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 404 ? ' (private repo? add a token in ~/.bg-overlay-token)' : ''));
+      remoteBuild = +(await r.json()).build || 0; upd({ local: pk.build, remote: remoteBuild, avail: remoteBuild > pk.build });
+    } catch (e) { upd({ local: PK().build, error: e.message }); }
+  }
+  async function runUpdate() {
+    try {
+      const pk = PK(); upd({ local: pk.build, busy: 'Downloading…' });
+      const r = await gh(`https://codeload.github.com/${pk.repo}/zip/refs/heads/main`); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const dir = fs2.mkdtempSync(path2.join(os2.tmpdir(), 'bgo-')), zip = path2.join(dir, 'u.zip');
+      fs2.writeFileSync(zip, Buffer.from(await r.arrayBuffer()));
+      const run = (c, a) => new Promise((res, rej) => require('child_process').execFile(c, a, e => (e ? rej(e) : res())));
+      upd({ local: pk.build, busy: 'Installing…' });
+      await run('/usr/bin/ditto', ['-xk', zip, path2.join(dir, 'x')]);
+      const top = fs2.readdirSync(path2.join(dir, 'x'))[0];
+      await run('/bin/cp', ['-R', path2.join(dir, 'x', top) + '/.', __dirname + '/']);
+      upd({ local: pk.build, busy: 'Restarting…' });
+      setTimeout(() => { app.relaunch(); app.exit(0); }, 600);
+    } catch (e) { upd({ local: PK().build, error: 'Update failed: ' + e.message }); }
+  }
+  ipcMain.on('update-check', checkUpdate);
+  ipcMain.on('update-run', runUpdate);
+  setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 15 * 60 * 1000);
   ipcMain.on('quit', () => app.quit());
   let di = 0;
   globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); });
