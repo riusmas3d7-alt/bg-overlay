@@ -65,7 +65,14 @@ function poolBody() {
   const list = ui.cats.size ? [...(allM ? vis : []), ...races.filter(r => ui.cats.has(r) && !(allM && vis.includes(r))), ...['SPELLS', 'TWMIN', 'TWMAJ'].filter(c => ui.cats.has(c))] : [...vis, 'SPELLS'];
   const spellRow = s => row(s.id, { rc: '#c8a24a', seen: seen.has(s.id), name: s.name, tip: s.text, cost: s.cost });
   const tierOk = c => !ui.tiers.size || !c.tier || ui.tiers.has(c.tier);
+  const sel = list.filter(c => races.includes(c)), merge = !allM && ui.cats.size && sel.length >= 2;
+  if (merge) { // several tribes picked: one combined list (union), each minion once, sorted by tier
+    const u = new Map(); sel.forEach(r => (by[r] || []).forEach(m => u.set(m.id, m)));
+    const body = byTier([...u.values()], m => row(m.id, { rc: RC[m.races.find(x => sel.includes(x)) || m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races }), maxT);
+    h += `<h3 style="--rc:#b8b8d0">${sel.map(rn).join(' + ')}</h3>` + (body || '<p class="dim">Nothing found.</p>');
+  }
   for (const c of list) {
+    if (merge && sel.includes(c)) continue;
     if (c === 'SPELLS') h += '<h3 style="--rc:#c8a24a">Spells</h3>' + (spells.length ? byTier(spells, spellRow, 7, (a, b) => a.cost - b.cost || byName(a, b)) : '<p class="dim">No spell data.</p>');
     else if (c === 'TWMIN' || c === 'TWMAJ') {
       const per = c === 'TWMIN' ? 'minor' : 'major', l = tw.filter(x => x.period === per && tierOk(x)).sort((a, b) => a.cost - b.cost || byName(a, b));
@@ -155,9 +162,9 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [38, 'Pool: picking several tribes shows one combined list (e.g. Beast + Undead), each minion once, sorted by tier'],
   [37, 'Pool: tribe colours follow the card backgrounds (Murloc dark blue, Beast green, Mech yellow, Dragon burgundy…)'],
   [36, 'Fight: simulator reads the effects of the cards on both boards (deathrattle, start of combat, rally, avenge, auras) and flags what it cannot model'],
-  [35, 'Pool: no white edge on the right of minions; softer tribe-coloured outline'],
   ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
