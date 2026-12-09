@@ -1,0 +1,245 @@
+const { app, BrowserWindow, globalShortcut, ipcMain, dialog, net, screen, shell } = require('electron');
+const fs = require('fs'), path = require('path'), os = require('os');
+const { Tracker, buildCards } = require('./parser');
+const { buildHsbg } = require('./hsbg');
+
+let autoHide = false, userHidden = false, autoHidden = false, fightKey = '', fightRes = null, keep = false, front = '', win, tracker, icons = [], pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, state = null, logsDir = null, curLog = null, off = 0, carry = '', timer;
+const notes = [];
+if (!app.requestSingleInstanceLock()) app.exit(0); // launching the app twice just keeps the first copy
+const note = s => { if (!notes.includes(s)) notes.push(s); };
+
+function ensureLogConfig() {
+  const f = path.join(os.homedir(), 'Library/Preferences/Blizzard/Hearthstone/log.config');
+  try {
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    const cur = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+    if (/^\[Power\]/m.test(cur)) return note('log.config already has [Power]');
+    fs.appendFileSync(f, (cur && !cur.endsWith('\n') ? '\n' : '') + '[Power]\nLogLevel=1\nFilePrinting=true\nConsolePrinting=false\nScreenPrinting=false\nVerbose=true\n');
+    note('log.config created/updated: restart Hearthstone once');
+  } catch (e) { note('log.config error: ' + e.message); }
+}
+
+function findLogsDir() {
+  const cfg = path.join(app.getPath('userData'), 'config.json');
+  let hs = '/Applications/Hearthstone';
+  try { hs = JSON.parse(fs.readFileSync(cfg, 'utf8')).hsDir || hs; } catch {}
+  if (!fs.existsSync(hs)) {
+    const r = dialog.showOpenDialogSync({ title: 'Select your Hearthstone folder', properties: ['openDirectory'] });
+    if (!r) return null;
+    hs = r[0]; fs.writeFileSync(cfg, JSON.stringify({ hsDir: hs }));
+  }
+  return path.join(hs, 'Logs');
+}
+
+async function loadCards() {
+  const f = path.join(app.getPath('userData'), 'cards.json');
+  const fresh = fs.existsSync(f) && Date.now() - fs.statSync(f).mtimeMs < 7 * 864e5;
+  let txt;
+  if (!fresh) {
+    try {
+      const r = await net.fetch('https://api.hearthstonejson.com/v1/latest/enUS/cards.json');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      txt = await r.text(); fs.writeFileSync(f, txt);
+    } catch (e) { note('Card download failed: ' + e.message); }
+  }
+  if (!txt && fs.existsSync(f)) txt = fs.readFileSync(f, 'utf8');
+  return txt ? buildCards(JSON.parse(txt)) : null;
+}
+
+async function hsbgList() {
+  const out = [];
+  for (let off = 0; off < 5000;) {
+    const r = await net.fetch(`https://hsbg.cards/api/v1/cards?limit=100&offset=${off}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(), d = j.data || j.cards || [];
+    out.push(...d); off += d.length;
+    if (!d.length || j.hasMore === false || (j.total != null && out.length >= j.total)) break;
+  }
+  return out;
+}
+
+// Card images and Timewarp cards from hsbg.cards (cached 1 day); null if unavailable.
+async function loadHsbg() {
+  const f = path.join(app.getPath('userData'), 'hsbg3.json');
+  try {
+    if (fs.existsSync(f) && Date.now() - fs.statSync(f).mtimeMs < 864e5) return buildHsbg(JSON.parse(fs.readFileSync(f, 'utf8')));
+    const raw = await hsbgList(); fs.writeFileSync(f, JSON.stringify(raw));
+    return buildHsbg(raw);
+  } catch (e) {
+    note('hsbg.cards failed: ' + e.message);
+    try { return buildHsbg(JSON.parse(fs.readFileSync(f, 'utf8'))); } catch { return null; }
+  }
+}
+
+function loadIcons(cards, hs) {
+  let cfg = [];
+  for (const f of [path.join(app.getPath('userData'), 'boost-icons.json'), path.join(__dirname, 'boost-icons.json')]) {
+    try { cfg = JSON.parse(fs.readFileSync(f, 'utf8')); break; } catch {}
+  }
+  const out = cfg.map(e => {
+    let id = e.id || '', cname = e.names && e.names[0] || '';
+    for (const n of e.names || []) {
+      if (id) break;
+      const c = cards && cards.find(n), k = n.toLowerCase();
+      let hid = hs && hs.byName.get(k), hn = k;
+      if (hs && !hid) { const kk = [...hs.byName.keys()].find(x => x.includes(k)); if (kk) { hid = hs.byName.get(kk); hn = kk; } }
+      if (c) { id = c.id; cname = c.name; } else if (hid) { id = hid; cname = hn; }
+    }
+    const b = { match: e.match, show: !!e.show, label: e.label };
+    return id ? { ...b, id, cname } : { ...b, missing: e.names || [] };
+  });
+  note('Icons: ' + out.map(i => `${i.label || i.match}=${i.id ? i.id + ' (' + i.cname + ')' : 'MISSING'}`).join(', '));
+  out.filter(i => !i.id).forEach(i => note('Boost icon not found: ' + i.missing.join(' / ')));
+  return out;
+}
+
+// Opponent ratings from hsleaderboard.com player pages (cached; only players in the leaderboard have one).
+const ratings = new Map(); let season = null, queue = Promise.resolve();
+const getText = async u => { const r = await net.fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.text()).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '); };
+function lookup(name) {
+  const k = name.toLowerCase(), cur = ratings.get(k);
+  if (cur && (!cur.err || Date.now() - cur.ts < 3e5)) return;
+  ratings.set(k, { pending: true });
+  queue = queue.then(async () => {
+    try {
+      if (!season) { const m = /Season\s*(\d+)/i.exec(await getText('https://hsleaderboard.com/leaderboard/battlegrounds/eu')); season = m ? m[1] : '15'; }
+      const m = /Rank\s+(\d+)\s+with a rating of\s+(\d+)/i.exec(await getText(`https://hsleaderboard.com/player/${encodeURIComponent(name)}?season=${season}&gameMode=BG&region=EU`));
+      ratings.set(k, m ? { rank: +m[1], rating: +m[2] } : { none: true });
+    } catch (e) { ratings.set(k, { err: e.message, ts: Date.now() }); note('Rating lookup failed: ' + e.message); }
+    schedule();
+  });
+}
+
+let t;
+function schedule() {
+  clearTimeout(t);
+  t = setTimeout(() => {
+    const s = tracker.snapshot();
+    for (const h of s.heroes) if (!h.local && h.pname) { const n = h.pname.replace(/#\d+$/, ''); lookup(n); h.mmr = ratings.get(n.toLowerCase()); }
+    try {
+      const f = s.fightRaw; s.fight = null;
+      if (s.phase === 'combat' && f && f.no === s.combatNo && f.mine.length && f.theirs.length) {
+        const h = s.heroes.find(x => x.pid === f.pid), hp = { mine: s.tavernTier || 0, theirs: h ? h.tier || 0 : 0 };
+        const key = f.no + '|' + f.pid + JSON.stringify([f.mine, f.theirs]) + JSON.stringify(hp);
+        if (key !== fightKey) { fightKey = key; fightRes = require('./sim').simulate(f.mine, f.theirs, hp); }
+        s.fight = { res: fightRes };
+      }
+    } catch (e) { s.fight = null; note('Fight sim error: ' + e.message); }
+    delete s.fightRaw;
+    state = { ...s, diag: { ...s.diag, logFile: curLog, logsDir, notes } };
+    win && win.webContents.send('state', state);
+  }, 150);
+}
+
+function ingest(str) {
+  const parts = (carry + str).split('\n'); carry = parts.pop();
+  for (const l of parts) tracker.feed(l);
+  schedule();
+}
+
+function newestPower() {
+  if (!logsDir || !fs.existsSync(logsDir)) return null;
+  const dirs = fs.readdirSync(logsDir).filter(d => d.startsWith('Hearthstone_')).sort();
+  for (let i = dirs.length - 1; i >= 0; i--) {
+    const p = path.join(logsDir, dirs[i], 'Power.log');
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+function tick() {
+  try {
+    const p = newestPower(); if (!p) return;
+    if (p !== curLog) {
+      curLog = p; carry = '';
+      const txt = fs.readFileSync(p, 'utf8'); off = Buffer.byteLength(txt);
+      const i = txt.lastIndexOf('DebugPrintGame() - BuildNumber=');
+      ingest(txt.slice(i >= 0 ? txt.lastIndexOf('\n', i) + 1 : 0));
+      return;
+    }
+    const size = fs.statSync(p).size;
+    if (size < off) off = 0;
+    if (size > off) {
+      const fd = fs.openSync(p, 'r'), buf = Buffer.alloc(size - off);
+      fs.readSync(fd, buf, 0, buf.length, off); fs.closeSync(fd); off = size;
+      ingest(buf.toString('utf8'));
+    }
+  } catch (e) { note('Log read error: ' + e.message); }
+}
+
+app.whenReady().then(async () => {
+  if (app.setActivationPolicy) app.setActivationPolicy('accessory'); // no Dock icon, never steals activation
+  if (app.dock) app.dock.hide();
+  win = new BrowserWindow({ ...screen.getPrimaryDisplay().bounds, show: false, type: 'panel', focusable: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true,
+    skipTaskbar: true, resizable: false, movable: false, fullscreenable: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, webviewTag: true } });
+  win.setIgnoreMouseEvents(true, { forward: true }); // click-through except over modules
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  win.loadFile(path.join(__dirname, 'renderer/index.html'));
+  win.once('ready-to-show', () => win.showInactive());
+  // Safety net: if the overlay ever takes focus, hand it straight back to Hearthstone (restores its sound).
+  let last = 0, taken = 0;
+  const giveBack = () => {
+    if (win.isFocusable()) return;
+    taken++; note('Overlay took focus x' + taken); schedule();
+    if (!keep || front !== 'Hearthstone') return;
+    if (Date.now() - last < 400) return; last = Date.now();
+    require('child_process').execFile('osascript', ['-e', 'tell application "Hearthstone" to activate'], () => {});
+  };
+  win.on('focus', giveBack); app.on('browser-window-focus', giveBack); app.on('activate', giveBack);
+
+  ipcMain.handle('init', () => ({ pool, spells, tw, imgs, imgsByName, state, icons }));
+  ipcMain.on('interactive', (_, on) => win.setIgnoreMouseEvents(!on, { forward: true }));
+  ipcMain.on('open', (_, u) => { if (/^https:\/\/hsreplay\.net\//.test(u)) shell.openExternal(u); });
+  ipcMain.on('opacity', (_, v) => win.setOpacity(v));
+  let lastAct = 0; // a click on a module may deactivate Hearthstone: hand activation straight back
+  ipcMain.on('clicked', () => {
+    if (!keep || front !== 'Hearthstone' || win.isFocusable() || Date.now() - lastAct < 150) return; lastAct = Date.now();
+    require('child_process').execFile('osascript', ['-e', 'tell application "Hearthstone" to activate'], () => {});
+  });
+  ipcMain.on('keep', (_, v) => { keep = !!v; });
+  ipcMain.on('autohide', (_, v) => { autoHide = !!v; });
+  // Remember which app is in front (so the overlay only hands focus back if Hearthstone really was the active app).
+  const { execFile } = require('child_process');
+  setInterval(() => execFile('/usr/bin/lsappinfo', ['front'], (e, out) => {
+    const asn = (out || '').trim(); if (e || !asn) return;
+    execFile('/usr/bin/lsappinfo', ['info', '-only', 'name', asn], (e2, o2) => {
+      const x = /"LSDisplayName"="([^"]*)"/.exec(o2 || ''); if (!x) return;
+      const own = /Electron|BG Overlay/i.test(x[1]); if (!own) front = x[1];
+      const onGame = own || /Hearthstone/i.test(x[1]);
+      if (autoHide && !onGame && win.isVisible() && !userHidden) { win.hide(); autoHidden = true; }
+      else if (autoHidden && (onGame || !autoHide) && !userHidden) { win.showInactive(); autoHidden = false; }
+    });
+  }), 700);
+  ipcMain.on('quit', () => app.quit());
+  let di = 0;
+  globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); });
+  globalShortcut.register('CommandOrControl+Shift+F', () => { win.setFocusable(!win.isFocusable()); note('Focusable: ' + win.isFocusable()); schedule(); });
+  globalShortcut.register('CommandOrControl+Shift+H', () => { if (win.isVisible()) { win.hide(); userHidden = true; } else { win.showInactive(); userHidden = false; autoHidden = false; } });
+  globalShortcut.register('CommandOrControl+Shift+D', () => win.webContents.send('cmd', 'dock'));
+
+  ensureLogConfig();
+  logsDir = findLogsDir();
+  const [cards, hs] = await Promise.all([loadCards(), loadHsbg()]);
+  if (!cards) note('No card data: names and pool unavailable (check your connection)');
+  tracker = new Tracker(cards || { base: () => null, pool: [] });
+  // Tavern pool = HearthstoneJSON's Battlegrounds pool flags (excludes buddies, tokens, Timewarp); hsbg.cards supplies images and Timewarp cards.
+  const hj = cards && cards.pool ? cards.pool.filter(m => !/BGDUO/.test(m.id)) : [];
+  pool = hj.length > 60 ? hj : hs ? hs.pool : [];
+  spells = cards && cards.spells && cards.spells.length ? cards.spells.filter(m => !/BGDUO/.test(m.id)) : hs ? hs.spells : [];
+  imgs = hs ? hs.imgs : {}; imgsByName = hs ? hs.imgsByName : {}; tw = hs ? hs.tw : [];
+  if (!hj.length && hs) pool = hs.pool;
+  const perTier = l => [1, 2, 3, 4, 5, 6, 7].map(t => l.filter(m => m.tier === t).length).join('/');
+  note(`Pool source: ${hj.length > 60 ? 'HearthstoneJSON flags' : 'hsbg.cards'} (${pool.length} minions per tier 1-7: ${perTier(pool)}; ${spells.length} spells)`);
+  if (0) note(hs ? `Pool source: hsbg.cards (current season: ${pool.length} minions, ${spells.length} spells, ${tw.length} timewarp cards)` : 'Pool source: HearthstoneJSON (hsbg.cards unavailable)');
+  if (hs) note('hsbg meta: ' + JSON.stringify(hs.meta));
+  note(`Timewarp cards: ${tw.filter(c => c.period === 'minor').length} minor / ${tw.filter(c => c.period === 'major').length} major`);
+  icons = loadIcons(cards, hs);
+  win.webContents.send('pool', { pool, spells, tw, imgs, imgsByName });
+  win.webContents.send('icons', icons);
+  schedule();
+  timer = setInterval(tick, 500);
+});
+app.on('window-all-closed', () => app.quit());
+app.on('will-quit', () => { globalShortcut.unregisterAll(); clearInterval(timer); });

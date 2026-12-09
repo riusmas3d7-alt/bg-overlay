@@ -1,0 +1,71 @@
+[
+ {
+  "match": "BEAST",
+  "names": [
+   "Goldrinn, the Great Wolf",
+   "Goldrinn"
+  ],
+  "label": "Beast stats",
+  "show": true
+ },
+ {
+  "match": "BLOODGEM|BLOOD_GEM",
+  "names": [
+   "Blood Gem",
+   "Blood Gem Barrage"
+  ],
+  "label": "Blood gem",
+  "show": true
+ },
+ {
+  "match": "BALLER.*(HEALTH|HP)",
+  "names": [
+   "Snow Baller"
+  ],
+  "label": "Ballers",
+  "show": true
+ },
+ {
+  "match": "BALLER",
+  "names": [
+   "Fire Baller"
+  ],
+  "label": "Ballers",
+  "show": true
+ },
+ {
+  "match": "OLD_GOD",
+  "names": [
+   "Ooze",
+   "Gooze"
+  ],
+  "label": "Ooze",
+  "show": true
+ },
+ {
+  "match": "GOOZE|OOZE",
+  "names": [
+   "Gooze",
+   "Ooze",
+   "Goo"
+  ],
+  "label": "Gooze",
+  "show": true
+ },
+ {
+  "match": "REFRESH|REROLL",
+  "names": [
+   "Leaf Through the Pages"
+  ],
+  "label": "Free refresh",
+  "show": true
+ },
+ {
+  "match": "TAVERN_SPELL|SPELL.*(ATTACK|ATK|HEALTH|HP)",
+  "names": [
+   "Shiny Ring"
+  ],
+  "label": "Spell boost",
+  "show": true
+ }
+]
