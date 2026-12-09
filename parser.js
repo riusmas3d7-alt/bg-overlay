@@ -47,7 +47,7 @@ class Tracker {
     const n = this.pending.names;
     Object.assign(this, { ents: new Map(), cur: null, gameId: 1, playerEnt: {}, names: { ...n },
       isBG: /BATTLEGROUNDS/.test(this.pending.type), step: '', turn: 0, phase: 'idle', sawCombat: false,
-      combatNo: 0, snap: true, nextOpp: 0, boards: new Map(), base: {}, enchBase: null, combatFlag: false, fight: null, tagLog: [], seen: new Set(), tribes: new Set() });
+      combatNo: 0, snap: true, nextOpp: 0, boards: new Map(), base: {}, enchBase: null, combatFlag: false, over: false, fight: null, tagLog: [], seen: new Set(), tribes: new Set() });
     const loc = Object.keys(n).find(k => /#/.test(n[k]));
     this.lp = loc ? +loc : 1; // local player id
   }
@@ -95,6 +95,7 @@ class Tracker {
     e.tags[tag] = val;
     if (TRACK.test(tag) && (e.pid === this.lp || +e.tags.CONTROLLER === this.lp) && !(tag in this.base)) this.base[tag] = this.phase === 'idle' ? +val || 0 : 0;
     if ((e.isPlayer ? e.pid === this.lp : e.tags.CARDTYPE === 'HERO' && +e.tags.CONTROLLER === this.lp) && !NOISE.test(tag)) { this.tagLog.push([this.turn, e.isPlayer ? 'player' : 'hero', tag, val]); if (this.tagLog.length > 150) this.tagLog.shift(); }
+    if ((e.isGame && ((tag === 'STATE' && val === 'COMPLETE') || (tag === 'STEP' && val === 'FINAL_GAMEOVER'))) || (e.isPlayer && e.pid === this.lp && tag === 'PLAYSTATE' && /^(WON|LOST|TIED|CONCEDED|QUIT|DISCONNECTED)$/.test(val))) this.over = true;
     if (e.isGame) {
       if (tag === 'BACON_IN_COMBAT_PHASE') { this.combatFlag = true; this.setPhase(val === '1' ? 'combat' : 'recruit'); } // authoritative flag set by the game
       else if (tag === 'STEP') { this.step = val; if (!this.combatFlag) this.stepPhase(); }
@@ -183,7 +184,7 @@ class Tracker {
       if (grp.size <= 40 && g.count === 1) (this.enchAll = this.enchAll || {})[e.cardId] = e.tags;
       if (/REFRESH|REROLL/i.test(g.name)) (this.enchSample = this.enchSample || []).length < 6 && this.enchSample.push({ id: e.cardId, tags: e.tags });
     }
-    return { isBG: this.isBG, phase: this.phase, turn: this.turn, tavernTier: lh ? +lh.tags.PLAYER_TECH_LEVEL || 0 : 0,
+    return { isBG: this.isBG, over: this.over, phase: this.phase, turn: this.turn, tavernTier: lh ? +lh.tags.PLAYER_TECH_LEVEL || 0 : 0,
       nextOpp: this.nextOpp, combatNo: this.combatNo, nums: Object.fromEntries(Object.entries(pe ? pe.tags : {}).filter(([k]) => /^\d+$/.test(k)).map(([k, v]) => [k, +v || 0])), heroes, boosts, enchants: [...grp.values()].map(g => ({ ...g, count: g.count - ((this.enchBase || {})[g.id] || 0) })).filter(g => g.count > 0 || /REFRESH/i.test(g.id)), seen: [...this.seen], tribes: [...this.tribes], shop: this.shop(), fightRaw: this.fight, myBoard: this.phase === 'combat' ? null : this.myBoard(),
       diag: { lines: this.lines, entities: this.ents.size, isBG: this.isBG, localPid: lp, step: this.step, turn: this.turn,
         phase: this.phase, nextOpp: this.nextOpp, boardsStored: this.boards.size,

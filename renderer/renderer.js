@@ -162,9 +162,9 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [40, 'Out of a game (also after a game ends), only the main bar and Pool are shown'],
   [39, 'Lobby tribes read from the "Choose a Hero" banner (screen capture + OCR) so hide-absent-tribes works from the start'],
   [38, 'Pool: picking several tribes shows one combined list (e.g. Beast + Undead), each minion once, sorted by tier'],
-  [37, 'Pool: tribe colours follow the card backgrounds (Murloc dark blue, Beast green, Mech yellow, Dragon burgundy…)'],
   ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
@@ -196,7 +196,7 @@ function build() {
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (⌘⇧D)'; dk.textContent = '☰'; st.append(dk);
 }
-const isIdle = () => !(S && S.isBG);
+const isIdle = () => !(S && S.isBG && !S.over);
 let lastIdle = null;
 function layout() {
   const dk = $('#dk'), dg = geom('dock'); dk.hidden = !cfg.dockHide; dk.style.left = dg.x + 'px'; dk.style.top = dg.y + 'px'; dk.dataset.theme = cfg.theme || 'tavern';
@@ -231,7 +231,7 @@ function render() {
   }
   for (const [id] of MODS) { const m = $('#m-' + id); setOp(m, id, geom(id).a ?? cfg.a); m.dataset.theme = geom(id).theme || cfg.theme || 'tavern'; }
   drawZones(); drawLabels();
-  const st = $('#st'); if (st) st.textContent = S && S.isBG ? `T${Math.ceil(S.turn / 2)}` : 'no BG game';
+  const st = $('#st'); if (st) st.textContent = S && S.isBG && !S.over ? `T${Math.ceil(S.turn / 2)}` : 'no BG game';
 }
 const refresh = () => { if ($('#pv').hidden) render(); else pend = true; };
 
@@ -295,7 +295,7 @@ function drawZones() {
 // Small permanent labels left of each opponent on the game's leaderboard: pseudo, + rating when above 10,000.
 function drawLabels() {
   let box = $('#olab'); if (!box) { box = document.createElement('div'); box.id = 'olab'; $('#stage').append(box); }
-  const hs = (S && S.isBG && S.heroes) || [], z = cfg.zone, sz = z.size * H(), right = 0;
+  const hs = (S && S.isBG && !S.over && S.heroes) || [], z = cfg.zone, sz = z.size * H(), right = 0;
   const html = hs.map((h, i) => {
     if (h.local) return '';
     const nm = h.pname ? h.pname.replace(/#\d+$/, '') : '';
