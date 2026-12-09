@@ -151,12 +151,13 @@ function fightBody() {
   const r = f.res, fmt = l => l.length ? l.map(([d, p]) => `<span><b>${d}</b> <i>${pct(p)}%</i></span>`).join('') : '<span class="dim">—</span>';
   return `<div class="fbar"><i class="fw" style="width:${pct(r.win)}%">${r.win >= .08 ? 'Win ' + pct(r.win) + '%' : ''}</i><i class="ft" style="width:${pct(r.tie)}%">${r.tie >= .12 ? 'Draw ' + pct(r.tie) + '%' : ''}</i><i class="fl" style="width:${pct(r.loss)}%">${r.loss >= .08 ? 'Loss ' + pct(r.loss) + '%' : ''}</i></div>` +
     `<div class="fleg"><span class="w">Win <b>${pct(r.win)}%</b></span><span class="t">Draw <b>${pct(r.tie)}%</b></span><span class="l">Loss <b>${pct(r.loss)}%</b></span></div>` +
+    `<div class="${r.unk && r.unk.length ? 'fwarn' : 'fok'}" title="Hero powers and trinkets are never included.">${r.unk && r.unk.length ? '⚠ Approximate · effect not modelled: ' + esc(r.unk.slice(0, 4).join(', ')) + (r.unk.length > 4 ? '…' : '') : '✓ Card effects modelled (no hero power / trinket)'}</div>` +
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
-  [35, 'Pool: no white edge on the right of minions; "seen" outline is softer and uses the tribe colour'],
-  [34, 'History tab now lists the latest updates (it was stuck on v27)'],
-  [33, 'Pool: minion names and row backgrounds slightly softer']];
+  [36, 'Fight: simulator reads the effects of the cards on both boards (deathrattle, start of combat, rally, avenge, auras) and flags what it cannot model'],
+  [35, 'Pool: no white edge on the right of minions; softer tribe-coloured outline'],
+  [34, 'History tab now lists the latest updates']];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 

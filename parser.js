@@ -128,7 +128,7 @@ class Tracker {
   onAttack() { this.lg('attack in ' + this.phase + (this.snap ? ' (already snapped)' : '')); if (this.phase === 'combat' && !this.snap) this.snapBoard(); }
   view(e) {
     const b = this.cards.base(e.cardId), t = e.tags;
-    return { id: e.cardId, name: b ? b.name : e.cardId, tier: +t.TECH_LEVEL || (b ? b.tier : 0), races: b ? b.races : [],
+    return { id: e.cardId, name: b ? b.name : e.cardId, text: b ? b.text : '', tier: +t.TECH_LEVEL || (b ? b.tier : 0), races: b ? b.races : [],
       atk: +t.ATK || 0, health: +t.HEALTH || 0, pos: +t.ZONE_POSITION || 0,
       golden: t.PREMIUM === '1' || /_G$/.test(e.cardId), kw: KW.filter(k => t[k] === '1') };
   }
