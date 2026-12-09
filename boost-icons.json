@@ -69,7 +69,7 @@
   "show": true
  },
  {
-  "match": "^NO_MATCH_TAG$",
+  "match": "BG25_011|UNDEAD.*(ATTACK|ATK)",
   "tag": "",
   "names": [],
   "pool": {

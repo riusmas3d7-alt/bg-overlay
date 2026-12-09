@@ -109,8 +109,10 @@ class Tracker {
     if (this.step === 'MAIN_COMBAT') { this.sawCombat = true; this.setPhase('combat'); }
     else if (this.step === 'MAIN_START' || this.step === 'MAIN_ACTION') this.setPhase('recruit');
   }
+  lg(x) { (this.phaseLog = this.phaseLog || []).push(this.turn + ' ' + x); if (this.phaseLog.length > 60) this.phaseLog.shift(); }
   setPhase(p) {
     if (p === this.phase) return;
+    this.lg('phase ' + this.phase + '>' + p + ' (step ' + this.step + ')');
     if (this.phase === 'combat' && !this.snap) this.snapBoard();
     this.phase = p;
     if (p === 'combat') { this.lastMine = this.myBoard(); this.combatNo++; this.snap = false; }
@@ -122,7 +124,7 @@ class Tracker {
     this.seen.add(b.id);
     if (ct === 'MINION' && b.races.length === 1 && b.races[0] !== 'ALL') this.tribes.add(b.races[0]);
   }
-  onAttack() { if (this.phase === 'combat' && !this.snap) this.snapBoard(); }
+  onAttack() { this.lg('attack in ' + this.phase + (this.snap ? ' (already snapped)' : '')); if (this.phase === 'combat' && !this.snap) this.snapBoard(); }
   view(e) {
     const b = this.cards.base(e.cardId), t = e.tags;
     return { id: e.cardId, name: b ? b.name : e.cardId, tier: +t.TECH_LEVEL || (b ? b.tier : 0), races: b ? b.races : [],
@@ -185,7 +187,7 @@ class Tracker {
       diag: { lines: this.lines, entities: this.ents.size, isBG: this.isBG, localPid: lp, step: this.step, turn: this.turn,
         phase: this.phase, nextOpp: this.nextOpp, boardsStored: this.boards.size,
         enchAll: this.enchAll, enchBase: this.enchBase, enchSample: this.enchSample, shopCount: this.shop().length,
-        fightDiag: this.fight ? { no: this.fight.no, counts: this.fight.d } : null, gameTags: (this.ents.get(this.gameId) || {}).tags || null,
+        phaseLog: this.phaseLog, fightDiag: this.fight ? { no: this.fight.no, counts: this.fight.d } : null, gameTags: (this.ents.get(this.gameId) || {}).tags || null,
         tagLog: this.tagLog, names: this.names, playerTags: pe ? pe.tags : null, heroTags: lh ? lh.tags : null } };
   }
 }

@@ -101,7 +101,7 @@ function oppBody() {
       (open ? (h.board ? `<div class="dim">Round ${Math.ceil(h.board.turn / 2)} · board power ${h.power}</div><div class="list">${h.board.minions.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], gold: m.golden, name: m.name, st: `${m.atk}/${m.health}`, kw: m.kw.map(k => KWI[k]).join(''), tip: m.races.map(rn).join(' / ') })).join('')}</div>` : '<div class="dim">No fight recorded yet.</div>') : '') + '</div>';
   }).join('') || '<p class="dim">No opponents to show.</p>';
 }
-const WANT = /free refresh|baller|gooze|ooze|blood gem|tavern spell|beast|goldrinn/i;
+const WANT = /free refresh|baller|gooze|ooze|blood gem|tavern spell|beast|goldrinn|BG25_011|undead.*(attack|atk)/i;
 function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and only once changed during the game
   if (!S) return WAIT;
   const sh = icons.filter(i => i.show), g = new Map();
@@ -117,8 +117,8 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
     return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
   });
   const em = new Map();
-  for (const e of S.enchants.filter(e => WANT.test(e.name + ' ' + e.text) && !/ooze|blood ?gem/i.test(e.name + ' ' + e.text))) {
-    const ic = icons.find(x => x.re.test(e.name + ' ' + e.text)), nm = nice((ic && ic.label) || e.name), o = em.get(nm) || { ic, nm, n: 0, a: 0, b: 0, hasN: false, tip: e.text }, k = e.nums || {};
+  for (const e of S.enchants.filter(e => WANT.test(e.id + ' ' + e.name + ' ' + e.text) && !/ooze|blood ?gem/i.test(e.name + ' ' + e.text))) {
+    const ic = icons.find(x => x.re.test(e.id + ' ' + e.name + ' ' + e.text)), nm = nice((ic && ic.label) || e.name), o = em.get(nm) || { ic, nm, n: 0, a: 0, b: 0, hasN: false, tip: e.text }, k = e.nums || {};
     if (/refresh/i.test(e.id + e.name)) { o.n += k.BACON_FREE_REFRESH_COUNT || 0; o.hasN = true; }
     else if (k.TAG_SCRIPT_DATA_NUM_1) { o.a += k.TAG_SCRIPT_DATA_NUM_1; o.b += k.TAG_SCRIPT_DATA_NUM_2 || 0; o.hasN = 2; }
     else o.n += e.count;

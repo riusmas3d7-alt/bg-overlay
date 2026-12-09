@@ -3,6 +3,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const { Tracker, buildCards } = require('./parser');
 const { buildHsbg } = require('./hsbg');
 
+const fightHist = {};
 let autoHide = false, userHidden = false, autoHidden = false, fightKey = '', fightRes = null, keep = false, front = '', win, tracker, icons = [], pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, state = null, logsDir = null, curLog = null, off = 0, carry = '', timer;
 const notes = [];
 if (!app.requestSingleInstanceLock()) app.exit(0); // launching the app twice just keeps the first copy
@@ -122,12 +123,14 @@ function schedule() {
     for (const h of s.heroes) if (!h.local && h.pname) { const n = h.pname.replace(/#\d+$/, ''); lookup(n); h.mmr = ratings.get(n.toLowerCase()); }
     try {
       const f = s.fightRaw; s.fight = null;
+      if (s.phase === 'combat') { fightHist[s.combatNo] = { raw: f ? { no: f.no, mine: f.mine.length, theirs: f.theirs.length } : null }; }
+      s.diag.fightHist = fightHist;
       s.diag.fightWhy = { phase: s.phase, combatNo: s.combatNo, raw: f ? { no: f.no, mine: f.mine.length, theirs: f.theirs.length } : null };
       if (s.phase === 'combat' && f && f.no === s.combatNo && f.mine.length && f.theirs.length) {
         const h = s.heroes.find(x => x.pid === f.pid), hp = { mine: s.tavernTier || 0, theirs: h ? h.tier || 0 : 0 };
         const key = f.no + '|' + f.pid + JSON.stringify([f.mine, f.theirs]) + JSON.stringify(hp);
         if (key !== fightKey) { fightKey = key; fightRes = require('./sim').simulate(f.mine, f.theirs, hp); }
-        s.fight = { res: fightRes };
+        s.fight = { res: fightRes }; if (fightHist[s.combatNo]) fightHist[s.combatNo].sim = true;
       }
     } catch (e) { s.fight = null; note('Fight sim error: ' + e.message); }
     delete s.fightRaw;
