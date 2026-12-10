@@ -36,21 +36,20 @@
  {
   "match": "OLD_GOD",
   "names": [
-   "Growing Ooze",
-   "Ooze",
-   "Gooze"
+   "Yshaarj",
+   "N'Zoth",
+   "C'Thun"
   ],
-  "label": "Ooze",
+  "label": "Deity",
   "show": true
  },
  {
   "match": "GOOZE|OOZE",
   "names": [
-   "Gooze",
-   "Ooze",
-   "Goo"
+   "Growing Ooze",
+   "Gooze"
   ],
-  "label": "Gooze",
+  "label": "Ooze",
   "show": true
  },
  {

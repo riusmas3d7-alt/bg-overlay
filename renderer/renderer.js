@@ -9,14 +9,14 @@ const HOST = 'https://art.hearthstonejson.com/v1/', art = id => `${HOST}256x/${i
 const renderUrls = id => { const f = x => `${HOST}render/latest/enUS/256x/${x}.png`; return /_G$/.test(id) ? [f(id), f(id.slice(0, -2))] : [f(id)]; };
 const WAIT = '<p class="dim">Waiting for a Battlegrounds game…</p>';
 const THEMES = [["tavern", "Tavern", "linear-gradient(90deg,#43301f,#8c6a47)"], ["arcane", "Arcane", "linear-gradient(90deg,#33194f,#b06cf0)"], ["slate", "Slate", "linear-gradient(90deg,#252d38,#566579)"], ["forest", "Forest", "linear-gradient(90deg,#243324,#5d7a48)"], ["ember", "Ember", "linear-gradient(90deg,#34201f,#c0583e)"], ["frost", "Frost", "linear-gradient(90deg,#1f3140,#4f8aa8)"], ["void", "Void", "linear-gradient(90deg,#000,#7fd0ff)"]];
-const DEF = { presets: {}, pins: [], theme: 'tavern', keep: false, zone: { x: .162, y: .19, step: .0872, size: .085 }, zshow: false, th: 46, cap: false, hideAbsent: false, dead: false, lock: false, a: .92, mods: {} };
-let ROWPIN = false, upd = {};
-let cfg = { ...DEF, mods: {} }, pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, icons = [], S = null, zhov = null, zkey = '';
+const DEF = { presets: {}, notes: '', theme: 'tavern', keep: false, zone: { x: .162, y: .19, step: .0872, size: .085 }, th: 46, cap: false, dead: false, lock: false, a: .92, mods: {} };
+let upd = {};
+let cfg = { ...DEF, mods: {} }, pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, icons = [], S = null;
 let hov = null, hovTimer = 0, seq = 0, pend = false, drag = null, inter = false, wvOn = false, rs = null;
 const ui = { banned: new Set(), cats: new Set(), tiers: new Set(), open: {} };
 const nice = t => String(t || '').replace(/_/g, ' ').replace(/\(?\bDNT\b\)?/gi, '').replace(/\s+/g, ' ').trim().replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 const MODK = /Mac/i.test(navigator.platform) ? '⌘⇧' : 'Ctrl+Shift+';
-const EMO = [[/beast|goldrinn/i, '🐺'], [/gem/i, '🩸'], [/spell/i, '💍'], [/refresh|reroll/i, '🔄'], [/baller/i, '⚽'], [/gooze|ooze/i, '🟢']];
+const EMO = [[/beast|goldrinn/i, '🐺'], [/gem/i, '🩸'], [/spell/i, '💍'], [/refresh|reroll/i, '🔄'], [/baller/i, '⚽'], [/deity/i, '👁️'], [/gooze|ooze/i, '🟢']];
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('bgo3'))); } catch {}
 const save = () => { try { localStorage.setItem('bgo3', JSON.stringify(cfg)); } catch {} };
 const previewUrls = (id, cn) => { const b = id.replace(/_G$/, ''), l = []; if (imgs[id]) l.push(imgs[id]); const bn = imgsByName[String(cn || '').toLowerCase()]; if (bn) l.push(bn); if (id !== b && imgs[b]) l.push(imgs[b]); return [...l, ...renderUrls(id)]; };
@@ -36,10 +36,8 @@ const th = (id, o = {}) => `<span class="th t${o.tier || 0} ${o.seen ? 'seen' : 
 const TB = { BEAST: 'B', DEMON: 'D', DRAGON: 'Dr', ELEMENTAL: 'E', MECHANICAL: 'M', MURLOC: 'Mu', NAGA: 'N', PIRATE: 'P', QUILBOAR: 'Q', UNDEAD: 'U', ABERRATION: 'A', ALL: '★' };
 const dots = rs => (rs || []).map(r => `<i class="td" style="--rc:${RC[r] || ''}" title="${rn(r)}">${TB[r] || r[0]}</i>`).join('');
 // Vertical list row: horizontal name on the left, card art strip on the right, hover = full card.
-const pinId = id => String(id).replace(/_G$/, '');
-const inShop = id => !!(S && S.shop && S.shop.includes(pinId(id)));
-const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name || '').replace(/^Timewarped\s+/i, ''), `<div class="mr ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} ${ROWPIN && cfg.pins.includes(pinId(id)) ? 'pinned' : ''} " style="--rc:${o.rc || '#8c6a47'};--bg:url(${art(id)})" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
-  `${o.cost ? `<i class="c">${o.cost}</i>` : ''}<span class="nm">${esc(o.name)}</span>${o.st ? `<b class="sv">${o.st}</b>` : ''}${o.kw ? `<u>${o.kw}</u>` : ''}${ROWPIN ? `<button class="pin" data-pin="${esc(pinId(id))}" title="Pin: highlight when it shows up in the tavern">📌</button>` : ''}<i class="ar"></i></div>`);
+const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name || '').replace(/^Timewarped\s+/i, ''), `<div class="mr ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} " style="--rc:${o.rc || '#8c6a47'};--bg:url(${art(id)})" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
+  `${o.cost ? `<i class="c">${o.cost}</i>` : ''}<span class="nm">${esc(o.name)}</span>${o.st ? `<b class="sv">${o.st}</b>` : ''}${o.kw ? `<u>${o.kw}</u>` : ''}<i class="ar"></i></div>`);
 const tierLogo = t => `<img class="tl" src="tiers/tier-${t}.png" alt="Tier ${t}" title="Tavern tier ${t}" draggable="false">`;
 const tierBlock = (t, items) => `<div class="tier">${tierLogo(t)}</div><div class="list">${items}</div>`;
 const byName = (a, b) => a.name.localeCompare(b.name);
@@ -55,17 +53,23 @@ function poolBody() {
   const seen = new Set(S ? S.seen : []), maxT = 7, by = {};
   pool.forEach(m => (m.races.length ? m.races : ['NONE']).forEach(r => (by[r] = by[r] || []).push(m)));
   const races = [...ORDER.filter(r => by[r]), ...Object.keys(by).filter(r => !ORDER.includes(r))], tr = S ? S.tribes : [];
-  const known = !!S && tr.length === 5, absent = r => cfg.hideAbsent && known && r !== 'ALL' && r !== 'NONE' && !tr.includes(r);
+  const inGame = !!(S && S.isBG && !S.over), known = inGame && tr.length === 5, absent = r => known && r !== 'ALL' && r !== 'NONE' && !tr.includes(r); // tribes absent from the lobby are always hidden during a game
   const cats = [['MINIONS', 'Minions'], ['SPELLS', 'Spells'], ...races.filter(r => !absent(r)).map(r => [r, rn(r)]), ['TWMIN', 'Minor Timewarp'], ['TWMAJ', 'Major Timewarp']];
+  const TI = { MINIONS: '🃏', SPELLS: '✨', BEAST: '🐺', DEMON: '😈', DRAGON: '🐉', ELEMENTAL: '🔥', MECHANICAL: '⚙️', MURLOC: '🐟', NAGA: '🐍', PIRATE: '🏴‍☠️', QUILBOAR: '🐗', UNDEAD: '💀', ABERRATION: '👁️', TWMIN: '⏳', TWMAJ: '⌛' };
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
   const active = ui.cats.size || ui.tiers.size;
-  let h = `<div class="chips">${cats.map(c => chip('data-m', c[0], c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '')).join('')}</div>` +
+  let h = `<div class="chips">${cats.map(c => chip('data-m', c[0], (TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '')).join('')}</div>` +
     `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), ui.tiers.has(t), 'tc')).join('')}${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
-    `<label class="dim"><input type="checkbox" data-abs ${cfg.hideAbsent ? 'checked' : ''}> hide tribes absent from this game${cfg.hideAbsent && !known ? ' (until the 5 tribes are seen: right-click a tribe to hide it)' : ''}</label>`;
-  const vis = races.filter(r => !absent(r) && !(cfg.hideAbsent && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
+    '';
+  const vis = races.filter(r => !absent(r) && !(inGame && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
   const list = ui.cats.size ? [...(allM ? vis : []), ...races.filter(r => ui.cats.has(r) && !(allM && vis.includes(r))), ...['SPELLS', 'TWMIN', 'TWMAJ'].filter(c => ui.cats.has(c))] : [...vis, 'SPELLS'];
   const spellRow = s => row(s.id, { rc: '#c8a24a', seen: seen.has(s.id), name: s.name, tip: s.text, cost: s.cost });
   const tierOk = c => !ui.tiers.size || !c.tier || ui.tiers.has(c.tier);
+  const tierOnly = !ui.cats.size && ui.tiers.size > 0; // only tiers picked: one list of all minions, not split by tribe
+  if (tierOnly) {
+    const u = new Map(); vis.forEach(r => (by[r] || []).forEach(m => { if (!u.has(m.id)) u.set(m.id, m); }));
+    h += '<h3 style="--rc:#b8b8d0">Minions</h3>' + (byTier([...u.values()], m => row(m.id, { rc: RC[m.races.find(x => vis.includes(x)) || m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races }), maxT) || '<p class="dim">Nothing found.</p>');
+  }
   const raceSel = races.filter(r => ui.cats.has(r)), twPick = ui.cats.has('TWMIN') || ui.cats.has('TWMAJ'), twByTribe = twPick && raceSel.length > 0; // Timewarp + tribe(s): only Timewarp minions of that tribe
   const sel = twByTribe ? [] : list.filter(c => races.includes(c)), merge = !allM && ui.cats.size && sel.length >= 2;
   if (merge) { // several tribes picked: one combined list (union), each minion once, sorted by tier
@@ -74,7 +78,7 @@ function poolBody() {
     h += `<h3 style="--rc:#b8b8d0">${sel.map(rn).join(' + ')}</h3>` + (body || '<p class="dim">Nothing found.</p>');
   }
   for (const c of list) {
-    if ((merge && sel.includes(c)) || (twByTribe && races.includes(c))) continue;
+    if ((merge && sel.includes(c)) || (twByTribe && races.includes(c)) || (tierOnly && races.includes(c))) continue;
     if (c === 'SPELLS') h += '<h3 style="--rc:#c8a24a">Spells</h3>' + (spells.length ? byTier(spells, spellRow, 7, (a, b) => a.cost - b.cost || byName(a, b)) : '<p class="dim">No spell data.</p>');
     else if (c === 'TWMIN' || c === 'TWMAJ') {
       const per = c === 'TWMIN' ? 'minor' : 'major', l = tw.filter(x => x.period === per && tierOk(x) && (!twByTribe || (x.kind === 'minion' && (x.races || []).some(r => r === 'ALL' || raceSel.includes(r))))).sort((a, b) => a.cost - b.cost || byName(a, b));
@@ -97,10 +101,6 @@ function oppDetail(h) {
     `<div class="dim">${nm ? esc(h.name) + ' · ' : ''}${ratingLine(h)}</div><div class="st"><span class="hp">♥ ${h.hp}</span>${h.armor ? `<span>🛡 ${h.armor}</span>` : ''}<span class="tv">Tavern ${h.tier || '?'}</span></div></div></div>` +
     (h.board ? `<div class="dim">Last fight · round ${Math.ceil(h.board.turn / 2)} · power ${h.power}</div><div class="list">${h.board.minions.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], gold: m.golden, name: m.name, st: `${m.atk}/${m.health}`, kw: m.kw.map(k => KWI[k]).join(''), tip: m.races.map(rn).join(' / ') })).join('')}</div>` : '<div class="dim">No fight recorded yet.</div>');
 }
-const calBody = () => `<label><input type="checkbox" data-zshow ${cfg.zshow ? 'checked' : ''}> show zone outlines</label>` +
-  [['x', 'X', .05, .4], ['y', 'First Y', .05, .4], ['step', 'Spacing', .05, .13], ['size', 'Size', .04, .14]].map(([k, l, mn, mx]) => `<label class="zl">${l}<input type="range" data-z="${k}" min="${mn}" max="${mx}" step=".001" value="${cfg.zone[k]}"></label>`).join('') +
-  '<p class="dim">Line the boxes up with the game\'s leaderboard portraits (left side), then turn the outlines off. The pseudo (and rating above 10,000) is shown just left of each portrait; full details are in Opponents.</p>';
-function renderCal() { const m = $('#m-cal'); if (m && !m.hidden) m.querySelector('.mc').innerHTML = calBody(); }
 function oppBody() {
   if (!S || !S.heroes.length) return WAIT;
   const l = S.heroes.filter(h => !h.local && !(cfg.dead && h.hp <= 0));
@@ -127,32 +127,19 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
     return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
   });
   const em = new Map();
-  for (const e of S.enchants.filter(e => WANT.test(e.id + ' ' + e.name + ' ' + e.text) && !/ooze|blood ?gem/i.test(e.name + ' ' + e.text))) {
+  for (const e of S.enchants.filter(e => WANT.test(e.id + ' ' + e.name + ' ' + e.text) && !/deity|old god|blood ?gem/i.test(e.name + ' ' + e.text))) {
     const ic = icons.find(x => x.re.test(e.id + ' ' + e.name + ' ' + e.text)), nm = nice((ic && ic.label) || e.name), o = em.get(nm) || { ic, nm, n: 0, a: 0, b: 0, hasN: false, tip: e.text }, k = e.nums || {};
     if (/refresh/i.test(e.id + e.name)) { o.n += k.BACON_FREE_REFRESH_COUNT || 0; o.hasN = true; }
     else if (k.TAG_SCRIPT_DATA_NUM_1) { o.a += k.TAG_SCRIPT_DATA_NUM_1; o.b += k.TAG_SCRIPT_DATA_NUM_2 || 0; o.hasN = 2; }
     else o.n += e.count;
     em.set(nm, o);
   }
-  const ef = [...em.values()].filter(o => o.hasN === 2 || o.n > 0).map(({ ic, nm, n, a, b, hasN, tip }) => `<div class="ct" ${ic && ic.id ? `data-card="${esc(ic.id)}" data-cn="${esc(ic.cname || '')}"` : ''} data-name="${esc(nm)}" data-tip="${esc(tip)}">${ic && ic.id ? th(ic.id, { name: nm, cname: ic.cname }) : `<span class="ic">${(EMO.find(x => x[0].test(nm)) || [0, '✦'])[1]}</span>`}<span>${esc(nm)}</span><b>${hasN === 2 ? '+' + a + (b ? '/+' + b : '') : '×' + n}</b></div>`);
+  const ef = [...em.values()].filter(o => (o.hasN === 2 || o.n > 0) && !(/ooze/i.test(o.nm) && o.hasN === 2 && o.a <= 1 && o.b <= 1)).map(({ ic, nm, n, a, b, hasN, tip }) => `<div class="ct" ${ic && ic.id ? `data-card="${esc(ic.id)}" data-cn="${esc(ic.cname || '')}"` : ''} data-name="${esc(nm)}" data-tip="${esc(tip)}">${ic && ic.id ? th(ic.id, { name: nm, cname: ic.cname }) : `<span class="ic">${(EMO.find(x => x[0].test(nm)) || [0, '✦'])[1]}</span>`}<span>${esc(nm)}</span><b>${hasN === 2 ? '+' + a + (b ? '/+' + b : '') : '×' + n}</b></div>`);
   const tg = sh.filter(i => i.tag && S.nums && (S.nums[i.tag] || 0) >= 1).map(i => `<div class="ct" ${i.id ? `data-card="${esc(i.id)}" data-cn="${esc(i.cname || '')}"` : ''} data-name="${esc(i.label)}">${i.id ? th(i.id, { name: i.label, cname: i.cname }) : '<span class="ic">💀</span>'}<span>${esc(i.label)}</span><b>+${S.nums[i.tag]}</b></div>`);
   return rows.concat(ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
-function hovBody() {
-  if (!S || !S.heroes.length) return WAIT;
-  const hh = zhov != null && S.heroes[zhov] && !S.heroes[zhov].local ? S.heroes[zhov] : null, h = hh || S.heroes.find(x => x.pid === S.nextOpp);
-  return h ? `<div class="dim">${hh ? 'Hovered in the leaderboard' : 'Next opponent'}</div>` + oppDetail(h) : '<p class="dim">No opponent yet.</p>';
-}
-const poolPinned = () => { ROWPIN = true; try { return poolBody(); } finally { ROWPIN = false; } };
-function pinBody() {
-  if (!cfg.pins.length) return '<p class="dim">No pinned card. Click 📌 on a card in Pool.</p>';
-  const all = [...pool, ...spells, ...tw];
-  return '<div class="list">' + cfg.pins.map(id => {
-    const c = all.find(x => pinId(x.id) === id) || { id, name: id, races: [] }, hit = inShop(id);
-    return `<div class="pinrow ${hit ? 'hit' : ''}">${row(c.id, { rc: RC[(c.races || [])[0] || 'NONE'], name: c.name, races: c.races })}<span class="ps">${hit ? 'IN TAVERN' : '—'}</span><button class="x" data-unpin="${esc(id)}" title="Unpin">✕</button></div>`;
-  }).join('') + '</div>';
-}
+const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar"><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
 const pct = x => Math.round(x * 100);
 function fightBody() {
   const f = S && S.fight; if (S && S.phase === 'combat' && (!f || !f.res)) return '<div class="dim">Combat: waiting for the first attack…</div>';
@@ -160,16 +147,15 @@ function fightBody() {
   const r = f.res, fmt = l => l.length ? l.map(([d, p]) => `<span><b>${d}</b> <i>${pct(p)}%</i></span>`).join('') : '<span class="dim">—</span>';
   return `<div class="fbar"><i class="fw" style="width:${pct(r.win)}%">${r.win >= .08 ? 'Win ' + pct(r.win) + '%' : ''}</i><i class="ft" style="width:${pct(r.tie)}%">${r.tie >= .12 ? 'Draw ' + pct(r.tie) + '%' : ''}</i><i class="fl" style="width:${pct(r.loss)}%">${r.loss >= .08 ? 'Loss ' + pct(r.loss) + '%' : ''}</i></div>` +
     `<div class="fleg"><span class="w">Win <b>${pct(r.win)}%</b></span><span class="t">Draw <b>${pct(r.tie)}%</b></span><span class="l">Loss <b>${pct(r.loss)}%</b></span></div>` +
-    `<div class="${r.unk && r.unk.length ? 'fwarn' : 'fok'}" title="Hero powers and trinkets are never included.">${r.unk && r.unk.length ? '⚠ Approximate · effect not modelled: ' + esc(r.unk.slice(0, 4).join(', ')) + (r.unk.length > 4 ? '…' : '') : '✓ Card effects modelled (no hero power / trinket)'}</div>` +
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [48, 'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe'],
   [47, 'Coucou Tristan'],
-  [46, 'Pool: Rot Hide Gnoll removed (not in the game)'],
   [43, 'History can be shown outside a game; Timewarp + tribe shows only that tribe\'s Timewarp minions'],
   ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
-const R = { hist: histBody, pool: poolPinned, pin: pinBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
+const R = { hist: histBody, pool: poolBody, notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
 const W = () => innerWidth, H = () => innerHeight;
@@ -178,10 +164,9 @@ const MODS = [
   ['pool', 'Pool', () => ({ x: W() - 390, y: 60, w: 370, h: Math.min(H() - 120, 660) })],
   ['ctr', 'Counters', () => ({ x: W() - 650, y: 60, w: 250, h: 160 })],
   ['fight', 'Fight', () => ({ x: W() - 650, y: Math.max(60, H() - 190), w: 250, h: 150 })],
-  ['pin', 'Pinned', () => ({ x: W() - 390 - 210, y: 60, w: 200, h: 200, vis: false })],
   ['opp', 'Opponents', () => ({ x: 10, y: 110, w: 290, h: Math.min(H() - 170, 560), vis: false })],
-  ['cal', 'Zones', () => ({ x: W() / 2 - 150, y: 130, w: 300, h: 250, vis: false })],
   ['comps', 'Comps', () => ({ x: W() / 2 - 300, y: 90, w: 600, h: 600, vis: false })],
+  ['notes', 'Notes', () => ({ x: W() / 2 - 170, y: 160, w: 340, h: 290, vis: false })],
   ['hist', 'History', () => ({ x: W() / 2 - 180, y: 140, w: 360, h: 260, vis: false })],
   ['diag', 'Diagnostics', () => ({ x: W() / 2 - 200, y: 120, w: 400, h: 380, vis: false })]];
 const FRAMEONLY = new Set(['ctr']);
@@ -229,10 +214,12 @@ function render() {
   if (lastIdle !== isIdle()) { lastIdle = isIdle(); layout(); }
   for (const id in R) {
     const m = $('#m-' + id); if (m.hidden || m.classList.contains('col')) continue;
-    const c = m.querySelector('.mc'), y = c.scrollTop; c.innerHTML = R[id](); c.scrollTop = y;
+    const c = m.querySelector('.mc'), y = c.scrollTop;
+    if (id === 'notes') { if (!c.querySelector('#notes')) c.innerHTML = R[id](); const ns = c.querySelector('#ns'); if (ns) ns.textContent = upd.busy || (upd.avail ? 'v' + upd.remote + ' available — click Update' : upd.error ? 'update check failed' : upd.local ? 'up to date (v' + upd.local + ')' : ''); continue; }
+    c.innerHTML = R[id](); c.scrollTop = y;
   }
   for (const [id] of MODS) { const m = $('#m-' + id); setOp(m, id, geom(id).a ?? cfg.a); m.dataset.theme = geom(id).theme || cfg.theme || 'tavern'; }
-  drawZones(); drawLabels();
+  drawLabels();
   const st = $('#st'); if (st) st.textContent = S && S.isBG && !S.over ? `T${Math.ceil(S.turn / 2)}` : 'no BG game';
 }
 const refresh = () => { if ($('#pv').hidden) render(); else pend = true; };
@@ -283,17 +270,6 @@ document.addEventListener('scroll', hidePv, true);
 document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG') return; if (i.dataset.alt) { i.src = i.dataset.alt; delete i.dataset.alt; } else i.classList.add('bad'); }, true);
 
 // ---- Zones over the game's leaderboard: hovering a portrait shows that opponent (no clicks needed).
-function drawZones() {
-  const n = cfg.zshow ? Math.max(2, S && S.heroes.length || 8) : 0, z = cfg.zone, key = `${n}|${JSON.stringify(z)}|${W()}|${H()}|${cfg.zshow}`;
-  if (key === zkey) return; zkey = key;
-  document.querySelectorAll('.zone').forEach(x => x.remove());
-  const sz = z.size * H();
-  for (let i = 0; i < n; i++) {
-    const d = document.createElement('div'); d.className = 'zone' + (cfg.zshow ? ' show' : ''); d.dataset.z = i; if (cfg.zshow) d.textContent = i + 1;
-    Object.assign(d.style, { left: z.x * W() - sz * .6 + 'px', top: z.y * H() + i * z.step * H() - sz / 2 + 'px', width: sz * 1.2 + 'px', height: sz + 'px' });
-    $('#stage').append(d);
-  }
-}
 // Small permanent labels left of each opponent on the game's leaderboard: pseudo, + rating when above 10,000.
 function drawLabels() {
   let box = $('#olab'); if (!box) { box = document.createElement('div'); box.id = 'olab'; $('#stage').append(box); }
@@ -308,24 +284,15 @@ function drawLabels() {
   if (box.dataset.k !== html) { box.dataset.k = html; box.innerHTML = html; }
   box.hidden = !!cfg.hideLabels;
 }
-function zoneShow() {
-  const m = $('#m-hov'); if (!m || m.hidden || m.classList.contains('col')) return;
-  m.querySelector('.mc').innerHTML = hovBody();
-  if (zhov == null) return;
-  // hovered row in the upper half -> panel goes to the bottom, and the other way round, so it never covers the hovered row or the game
-  const zy = (cfg.zone.y + zhov * cfg.zone.step) * H(), hh = m.offsetHeight;
-  m.style.top = Math.max(0, zy < H() / 2 ? H() - hh - 20 : 20) + 'px';
-}
-document.addEventListener('mouseover', e => { const z = e.target.closest('.zone'); if (z && +z.dataset.z !== zhov) { zhov = +z.dataset.z; zoneShow(); } });
 
 // ---- Clicks
 document.addEventListener('click', e => {
   const q = k => e.target.closest(`[${k}]`); let x, re = true;
-  if ((x = q('data-vis'))) { setG(x.dataset.vis, { vis: !geom(x.dataset.vis).vis }); layout(); dockHtml(); renderCal(); }
+  if ((x = q('data-vis'))) { setG(x.dataset.vis, { vis: !geom(x.dataset.vis).vis }); layout(); dockHtml();  }
   else if ((x = q('data-nh'))) { setG(x.dataset.nh, { nh: !geom(x.dataset.nh).nh }); layout(); }
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
-  else if ((x = q('data-pin'))) { const v = x.dataset.pin, i = cfg.pins.indexOf(v); i < 0 ? cfg.pins.push(v) : cfg.pins.splice(i, 1); save(); }
-  else if ((x = q('data-unpin'))) { cfg.pins = cfg.pins.filter(v => v !== x.dataset.unpin); save(); }
+  else if (q('data-ncopy')) { navigator.clipboard.writeText(cfg.notes || ''); re = false; }
+  else if (q('data-nupd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
   else if ((x = q('data-pre-btn'))) { const open = !!$('#pm'); themeMenu(null); if (open) $('#pm').remove(); else presetMenu(x); re = false; }
   else if ((x = q('data-pre-save'))) { const n = x.dataset.preSave || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
   else if ((x = q('data-pre-del'))) { const c = { ...(cfg.presets || {}) }; delete c[x.dataset.preDel]; cfg.presets = c; save(); presetMenu(null); re = false; }
@@ -352,25 +319,27 @@ document.addEventListener('click', e => {
   else re = false;
   if (re) render();
 });
-document.addEventListener('change', e => { const t = e.target; if (t.matches('[data-zshow]')) { cfg.zshow = t.checked; save(); drawZones(); return; } if (t.matches('[data-cap]')) cfg.cap = t.checked; else if (t.matches('[data-abs]')) cfg.hideAbsent = t.checked; else return; save(); render(); });
+document.addEventListener('change', e => { const t = e.target; if (t.matches('[data-cap]')) cfg.cap = t.checked; else return; save(); render(); });
 document.addEventListener('input', e => {
   if (e.target.id === 'op') cfg.a = e.target.value / 100; else if (e.target.id === 'sz') cfg.th = +e.target.value; else return;
   save(); render();
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.z) { cfg.zone[t.dataset.z] = +t.value; save(); drawZones(); }
+  if (t.id === 'notes') { cfg.notes = t.value; save(); }
   else if (t.dataset.mo) { setG(t.dataset.mo, { a: t.value / 100 }); setOp($('#m-' + t.dataset.mo), t.dataset.mo, t.value / 100); }
 });
 addEventListener('resize', () => layout());
 
 api.onState(s => { if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
+document.addEventListener('focusin', e => { if (e.target.id === 'notes') api.focusable(true); });
+document.addEventListener('focusout', e => { if (e.target.id === 'notes') api.focusable(false); });
 document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-m]'); if (!c) return; e.preventDefault(); const v = c.dataset.m; if (/^(MINIONS|SPELLS|TWMIN|TWMAJ)$/.test(v)) return; ui.banned.has(v) ? ui.banned.delete(v) : ui.banned.add(v); render(); });
-api.onUpdate(u => { upd = u; dockHtml(); });
+api.onUpdate(u => { upd = u; dockHtml(); render(); });
 api.onCmd(c => { if (c === 'dock') { cfg.dockHide = !cfg.dockHide; save(); layout(); } });
 api.onPool(p => { pool = p.pool; spells = p.spells || []; tw = p.tw || []; imgs = p.imgs || {}; imgsByName = p.imgsByName || {}; refresh(); });
 api.onIcons(i => { setIcons(i); refresh(); });
-build(); layout(); dockHtml(); render(); renderCal(); api.keep(!!cfg.keep); api.autohide(!!cfg.autoHide);
+build(); layout(); dockHtml(); render(); api.keep(!!cfg.keep); api.autohide(!!cfg.autoHide);
 api.init().then(d => { pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
 
 // Row background takes the dominant colour of the card art's edge (e.g. Wrath Weaver -> blue), so the strip blends into the row.
@@ -394,7 +363,7 @@ function tintRows(root = document) {
 }
 new MutationObserver(() => tintRows()).observe(document.body, { childList: true, subtree: true });
 
-const PRESET_KEYS = ['theme', 'a', 'th', 'mods', 'zone', 'dockHide', 'hideDmg', 'hideAbsent'];
+const PRESET_KEYS = ['theme', 'a', 'th', 'mods', 'zone', 'dockHide', 'hideDmg', 'notes'];
 const snapCfg = () => JSON.parse(JSON.stringify(Object.fromEntries(PRESET_KEYS.filter(k => cfg[k] !== undefined).map(k => [k, cfg[k]]))));
 function presetMenu(btn) { // btn = dock button to open under; null = refresh the open menu
   const old = $('#pm'); let left, top;
