@@ -129,25 +129,37 @@ function loadIcons(cards, hs) {
 // Opponent ratings from hsleaderboard.com player pages (cached; only players in the leaderboard have one).
 const ratings = new Map(); let season = null, queue = Promise.resolve();
 const getText = async u => { const r = await net.fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.text()).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '); };
-function lookup(name) {
+function lookup(name, ttl) {
   const k = name.toLowerCase(), cur = ratings.get(k);
-  if (cur && (!cur.err || Date.now() - cur.ts < 3e5)) return;
+  if (cur && cur.pending) return;
+  if (cur && !(ttl && cur.ts && Date.now() - cur.ts > ttl) && (!cur.err || Date.now() - cur.ts < 3e5)) return;
   ratings.set(k, { pending: true });
   queue = queue.then(async () => {
     try {
       if (!season) { const m = /Season\s*(\d+)/i.exec(await getText('https://hsleaderboard.com/leaderboard/battlegrounds/eu')); season = m ? m[1] : '15'; }
       const m = /Rank\s+(\d+)\s+with a rating of\s+(\d+)/i.exec(await getText(`https://hsleaderboard.com/player/${encodeURIComponent(name)}?season=${season}&gameMode=BG&region=EU`));
-      ratings.set(k, m ? { rank: +m[1], rating: +m[2] } : { none: true });
+      ratings.set(k, m ? { rank: +m[1], rating: +m[2], ts: Date.now() } : { none: true, ts: Date.now() });
     } catch (e) { ratings.set(k, { err: e.message, ts: Date.now() }); note('Rating lookup failed: ' + e.message); }
     schedule();
   });
 }
 
+// Your own rating: looked up on hsleaderboard.com (only players in the leaderboard have one), refreshed every minute.
+let me = null, lastMy = '';
+const meFile = () => path.join(app.getPath('userData'), 'me.json');
+function setMe(n) { if (n && n !== me) { me = n; try { fs.writeFileSync(meFile(), JSON.stringify({ me })); } catch {} lookup(me, 55000); } }
+function sendMy() {
+  if (!me || !win) return; const r = ratings.get(me.toLowerCase()); if (!r || r.pending || r.err) return;
+  const j = JSON.stringify({ name: me, rating: r.rating || null, rank: r.rank || null, none: !!r.none }); if (j === lastMy) return; lastMy = j;
+  win.webContents.send('myrating', JSON.parse(j));
+}
 let t;
 function schedule() {
   clearTimeout(t);
   t = setTimeout(() => {
+    sendMy();
     const s = tracker.snapshot();
+    const lhr = s.heroes.find(h => h.local); if (lhr && lhr.pname) setMe(lhr.pname.replace(/#\d+$/, ''));
     for (const h of s.heroes) if (!h.local && h.pname) { const n = h.pname.replace(/#\d+$/, ''); lookup(n); h.mmr = ratings.get(n.toLowerCase()); }
     try {
       const f = s.fightRaw; s.fight = null;
@@ -344,6 +356,9 @@ app.whenReady().then(async () => {
   schedule();
   timer = setInterval(tick, 500);
   setInterval(pollLobby, 3000);
+  try { me = JSON.parse(fs.readFileSync(meFile(), 'utf8')).me || null; } catch {}
+  if (me) lookup(me, 55000);
+  setInterval(() => { if (me) { lookup(me, 55000); sendMy(); } }, 30000);
 });
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => { globalShortcut.unregisterAll(); clearInterval(timer); });
