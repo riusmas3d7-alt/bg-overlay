@@ -132,8 +132,9 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
     if (!m) o.v = b.value; else if (/^(ATT|ATK)/i.test(m[1])) o.a = b.value; else o.h = b.value;
     g.set(k, o);
   }
-  const rows = [...g.values()].filter(o => !(/OLD_GOD|BLOODGEM|BLOOD_GEM/i.test(o.tag) && (o.a || 0) <= 1 && (o.h || 0) <= 1 && o.v == null)).map(o => {
-    const val = o.v != null ? '+' + o.v : `+${o.a || 0}/+${o.h || 0}`;
+  const GEM = /BLOODGEM|BLOOD_GEM/i; // the Blood gem tag counts the bonus above the base +1/+1: the game shows tag + 1, and it only matters once it is above +1/+1
+  const rows = [...g.values()].filter(o => !(/OLD_GOD/i.test(o.tag) && (o.a || 0) <= 1 && (o.h || 0) <= 1 && o.v == null) && !(GEM.test(o.tag) && (o.a || 0) <= 0 && (o.h || 0) <= 0 && o.v == null)).map(o => {
+    const gem = GEM.test(o.tag) && o.v == null ? 1 : 0, val = o.v != null ? '+' + o.v : `+${(o.a || 0) + gem}/+${(o.h || 0) + gem}`;
     return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
   });
   const em = new Map();
@@ -160,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [63, 'Blood gem counter matches the in-game value (+1/+1 added) and only shows above +1/+1'],
   [62, 'Turn timer reads the in-game timer from the screen (Mac) and keeps counting when you leave the game'],
   [61, 'Turn timer window when Hearthstone is not the front app during a game'],
   [60, 'Hover help now also on every emoji button and slider'],
@@ -168,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [57, 'History tab (your games) is only shown outside a game'],
   [56, 'Share presets (share code + presets shipped with updates); button help appears faster'],
   [55, 'Notes: typing works reliably after clicking back into the box'],
-  [54, 'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
