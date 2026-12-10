@@ -34,6 +34,8 @@ const FRX = {
   'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game': 'Notes : Effacer immédiat ; mises à jour fusionnées par groupe de 3 ; cote automatique plus rapide après chaque partie',
   'Mises à jour': 'Mises à jour',
   'Notes: typing works reliably after clicking back into the box': 'Notes : la saisie fonctionne de façon fiable en recliquant dans la zone',
+  'Share presets (share code + presets shipped with updates); button help appears faster': "Partage de préréglages (code de partage + préréglages livrés avec les mises à jour) ; l'aide des boutons apparaît plus vite",
+  'Copy a share code for this preset': 'Copier un code de partage de ce préréglage', 'Paste a preset code': 'Coller un code de préréglage', '📥 Import': '📥 Importer', 'Import a preset shared by someone': 'Importer un préréglage partagé', 'Shared presets': 'Préréglages partagés', 'Copy into my presets': 'Copier dans mes préréglages',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

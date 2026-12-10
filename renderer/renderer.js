@@ -3,7 +3,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const NAMES = { MECHANICAL: 'Mech', ALL: 'All', NONE: 'Neutral' }, NFR = { MECHANICAL: 'Méca', ALL: 'Toutes', NONE: 'Neutre', BEAST: 'Bête', DEMON: 'Démon', DRAGON: 'Dragon', ELEMENTAL: 'Élémentaire', MURLOC: 'Murloc', NAGA: 'Naga', PIRATE: 'Pirate', QUILBOAR: 'Huran', UNDEAD: 'Mort-vivant', ABERRATION: 'Aberration' };
 const isFr = () => typeof cfg !== 'undefined' && cfg.lang === 'fr';
 const rn = r => (isFr() && NFR[r]) || NAMES[r] || r[0] + r.slice(1).toLowerCase();
-let FR = null; // French card data {byId, byEn}: [name, text]
+let FR = null, SHARED = {}; // SHARED: presets shipped with updates (shared-presets.json) // French card data {byId, byEn}: [name, text]
 const frLook = (id, name) => { if (!isFr() || !FR) return null; const b = String(id || '').replace(/_G$/, ''), n = String(name || '').toLowerCase(); return FR.byId[id] || FR.byId[b] || FR.byEn[n] || FR.byEn[n.replace(/^timewarped\s+/, '')] || null; };
 const LN = (id, name) => { const f = frLook(id, name); return f ? f[0] : name; };
 const loc = (id, o) => { o.cname = o.cname || o.name; const f = frLook(id, o.cname); if (f) { o.name = f[0]; if (o.tip && !o.tt && f[1]) o.tip = f[1]; } return o; };
@@ -159,6 +159,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [56, 'Share presets (share code + presets shipped with updates); button help appears faster'],
   [55, 'Notes: typing works reliably after clicking back into the box'],
   [54, 'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game'],
   [53, 'Notes: Clear button; Updates grouped by 3 (9 shown)'],
@@ -167,7 +168,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [50, 'Language switch (🇬🇧/🇫🇷): French card names, texts and images from the game'],
   [49, 'Pool filters: tribe colours, green dot removed, larger tier logos'],
   [48, 'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe'],
-  [47, 'Coucou Tristan'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -321,6 +321,10 @@ document.addEventListener('click', e => {
   else if ((x = q('data-pre-btn'))) { const open = !!$('#pm'); themeMenu(null); if (open) $('#pm').remove(); else presetMenu(x); re = false; }
   else if ((x = q('data-pre-save'))) { const n = x.dataset.preSave || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
   else if ((x = q('data-pre-del'))) { const c = { ...(cfg.presets || {}) }; delete c[x.dataset.preDel]; cfg.presets = c; save(); presetMenu(null); re = false; }
+  else if ((x = q('data-pre-share'))) { const pz = (cfg.presets || {})[x.dataset.preShare]; if (pz) { const o = JSON.parse(JSON.stringify(pz)); delete o.notes; copyFlash(x, 'BGO-PRESET:' + btoa(unescape(encodeURIComponent(JSON.stringify({ n: x.dataset.preShare, p: o }))))); } re = false; }
+  else if (q('data-pre-imp')) { try { const v = ($('#pi').value || '').trim().replace(/^BGO-PRESET:/, ''), d = JSON.parse(decodeURIComponent(escape(atob(v)))); if (!d || !d.n || !d.p) throw 0; delete d.p.notes; cfg.presets = { ...(cfg.presets || {}), [String(d.n).slice(0, 24)]: d.p }; save(); presetMenu(null); } catch { const i = $('#pi'); if (i) { i.value = ''; i.placeholder = isFr() ? 'Code invalide' : 'Invalid code'; } } re = false; }
+  else if ((x = q('data-pre-take'))) { const pz = SHARED[x.dataset.preTake]; if (pz) { cfg.presets = { ...(cfg.presets || {}), [x.dataset.preTake]: JSON.parse(JSON.stringify(pz)) }; save(); presetMenu(null); } re = false; }
+  else if ((x = q('data-pre-ash'))) { const pz = SHARED[x.dataset.preAsh]; if (pz) { const o = JSON.parse(JSON.stringify(pz)); delete o.notes; Object.assign(cfg, o); save(); layout(); dockHtml(); render(); } $('#pm') && $('#pm').remove(); re = false; }
   else if ((x = q('data-pre-apply'))) { const pz = (cfg.presets || {})[x.dataset.preApply]; if (pz) { Object.assign(cfg, JSON.parse(JSON.stringify(pz))); save(); layout(); dockHtml(); render(); } $('#pm') && $('#pm').remove(); re = false; }
   else if ((x = q('data-theme-btn'))) { $('#pm') && $('#pm').remove(); themeMenu(x, ''); }
   else if ((x = q('data-mt'))) { themeMenu(x, x.dataset.mt); }
@@ -369,11 +373,11 @@ function trackGame(s) {
 }
 api.onState(s => { trackGame(s); if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
 // Text boxes: ask for keyboard focus on every click (focusin alone is missed when the box still counts as focused after the window lost focus), then put the caret back.
-const isTyping = el => el && el.id && (el.id === 'notes' || el.id === 'pn') || (el && el.classList && el.classList.contains('gd'));
+const isTyping = el => el && el.id && (el.id === 'notes' || el.id === 'pn' || el.id === 'pi') || (el && el.classList && el.classList.contains('gd'));
 document.addEventListener('mousedown', e => { const el = e.target; if (isTyping(el)) { api.focusable(true); setTimeout(() => { try { el.focus(); } catch {} }, 120); } });
 window.addEventListener('focus', () => { const el = document.activeElement; if (isTyping(el)) api.focusable(true); });
-document.addEventListener('focusin', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.classList.contains('gd')) api.focusable(true); });
-document.addEventListener('focusout', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.classList.contains('gd')) api.focusable(false); });
+document.addEventListener('focusin', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.id === 'pi' || e.target.classList.contains('gd')) api.focusable(true); });
+document.addEventListener('focusout', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.id === 'pi' || e.target.classList.contains('gd')) api.focusable(false); });
 document.addEventListener('change', e => { if (e.target.classList.contains('gd')) { const g = (cfg.games || []).find(x => String(x.t) === e.target.dataset.gi); if (g) { g.delta = e.target.value === '' ? '' : +e.target.value; save(); } } });
 document.addEventListener('keydown', e => { if (e.target.id === 'pn' && e.key === 'Enter') { const b = $('[data-pre-new]'); b && b.click(); } else if (e.target.classList && e.target.classList.contains('gd') && e.key === 'Enter') e.target.blur(); });
 document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-m]'); if (!c) return; e.preventDefault(); const v = c.dataset.m; if (/^(MINIONS|SPELLS|TWMIN|TWMAJ)$/.test(v)) return; ui.banned.has(v) ? ui.banned.delete(v) : ui.banned.add(v); render(); });
@@ -391,7 +395,7 @@ api.onFr(d => { FR = d; refresh(); });
 api.onPool(p => { pool = p.pool; spells = p.spells || []; tw = p.tw || []; imgs = p.imgs || {}; imgsByName = p.imgsByName || {}; refresh(); });
 api.onIcons(i => { setIcons(i); refresh(); });
 build(); layout(); dockHtml(); render(); api.keep(!!cfg.keep); api.autohide(!!cfg.autoHide);
-api.init().then(d => { FR = d.fr || null; pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
+api.init().then(d => { FR = d.fr || null; SHARED = d.shared || {}; pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
 
 // Row background takes the dominant colour of the card art's edge (e.g. Wrath Weaver -> blue), so the strip blends into the row.
 const acCache = {};
@@ -422,8 +426,10 @@ function presetMenu(btn) { // btn = dock button to open under; null = refresh th
   if (old) old.remove();
   const t = document.createElement('div'); t.id = 'pm'; t.className = 'mod'; t.dataset.theme = cfg.theme || 'tavern';
   const names = Object.keys(cfg.presets || {});
-  t.innerHTML = names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-del="${esc(n)}" title="Delete">✕</button></div>`).join('') +
-    `<div class="pr"><input id="pn" maxlength="24" spellcheck="false" placeholder="Preset name"><button class="new" data-pre-new title="Save the current layout under this name">💾 Save</button></div>` + (names.length ? '' : '<p class="dim">No preset yet.</p>');
+  t.innerHTML = names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-share="${esc(n)}" title="Copy a share code for this preset">📤</button><button data-pre-del="${esc(n)}" title="Delete">✕</button></div>`).join('') +
+    `<div class="pr"><input id="pn" maxlength="24" spellcheck="false" placeholder="Preset name"><button class="new" data-pre-new title="Save the current layout under this name">💾 Save</button></div>` + (names.length ? '' : '<p class="dim">No preset yet.</p>') +
+    `<div class="pr"><input id="pi" spellcheck="false" placeholder="Paste a preset code"><button class="new" data-pre-imp title="Import a preset shared by someone">📥 Import</button></div>` +
+    (Object.keys(SHARED).length ? '<div class="dim shh">Shared presets</div>' + Object.keys(SHARED).map(n => `<div class="pr"><button data-pre-ash="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-take="${esc(n)}" title="Copy into my presets">📥</button></div>`).join('') : '');
   t.style.left = Math.min(left, W() - 260) + 'px'; t.style.top = top + 'px'; t.style.opacity = 1;
   $('#stage').append(t);
 }
@@ -471,7 +477,7 @@ document.addEventListener('mouseover', e => {
     const r = b.getBoundingClientRect(), t = TABTIP[b.dataset.vis]; tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.dataset.theme = cfg.theme || 'tavern';
     tipEl.textContent = t[isFr() ? 1 : 0]; document.body.append(tipEl);
     tipEl.style.left = Math.min(Math.max(4, r.left + r.width / 2 - tipEl.offsetWidth / 2), W() - tipEl.offsetWidth - 4) + 'px'; tipEl.style.top = r.bottom + 8 + 'px';
-  }, 2000);
+  }, 1400);
 });
 document.addEventListener('mouseout', e => { if (tipBtn && !(e.relatedTarget && tipBtn.contains(e.relatedTarget))) tipHide(); });
 document.addEventListener('mousedown', tipHide);
