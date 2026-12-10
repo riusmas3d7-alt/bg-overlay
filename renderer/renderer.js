@@ -160,6 +160,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [59, 'Comps is now a second tab inside the Pool window'],
   [58, 'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)'],
   [57, 'History tab (your games) is only shown outside a game'],
   [56, 'Share presets (share code + presets shipped with updates); button help appears faster'],
@@ -168,7 +169,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [53, 'Notes: Clear button; Updates grouped by 3 (9 shown)'],
   [52, 'History: your rating and the rating change of each game are fetched automatically from the leaderboard'],
   [51, 'Tab hover help (2 s); Copy shows success/failure; tier filter sorted by tribe; named presets; new History tab with your last games (old History renamed Updates)'],
-  [50, 'Language switch (🇬🇧/🇫🇷): French card names, texts and images from the game'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -192,7 +192,8 @@ function compsBody() { // draft: hand-written comps (comps.json) listed with the
   }
   return (h || '<p class="dim">Nothing found.</p>') + `<p class="dim">${fr ? 'Premier jet : compos écrites à la main (comps.json). Les cartes absentes du pool de la saison sont ignorées' : 'First draft: hand-written comps (comps.json). Cards missing from this season\'s pool are skipped'}${miss ? ` (${miss}).` : '.'}</p>`;
 }
-const R = { comps: compsBody, updates: histBody, games: gamesBody, pool: poolBody, notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
+const poolTabs = () => `<div class="ptabs"><span class="ptab ${cfg.poolTab === 'comps' ? '' : 'on'}" data-ptab="pool">Pool</span><span class="ptab ${cfg.poolTab === 'comps' ? 'on' : ''}" data-ptab="comps">Comps</span></div>`;
+const R = { updates: histBody, games: gamesBody, pool: () => poolTabs() + (cfg.poolTab === 'comps' ? compsBody() : poolBody()), notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
 const W = () => innerWidth, H = () => innerHeight;
@@ -202,7 +203,6 @@ const MODS = [
   ['ctr', 'Counters', () => ({ x: W() - 650, y: 60, w: 250, h: 160 })],
   ['fight', 'Fight', () => ({ x: W() - 650, y: Math.max(60, H() - 190), w: 250, h: 150 })],
   ['opp', 'Opponents', () => ({ x: 10, y: 110, w: 290, h: Math.min(H() - 170, 560), vis: false })],
-  ['comps', 'Comps', () => ({ x: W() / 2 - 300, y: 90, w: 600, h: 600, vis: false })],
   ['notes', 'Notes', () => ({ x: W() / 2 - 170, y: 160, w: 340, h: 290, vis: false })],
   ['games', 'History', () => ({ x: W() / 2 - 190, y: 130, w: 380, h: 320, vis: false })],
   ['updates', 'Updates', () => ({ x: W() / 2 - 180, y: 140, w: 360, h: 260, vis: false })],
@@ -355,6 +355,7 @@ document.addEventListener('click', e => {
   else if (q('data-lock')) { cfg.lock = !cfg.lock; save(); dockHtml(); }
   else if (q('data-reset')) { cfg.mods = {}; save(); layout(); dockHtml(); }
   else if (q('data-quit')) return api.quit();
+  else if ((x = q('data-ptab'))) { cfg.poolTab = x.dataset.ptab; save(); }
   else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? true); }
   else if ((x = q('data-m'))) { const v = x.dataset.m; ui.cats.has(v) ? ui.cats.delete(v) : ui.cats.add(v); }
   else if ((x = q('data-t2'))) { const v = +x.dataset.t2; ui.tiers.has(v) ? ui.tiers.delete(v) : ui.tiers.add(v); }
@@ -474,11 +475,10 @@ function copyFlash(el, text) {
   });
 }
 const TABTIP = {
-  pool: ['Browse the tavern pool by tribe and tier; filters stack.', 'Parcourir le pool de la taverne par tribu et par tier ; les filtres se cumulent.'],
+  pool: ['Browse the tavern pool by tribe and tier (filters stack), or switch to Comps for compositions.', 'Parcourir le pool de la taverne par tribu et par tier (filtres cumulables), ou passer sur Comps pour les compositions.'],
   ctr: ['Tracks your boosts during the game (Deity, Ooze, Blood gem, free refreshes…).', 'Suit tes bonus pendant la partie (Divinité, Limon, gemme de sang, actualisations gratuites…).'],
   fight: ['Win / draw / loss odds of your current fight, simulated from both boards.', 'Probabilités de victoire / égalité / défaite du combat en cours, simulées à partir des deux plateaux.'],
   opp: ['Each opponent: tavern tier, health, rating and the board of their last fight.', 'Chaque adversaire : niveau de taverne, vie, cote et plateau de son dernier combat.'],
-  comps: ['Compositions listed with their minions from the pool (first draft).', 'Compositions listées avec leurs serviteurs du pool (premier jet).'],
   notes: ['Write down changes you want; copy them or press Update.', 'Note les modifications souhaitées ; copie-les ou appuie sur Mettre à jour.'],
   games: ['Your last games: placement and rating gained.', 'Tes dernières parties : placement et cote gagnée.'],
   updates: ['What changed in the latest versions of the overlay.', 'Ce qui a changé dans les dernières versions de l\'overlay.'],
