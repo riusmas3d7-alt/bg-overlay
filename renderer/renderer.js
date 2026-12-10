@@ -148,7 +148,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   return rows.concat(ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
-const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar"><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
+const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar"><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
 const pct = x => Math.round(x * 100);
 function fightBody() {
   const f = S && S.fight; if (S && S.phase === 'combat' && (!f || !f.res)) return '<div class="dim">Combat: waiting for the first attack…</div>';
@@ -158,12 +158,18 @@ function fightBody() {
     `<div class="fleg"><span class="w">Win <b>${pct(r.win)}%</b></span><span class="t">Draw <b>${pct(r.tie)}%</b></span><span class="l">Loss <b>${pct(r.loss)}%</b></span></div>` +
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
-const HIST = [ // keep only the 3 latest builds, newest first
+const HIST = [ // keep only the 9 latest builds, newest first
+  [53, 'Notes: Clear button; Updates grouped by 3 (9 shown)'],
   [52, 'History: your rating and the rating change of each game are fetched automatically from the leaderboard'],
   [51, 'Tab hover help (2 s); Copy shows success/failure; tier filter sorted by tribe; named presets; new History tab with your last games (old History renamed Updates)'],
   [50, 'Language switch (🇬🇧/🇫🇷): French card names, texts and images from the game'],
+  [49, 'Pool filters: tribe colours, green dot removed, larger tier logos'],
+  [48, 'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe'],
+  [47, 'Coucou Tristan'],
+  [43, 'History can be shown outside a game; Timewarp + tribe shows only that tribe\'s Timewarp minions'],
+  [42, 'Windows version and portable package'],
   ];
-const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
+const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div>` + g.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
   if (!g.length) return `${''}<p class="dim">${fr ? 'Aucune partie enregistrée. Elles apparaissent ici à la fin de chaque partie.' : 'No game recorded yet. They appear here when a game ends.'}</p>`;
   const avg = g.reduce((s, x) => s + (x.place || 0), 0) / g.filter(x => x.place).length || 0, t4 = g.filter(x => x.place && x.place <= 4).length, tot = g.reduce((s, x) => s + (+x.delta || 0), 0), hasD = g.some(x => x.delta !== '' && x.delta != null);
@@ -308,6 +314,11 @@ document.addEventListener('click', e => {
   else if ((x = q('data-nh'))) { setG(x.dataset.nh, { nh: !geom(x.dataset.nh).nh }); layout(); }
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
   else if ((x = q('data-ncopy'))) { copyFlash(x, cfg.notes || ''); re = false; }
+  else if ((x = q('data-nclear'))) {
+    if (x.dataset.arm) { clearTimeout(x.__t); delete x.dataset.arm; cfg.notes = ''; save(); const ta = $('#notes'); if (ta) ta.value = ''; x.textContent = '🗑 Clear'; trAll(); }
+    else { x.dataset.arm = 1; x.textContent = '⚠ Click again to erase'; x.classList.add('bad'); trAll(); x.__t = setTimeout(() => { delete x.dataset.arm; x.classList.remove('bad'); x.textContent = '🗑 Clear'; trAll(); }, 3000); }
+    re = false;
+  }
   else if ((x = q('data-gdel'))) { cfg.games = (cfg.games || []).filter(g => String(g.t) !== x.dataset.gdel); save(); }
   else if (q('data-pre-new')) { const n = ($('#pn').value || '').trim() || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
   else if (q('data-nupd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
