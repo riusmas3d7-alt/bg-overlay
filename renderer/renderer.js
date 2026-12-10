@@ -150,7 +150,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   return rows.concat(ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
-const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar"><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
+const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar"><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
 const pct = x => Math.round(x * 100);
 function fightBody() {
   const f = S && S.fight; if (S && S.phase === 'combat' && (!f || !f.res)) return '<div class="dim">Combat: waiting for the first attack…</div>';
@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [64, 'Notes: Send button (opens a prefilled GitHub issue, applied automatically)'],
   [63, 'Blood gem counter matches the in-game value (+1/+1 added) and only shows above +1/+1'],
   [62, 'Turn timer reads the in-game timer from the screen (Mac) and keeps counting when you leave the game'],
   [61, 'Turn timer window when Hearthstone is not the front app during a game'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [58, 'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)'],
   [57, 'History tab (your games) is only shown outside a game'],
   [56, 'Share presets (share code + presets shipped with updates); button help appears faster'],
-  [55, 'Notes: typing works reliably after clicking back into the box'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -331,6 +331,7 @@ document.addEventListener('click', e => {
   else if ((x = q('data-nh'))) { setG(x.dataset.nh, { nh: !geom(x.dataset.nh).nh }); layout(); }
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
   else if ((x = q('data-ncopy'))) { copyFlash(x, cfg.notes || ''); re = false; }
+  else if (q('data-nsend')) { let t = (cfg.notes || '').trim(); if (t) { let u; do { u = 'https://github.com/riusmas3d7-alt/bg-overlay/issues/new?title=' + encodeURIComponent('[overlay-notes] ' + t.split('\n')[0].slice(0, 60)) + '&body=' + encodeURIComponent(t); t = t.slice(0, Math.floor(t.length * .9)); } while (u.length > 7000 && t.length > 20); api.open(u); } re = false; }
   else if (q('data-nclear')) { cfg.notes = ''; save(); const ta = $('#notes'); if (ta) ta.value = ''; re = false; }
   else if ((x = q('data-gdel'))) { cfg.games = (cfg.games || []).filter(g => String(g.t) !== x.dataset.gdel); save(); }
   else if (q('data-pre-new')) { const n = ($('#pn').value || '').trim() || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }

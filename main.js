@@ -297,7 +297,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('copy', (_, t) => { try { clipboard.writeText(String(t)); return clipboard.readText() === String(t); } catch { return false; } });
   ipcMain.handle('init', () => ({ comps: loadComps(), shared: loadShared(), fr: frData, pool, spells, tw, imgs, imgsByName, state, icons }));
   ipcMain.on('interactive', (_, on) => win.setIgnoreMouseEvents(!on, { forward: true }));
-  ipcMain.on('open', (_, u) => { if (/^https:\/\/hsreplay\.net\//.test(u)) shell.openExternal(u); });
+  ipcMain.on('open', (_, u) => { if (/^https:\/\/hsreplay\.net\//.test(u) || /^https:\/\/github\.com\/riusmas3d7-alt\/bg-overlay\/issues\/new\?/.test(u)) shell.openExternal(u); });
   ipcMain.on('opacity', (_, v) => win.setOpacity(v));
   let lastAct = 0; // a click on a module may deactivate Hearthstone: hand activation straight back
   ipcMain.on('clicked', () => {
