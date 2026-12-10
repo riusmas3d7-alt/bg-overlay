@@ -160,7 +160,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
-  [62, 'Turn timer reads the game's own timer from the screen (Mac) and keeps counting when you leave the game'],
+  [62, 'Turn timer reads the in-game timer from the screen (Mac) and keeps counting when you leave the game'],
   [61, 'Turn timer window when Hearthstone is not the front app during a game'],
   [60, 'Hover help now also on every emoji button and slider'],
   [59, 'Comps is now a second tab inside the Pool window'],
