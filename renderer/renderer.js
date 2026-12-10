@@ -160,6 +160,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [60, 'Hover help now also on every emoji button and slider'],
   [59, 'Comps is now a second tab inside the Pool window'],
   [58, 'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)'],
   [57, 'History tab (your games) is only shown outside a game'],
@@ -168,7 +169,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [54, 'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game'],
   [53, 'Notes: Clear button; Updates grouped by 3 (9 shown)'],
   [52, 'History: your rating and the rating change of each game are fetched automatically from the leaderboard'],
-  [51, 'Tab hover help (2 s); Copy shows success/failure; tier filter sorted by tribe; named presets; new History tab with your last games (old History renamed Updates)'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -484,15 +484,39 @@ const TABTIP = {
   updates: ['What changed in the latest versions of the overlay.', 'Ce qui a changé dans les dernières versions de l\'overlay.'],
   diag: ['Technical data to send me when something looks wrong.', 'Données techniques à m\'envoyer quand quelque chose ne va pas.']
 };
+const BTNTIP = { // dock / header buttons (by attribute)
+  'data-lang': ['Switch the overlay language (English / Français).', 'Changer la langue de l\'overlay (English / Français).'],
+  'data-theme-btn': ['Choose the visual theme of the overlay.', 'Choisir le thème visuel de l\'overlay.'],
+  'data-pre-btn': ['Save, load and share layout presets (window positions, opacity, themes).', 'Enregistrer, charger et partager des préréglages (position des fenêtres, opacité, thèmes).'],
+  'data-upd': ['Check for or install a new version of the overlay.', 'Chercher ou installer une nouvelle version de l\'overlay.'],
+  'data-auto': ['Hide the overlay automatically when Hearthstone is not the active app.', 'Masquer l\'overlay automatiquement quand Hearthstone n\'est pas l\'application active.'],
+  'data-dockhide': ['Hide this bar; the ☰ handle or the shortcut brings it back.', 'Masquer cette barre ; la poignée ☰ ou le raccourci la ramène.'],
+  'data-keep': ['Give focus back to Hearthstone after each click.', 'Rendre le focus à Hearthstone après chaque clic.'],
+  'data-lock': ['Lock or unlock the position and size of the windows.', 'Verrouiller ou déverrouiller la position et la taille des fenêtres.'],
+  'data-reset': ['Reset the position and size of all windows.', 'Réinitialiser la position et la taille de toutes les fenêtres.'],
+  'data-quit': ['Quit the overlay.', 'Quitter l\'overlay.'],
+  'data-fdm': ['Show or hide the damage dealt / taken odds.', 'Afficher ou masquer les probabilités de dégâts infligés / subis.'],
+  'data-mt': ['Change the theme of this window only.', 'Changer le thème de cette fenêtre uniquement.'],
+  'data-nh': ['Hide or show the title bar of this window.', 'Masquer ou afficher la barre de titre de cette fenêtre.'],
+  'data-col': ['Collapse or expand this window.', 'Replier ou déplier cette fenêtre.'],
+  'data-mo': ['Opacity of this window.', 'Opacité de cette fenêtre.']
+};
 let tipEl = null, tipBtn = null, tipT = 0;
 const tipHide = () => { clearTimeout(tipT); tipBtn = null; if (tipEl) { tipEl.remove(); tipEl = null; } };
+const tipText = b => {
+  if (b.dataset.vis && TABTIP[b.dataset.vis]) return TABTIP[b.dataset.vis][isFr() ? 1 : 0];
+  for (const k in BTNTIP) if (b.hasAttribute(k)) return BTNTIP[k][isFr() ? 1 : 0];
+  if (b.hasAttribute('title')) { b.dataset.tt = b.getAttribute('title'); b.removeAttribute('title'); }
+  const t = b.dataset.tt || ''; return isFr() && typeof trStr === 'function' ? trStr(t) : t;
+};
 document.addEventListener('mouseover', e => {
-  const b = e.target.closest && e.target.closest('[data-vis]'); if (b === tipBtn) return;
-  tipHide(); if (!b || !TABTIP[b.dataset.vis]) return; tipBtn = b;
+  const b = e.target.closest && e.target.closest('#stage button, #stage input[type=range], #stage [data-dk], #stage [data-tt], #stage [title]'); if (b === tipBtn) return;
+  tipHide(); if (!b) return; if (b.hasAttribute('title')) { b.dataset.tt = b.getAttribute('title'); b.removeAttribute('title'); } // no duplicate native tooltip
+  const txt = tipText(b); if (!txt) return; tipBtn = b;
   tipT = setTimeout(() => {
-    const r = b.getBoundingClientRect(), t = TABTIP[b.dataset.vis]; tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.dataset.theme = cfg.theme || 'tavern';
-    tipEl.textContent = t[isFr() ? 1 : 0]; document.body.append(tipEl);
-    tipEl.style.left = Math.min(Math.max(4, r.left + r.width / 2 - tipEl.offsetWidth / 2), W() - tipEl.offsetWidth - 4) + 'px'; tipEl.style.top = r.bottom + 8 + 'px';
+    const r = b.getBoundingClientRect(); tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.dataset.theme = cfg.theme || 'tavern';
+    tipEl.textContent = tipText(b); document.body.append(tipEl);
+    tipEl.style.left = Math.min(Math.max(4, r.left + r.width / 2 - tipEl.offsetWidth / 2), W() - tipEl.offsetWidth - 4) + 'px'; tipEl.style.top = (r.bottom + 8 + tipEl.offsetHeight > H() ? Math.max(4, r.top - tipEl.offsetHeight - 8) : r.bottom + 8) + 'px';
   }, 1400);
 });
 document.addEventListener('mouseout', e => { if (tipBtn && !(e.relatedTarget && tipBtn.contains(e.relatedTarget))) tipHide(); });
