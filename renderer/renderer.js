@@ -24,6 +24,7 @@ const nice = t => String(t || '').replace(/_/g, ' ').replace(/\(?\bDNT\b\)?/gi, 
 const MODK = /Mac/i.test(navigator.platform) ? '⌘⇧' : 'Ctrl+Shift+';
 const EMO = [[/beast|goldrinn/i, '🐺'], [/gem/i, '🩸'], [/spell/i, '💍'], [/refresh|reroll/i, '🔄'], [/baller/i, '⚽'], [/deity/i, '👁️'], [/gooze|ooze/i, '🟢']];
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('bgo3'))); } catch {}
+if (cfg.mods && cfg.mods.hist && !cfg.mods.updates) { cfg.mods.updates = cfg.mods.hist; delete cfg.mods.hist; } // old 'History' (changelog) is now 'Updates'
 const save = () => { try { localStorage.setItem('bgo3', JSON.stringify(cfg)); } catch {} };
 const previewUrls = (id, cn) => { if (isFr()) return [...renderUrls(id), ...previewUrlsEn(id, cn)]; return previewUrlsEn(id, cn); };
 const previewUrlsEn = (id, cn) => { const b = id.replace(/_G$/, ''), l = []; if (imgs[id]) l.push(imgs[id]); const bn = imgsByName[String(cn || '').toLowerCase()]; if (bn) l.push(bn); if (id !== b && imgs[b]) l.push(imgs[b]); return [...l, ...renderUrls(id)]; };
@@ -75,7 +76,8 @@ function poolBody() {
   const tierOnly = !ui.cats.size && ui.tiers.size > 0; // only tiers picked: one list of all minions, not split by tribe
   if (tierOnly) {
     const u = new Map(); vis.forEach(r => (by[r] || []).forEach(m => { if (!u.has(m.id)) u.set(m.id, m); }));
-    h += '<h3 style="--rc:#b8b8d0">Minions</h3>' + (byTier([...u.values()], m => row(m.id, { rc: RC[m.races.find(x => vis.includes(x)) || m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races }), maxT) || '<p class="dim">Nothing found.</p>');
+    const ti = m => { const i = ORDER.indexOf(m.races.find(x => vis.includes(x)) || m.races[0] || 'NONE'); return i < 0 ? 99 : i; }, byTribe = (a, b) => ti(a) - ti(b) || byName(a, b);
+    h += '<h3 style="--rc:#b8b8d0">Minions</h3>' + (byTier([...u.values()], m => row(m.id, { rc: RC[m.races.find(x => vis.includes(x)) || m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races }), maxT, byTribe) || '<p class="dim">Nothing found.</p>');
   }
   const raceSel = races.filter(r => ui.cats.has(r)), twPick = ui.cats.has('TWMIN') || ui.cats.has('TWMAJ'), twByTribe = twPick && raceSel.length > 0; // Timewarp + tribe(s): only Timewarp minions of that tribe
   const sel = twByTribe ? [] : list.filter(c => races.includes(c)), merge = !allM && ui.cats.size && sel.length >= 2;
@@ -157,12 +159,17 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [51, 'Tab hover help (2 s); Copy shows success/failure; tier filter sorted by tribe; named presets; new History tab with your last games (old History renamed Updates)'],
   [50, 'Language switch (🇬🇧/🇫🇷): French card names, texts and images from the game'],
   [49, 'Pool filters: tribe colours, green dot removed, larger tier logos'],
-  [48, 'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe'],
   ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
-const R = { hist: histBody, pool: poolBody, notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
+const gamesBody = () => { const g = cfg.games || [], fr = isFr();
+  if (!g.length) return `<p class="dim">${fr ? 'Aucune partie enregistrée. Elles apparaissent ici à la fin de chaque partie.' : 'No game recorded yet. They appear here when a game ends.'}</p>`;
+  const avg = g.reduce((s, x) => s + (x.place || 0), 0) / g.filter(x => x.place).length || 0, t4 = g.filter(x => x.place && x.place <= 4).length, tot = g.reduce((s, x) => s + (+x.delta || 0), 0), hasD = g.some(x => x.delta !== '' && x.delta != null);
+  return `<div class="gsum">${g.length} ${fr ? 'parties' : 'games'} · ${fr ? 'placement moyen' : 'avg placement'} <b>${avg.toFixed(1)}</b> · top 4 <b>${Math.round(t4 / g.filter(x => x.place).length * 100 || 0)}%</b>${hasD ? ` · ${fr ? 'cote' : 'rating'} <b class="${tot >= 0 ? 'gp' : 'gm'}">${tot > 0 ? '+' : ''}${tot}</b>` : ''}</div>` +
+    g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
+const R = { updates: histBody, games: gamesBody, pool: poolBody, notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
 const W = () => innerWidth, H = () => innerHeight;
@@ -174,7 +181,8 @@ const MODS = [
   ['opp', 'Opponents', () => ({ x: 10, y: 110, w: 290, h: Math.min(H() - 170, 560), vis: false })],
   ['comps', 'Comps', () => ({ x: W() / 2 - 300, y: 90, w: 600, h: 600, vis: false })],
   ['notes', 'Notes', () => ({ x: W() / 2 - 170, y: 160, w: 340, h: 290, vis: false })],
-  ['hist', 'History', () => ({ x: W() / 2 - 180, y: 140, w: 360, h: 260, vis: false })],
+  ['games', 'History', () => ({ x: W() / 2 - 190, y: 130, w: 380, h: 320, vis: false })],
+  ['updates', 'Updates', () => ({ x: W() / 2 - 180, y: 140, w: 360, h: 260, vis: false })],
   ['diag', 'Diagnostics', () => ({ x: W() / 2 - 200, y: 120, w: 400, h: 380, vis: false })]];
 const FRAMEONLY = new Set(['ctr']);
 const setOp = (m, id, v) => { if (FRAMEONLY.has(id)) { m.classList.add('fa'); m.style.opacity = 1; m.style.setProperty('--fo', v); } else m.style.opacity = v; };
@@ -198,7 +206,7 @@ function layout() {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
     if (id !== 'dock') { m.style.width = g.w + 'px'; m.style.height = g.col ? 'auto' : g.h + 'px'; }
-    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && id !== 'pool' && id !== 'hist'); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
+    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && !['pool', 'updates', 'games'].includes(id)); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
     if (id === 'comps' && g.vis && !wvOn) { wvOn = true; m.querySelector('.mc').innerHTML = '<webview id="wv" src="https://hsreplay.net/battlegrounds/comps/" partition="persist:hsr" useragent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" allowpopups></webview>'; }
   }
@@ -223,6 +231,7 @@ function render() {
     const m = $('#m-' + id); if (m.hidden || m.classList.contains('col')) continue;
     const c = m.querySelector('.mc'), y = c.scrollTop;
     if (id === 'notes') { if (!c.querySelector('#notes')) c.innerHTML = R[id](); const ns = c.querySelector('#ns'); if (ns) ns.textContent = upd.busy || (upd.avail ? 'v' + upd.remote + ' available — click Update' : upd.error ? 'update check failed' : upd.local ? 'up to date (v' + upd.local + ')' : ''); continue; }
+    if (id === 'games' && c.contains(document.activeElement) && document.activeElement.classList.contains('gd')) continue;
     c.innerHTML = R[id](); c.scrollTop = y;
   }
   for (const [id] of MODS) { const m = $('#m-' + id); setOp(m, id, geom(id).a ?? cfg.a); m.dataset.theme = geom(id).theme || cfg.theme || 'tavern'; }
@@ -298,7 +307,9 @@ document.addEventListener('click', e => {
   if ((x = q('data-vis'))) { setG(x.dataset.vis, { vis: !geom(x.dataset.vis).vis }); layout(); dockHtml();  }
   else if ((x = q('data-nh'))) { setG(x.dataset.nh, { nh: !geom(x.dataset.nh).nh }); layout(); }
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
-  else if (q('data-ncopy')) { navigator.clipboard.writeText(cfg.notes || ''); re = false; }
+  else if ((x = q('data-ncopy'))) { copyFlash(x, cfg.notes || ''); re = false; }
+  else if ((x = q('data-gdel'))) { cfg.games = (cfg.games || []).filter(g => String(g.t) !== x.dataset.gdel); save(); }
+  else if (q('data-pre-new')) { const n = ($('#pn').value || '').trim() || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
   else if (q('data-nupd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
   else if ((x = q('data-pre-btn'))) { const open = !!$('#pm'); themeMenu(null); if (open) $('#pm').remove(); else presetMenu(x); re = false; }
   else if ((x = q('data-pre-save'))) { const n = x.dataset.preSave || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
@@ -323,7 +334,7 @@ document.addEventListener('click', e => {
   else if (q('data-clear')) { ui.cats.clear(); ui.tiers.clear(); }
   else if ((x = q('data-ex'))) { const p = x.dataset.ex, cur = ui.open[p] ?? (S && +p === S.nextOpp); ui.open[p] = !cur; }
   else if (q('data-dead')) { cfg.dead = !cfg.dead; save(); }
-  else if (q('data-copy')) { navigator.clipboard.writeText(JSON.stringify(S && S.diag, null, 2)); re = false; }
+  else if ((x = q('data-copy'))) { copyFlash(x, JSON.stringify(S && S.diag, null, 2)); re = false; }
   else re = false;
   if (re) render();
 });
@@ -339,9 +350,20 @@ document.addEventListener('input', e => {
 });
 addEventListener('resize', () => layout());
 
-api.onState(s => { if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
-document.addEventListener('focusin', e => { if (e.target.id === 'notes') api.focusable(true); });
-document.addEventListener('focusout', e => { if (e.target.id === 'notes') api.focusable(false); });
+let gLive = false, gRec = false;
+function trackGame(s) {
+  if (!s) return;
+  if (s.isBG && !s.over) { gLive = true; gRec = false; return; }
+  if (s.isBG && s.over && gLive && !gRec) {
+    const lh = (s.heroes || []).find(h => h.local); gRec = true; gLive = false; if (!lh) return;
+    cfg.games = [{ t: Date.now(), cardId: lh.cardId, hero: lh.name, place: lh.place || 0, turn: Math.ceil(s.turn / 2), delta: '' }, ...(cfg.games || [])].slice(0, 30); save();
+  }
+}
+api.onState(s => { trackGame(s); if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
+document.addEventListener('focusin', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.classList.contains('gd')) api.focusable(true); });
+document.addEventListener('focusout', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.classList.contains('gd')) api.focusable(false); });
+document.addEventListener('change', e => { if (e.target.classList.contains('gd')) { const g = (cfg.games || []).find(x => String(x.t) === e.target.dataset.gi); if (g) { g.delta = e.target.value === '' ? '' : +e.target.value; save(); } } });
+document.addEventListener('keydown', e => { if (e.target.id === 'pn' && e.key === 'Enter') { const b = $('[data-pre-new]'); b && b.click(); } else if (e.target.classList && e.target.classList.contains('gd') && e.key === 'Enter') e.target.blur(); });
 document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-m]'); if (!c) return; e.preventDefault(); const v = c.dataset.m; if (/^(MINIONS|SPELLS|TWMIN|TWMAJ)$/.test(v)) return; ui.banned.has(v) ? ui.banned.delete(v) : ui.banned.add(v); render(); });
 api.onUpdate(u => { upd = u; dockHtml(); render(); });
 api.onCmd(c => { if (c === 'dock') { cfg.dockHide = !cfg.dockHide; save(); layout(); } });
@@ -381,7 +403,7 @@ function presetMenu(btn) { // btn = dock button to open under; null = refresh th
   const t = document.createElement('div'); t.id = 'pm'; t.className = 'mod'; t.dataset.theme = cfg.theme || 'tavern';
   const names = Object.keys(cfg.presets || {});
   t.innerHTML = names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-del="${esc(n)}" title="Delete">✕</button></div>`).join('') +
-    `<button class="new" data-pre-save="">＋ Save current layout as a new preset</button>` + (names.length ? '' : '<p class="dim">No preset yet.</p>');
+    `<div class="pr"><input id="pn" maxlength="24" spellcheck="false" placeholder="Preset name"><button class="new" data-pre-new title="Save the current layout under this name">💾 Save</button></div>` + (names.length ? '' : '<p class="dim">No preset yet.</p>');
   t.style.left = Math.min(left, W() - 260) + 'px'; t.style.top = top + 'px'; t.style.opacity = 1;
   $('#stage').append(t);
 }
@@ -400,3 +422,36 @@ function applyLang() { trAll(); dockHtml(); render(); trAll(); }
 let trBusy = false;
 new MutationObserver(() => { if (trBusy) return; trBusy = true; Promise.resolve().then(() => { trBusy = false; if (isFr()) trAll(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 if (isFr()) trAll();
+
+// ---- Copy feedback, and a 2 s hover explanation on each tab button.
+function copyFlash(el, text) {
+  const orig = el.dataset.o || (el.dataset.o = el.textContent);
+  Promise.resolve(api.copy(text)).then(ok => {
+    el.textContent = ok ? '✓ Copied' : '✗ Copy failed'; el.classList.remove('ok', 'bad'); el.classList.add(ok ? 'ok' : 'bad'); trAll();
+    clearTimeout(el.__t); el.__t = setTimeout(() => { el.classList.remove('ok', 'bad'); el.textContent = orig; delete el.dataset.o; trAll(); }, 1600);
+  });
+}
+const TABTIP = {
+  pool: ['Browse the tavern pool by tribe and tier; filters stack.', 'Parcourir le pool de la taverne par tribu et par tier ; les filtres se cumulent.'],
+  ctr: ['Tracks your boosts during the game (Deity, Ooze, Blood gem, free refreshes…).', 'Suit tes bonus pendant la partie (Divinité, Limon, gemme de sang, actualisations gratuites…).'],
+  fight: ['Win / draw / loss odds of your current fight, simulated from both boards.', 'Probabilités de victoire / égalité / défaite du combat en cours, simulées à partir des deux plateaux.'],
+  opp: ['Each opponent: tavern tier, health, rating and the board of their last fight.', 'Chaque adversaire : niveau de taverne, vie, cote et plateau de son dernier combat.'],
+  comps: ['HSReplay Battlegrounds compositions in an embedded browser.', 'Compositions Champs de bataille de HSReplay dans un navigateur intégré.'],
+  notes: ['Write down changes you want; copy them or press Update.', 'Note les modifications souhaitées ; copie-les ou appuie sur Mettre à jour.'],
+  games: ['Your last games: placement and rating gained.', 'Tes dernières parties : placement et cote gagnée.'],
+  updates: ['What changed in the latest versions of the overlay.', 'Ce qui a changé dans les dernières versions de l\'overlay.'],
+  diag: ['Technical data to send me when something looks wrong.', 'Données techniques à m\'envoyer quand quelque chose ne va pas.']
+};
+let tipEl = null, tipBtn = null, tipT = 0;
+const tipHide = () => { clearTimeout(tipT); tipBtn = null; if (tipEl) { tipEl.remove(); tipEl = null; } };
+document.addEventListener('mouseover', e => {
+  const b = e.target.closest && e.target.closest('[data-vis]'); if (b === tipBtn) return;
+  tipHide(); if (!b || !TABTIP[b.dataset.vis]) return; tipBtn = b;
+  tipT = setTimeout(() => {
+    const r = b.getBoundingClientRect(), t = TABTIP[b.dataset.vis]; tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.dataset.theme = cfg.theme || 'tavern';
+    tipEl.textContent = t[isFr() ? 1 : 0]; document.body.append(tipEl);
+    tipEl.style.left = Math.min(Math.max(4, r.left + r.width / 2 - tipEl.offsetWidth / 2), W() - tipEl.offsetWidth - 4) + 'px'; tipEl.style.top = r.bottom + 8 + 'px';
+  }, 2000);
+});
+document.addEventListener('mouseout', e => { if (tipBtn && !(e.relatedTarget && tipBtn.contains(e.relatedTarget))) tipHide(); });
+document.addEventListener('mousedown', tipHide);

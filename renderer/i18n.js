@@ -24,6 +24,8 @@ const FRX = {
   'Show / hide the damage dealt / taken odds': 'Afficher / masquer les dégâts infligés / subis', 'Theme of this module': 'Thème de ce module', 'Apply this layout': 'Appliquer cette disposition',
   'Overwrite with the current layout': 'Écraser avec la disposition actuelle', 'Delete': 'Supprimer', 'Copy the notes to the clipboard': 'Copier les notes dans le presse-papiers',
   'Write the changes you want here…': 'Écris ici les modifications souhaitées…', 'Language / Langue': 'Langue / Language',
+  'Updates': 'Mises à jour', '✓ Copied': '✓ Copié', '✗ Copy failed': '✗ Échec de la copie', 'Preset name': 'Nom du préréglage', '💾 Save': '💾 Enregistrer', 'Save the current layout under this name': 'Enregistrer la disposition actuelle sous ce nom',
+  'Tab hover help (2 s); Copy shows success/failure; tier filter sorted by tribe; named presets; new History tab with your last games (old History renamed Updates)': 'Aide au survol des onglets (2 s) ; Copier indique si la copie a réussi ; filtre par tier trié par tribu ; préréglages nommés ; nouvel onglet Historique avec tes dernières parties (l\'ancien Historique devient Mises à jour)',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

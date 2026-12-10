@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, dialog, net, screen, shell } = require('electron');
+const { app, BrowserWindow, globalShortcut, ipcMain, dialog, net, screen, shell, clipboard } = require('electron');
 const fs = require('fs'), path = require('path'), os = require('os');
 const { Tracker, buildCards } = require('./parser');
 const { buildHsbg } = require('./hsbg');
@@ -239,6 +239,7 @@ app.whenReady().then(async () => {
   };
   win.on('focus', giveBack); app.on('browser-window-focus', giveBack); app.on('activate', giveBack);
 
+  ipcMain.handle('copy', (_, t) => { try { clipboard.writeText(String(t)); return clipboard.readText() === String(t); } catch { return false; } });
   ipcMain.handle('init', () => ({ fr: frData, pool, spells, tw, imgs, imgsByName, state, icons }));
   ipcMain.on('interactive', (_, on) => win.setIgnoreMouseEvents(!on, { forward: true }));
   ipcMain.on('open', (_, u) => { if (/^https:\/\/hsreplay\.net\//.test(u)) shell.openExternal(u); });
