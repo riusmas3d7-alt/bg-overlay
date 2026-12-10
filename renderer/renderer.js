@@ -159,6 +159,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [57, 'History tab (your games) is only shown outside a game'],
   [56, 'Share presets (share code + presets shipped with updates); button help appears faster'],
   [55, 'Notes: typing works reliably after clicking back into the box'],
   [54, 'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game'],
@@ -167,7 +168,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [51, 'Tab hover help (2 s); Copy shows success/failure; tier filter sorted by tribe; named presets; new History tab with your last games (old History renamed Updates)'],
   [50, 'Language switch (🇬🇧/🇫🇷): French card names, texts and images from the game'],
   [49, 'Pool filters: tribe colours, green dot removed, larger tier logos'],
-  [48, 'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -212,13 +212,13 @@ function layout() {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
     if (id !== 'dock') { m.style.width = g.w + 'px'; m.style.height = g.col ? 'auto' : g.h + 'px'; }
-    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && !['pool', 'updates', 'games'].includes(id)); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
+    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && !['pool', 'updates', 'games'].includes(id)) || (id === 'games' && !isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
     if (id === 'comps' && g.vis && !wvOn) { wvOn = true; m.querySelector('.mc').innerHTML = '<webview id="wv" src="https://hsreplay.net/battlegrounds/comps/" partition="persist:hsr" useragent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" allowpopups></webview>'; }
   }
 }
 function dockHtml() {
-  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}">${m[1]}</button>`).join('') +
+  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'games' || isIdle()).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}">${m[1]}</button>`).join('') +
     `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-keep title="Give focus back to Hearthstone after a click (can switch apps)">${cfg.keep ? '🎯' : '⭕'}</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
@@ -232,7 +232,7 @@ function persist() {
 }
 function render() {
   const r = document.documentElement.style; r.setProperty('--th', cfg.th + 'px'); r.setProperty('--a', cfg.a); document.documentElement.dataset.gt = cfg.theme || 'tavern';
-  if (lastIdle !== isIdle()) { lastIdle = isIdle(); layout(); }
+  if (lastIdle !== isIdle()) { lastIdle = isIdle(); layout(); dockHtml(); }
   for (const id in R) {
     const m = $('#m-' + id); if (m.hidden || m.classList.contains('col')) continue;
     const c = m.querySelector('.mc'), y = c.scrollTop;
