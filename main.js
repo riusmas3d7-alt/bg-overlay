@@ -35,6 +35,7 @@ function findLogsDir() {
   return path.join(hs, 'Logs');
 }
 
+let frData = null;
 async function loadCards() {
   const f = path.join(app.getPath('userData'), 'cards.json');
   const fresh = fs.existsSync(f) && Date.now() - fs.statSync(f).mtimeMs < 7 * 864e5;
@@ -48,6 +49,30 @@ async function loadCards() {
   }
   if (!txt && fs.existsSync(f)) txt = fs.readFileSync(f, 'utf8');
   return txt ? buildCards(JSON.parse(txt)) : null;
+}
+
+// French card names and texts (real in-game translations) from HearthstoneJSON frFR; keyed by card id and by English name.
+async function loadFr() {
+  try {
+    const dir = app.getPath('userData'), f = path.join(dir, 'cards-fr.json'), fe = path.join(dir, 'cards.json');
+    const fresh = fs.existsSync(f) && Date.now() - fs.statSync(f).mtimeMs < 7 * 864e5;
+    if (!fresh) {
+      try { const r = await net.fetch('https://api.hearthstonejson.com/v1/latest/frFR/cards.json'); if (!r.ok) throw new Error('HTTP ' + r.status); fs.writeFileSync(f, await r.text()); }
+      catch (e) { note('French card download failed: ' + e.message); }
+    }
+    if (!fs.existsSync(f) || !fs.existsSync(fe)) return null;
+    const fr = JSON.parse(fs.readFileSync(f, 'utf8')), en = JSON.parse(fs.readFileSync(fe, 'utf8'));
+    const clean = t => String(t || '').replace(/<[^>]+>|\[x\]/g, '').replace(/[$#]/g, '').replace(/\u00a0/g, ' ');
+    const keep = c => c.techLevel || c.type === 'HERO' || c.type === 'ENCHANTMENT' || /^(BG|TB_Bacon)/.test(c.id) || c.battlegroundsPremiumDbfId;
+    const enById = new Map(en.map(c => [c.id, c])), byId = {}, byEn = {};
+    for (const c of fr) {
+      const e = enById.get(c.id); if (!c.name || !e || !keep(e)) continue;
+      const v = [c.name, clean(c.text)]; byId[c.id] = v;
+      const k = String(e.name || '').toLowerCase(); if (k && (!byEn[k] || e.techLevel)) byEn[k] = v;
+    }
+    note(`French cards: ${Object.keys(byId).length}`);
+    return { byId, byEn };
+  } catch (e) { note('French cards failed: ' + e.message); return null; }
 }
 
 async function hsbgList() {
@@ -214,7 +239,7 @@ app.whenReady().then(async () => {
   };
   win.on('focus', giveBack); app.on('browser-window-focus', giveBack); app.on('activate', giveBack);
 
-  ipcMain.handle('init', () => ({ pool, spells, tw, imgs, imgsByName, state, icons }));
+  ipcMain.handle('init', () => ({ fr: frData, pool, spells, tw, imgs, imgsByName, state, icons }));
   ipcMain.on('interactive', (_, on) => win.setIgnoreMouseEvents(!on, { forward: true }));
   ipcMain.on('open', (_, u) => { if (/^https:\/\/hsreplay\.net\//.test(u)) shell.openExternal(u); });
   ipcMain.on('opacity', (_, v) => win.setOpacity(v));
@@ -314,6 +339,7 @@ app.whenReady().then(async () => {
   icons = loadIcons(cards, hs);
   win.webContents.send('pool', { pool, spells, tw, imgs, imgsByName });
   win.webContents.send('icons', icons);
+  loadFr().then(d => { frData = d; if (d) win.webContents.send('fr', d); });
   schedule();
   timer = setInterval(tick, 500);
   setInterval(pollLobby, 3000);

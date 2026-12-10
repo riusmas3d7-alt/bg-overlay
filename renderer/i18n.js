@@ -1,0 +1,59 @@
+// UI translations (English -> French). Cards use the game's own French data (see renderer.js); this file only covers interface text.
+const FRX = {
+  'Pool': 'Pool', 'Counters': 'Compteurs', 'Fight': 'Combat', 'Opponents': 'Adversaires', 'Comps': 'Compos', 'Notes': 'Notes', 'History': 'Historique', 'Diagnostics': 'Diagnostics',
+  'Waiting for a Battlegrounds game…': 'En attente d\'une partie Champs de bataille…',
+  'Card data not loaded yet (see Diagnostics).': 'Données des cartes non chargées (voir Diagnostics).',
+  'Minions': 'Serviteurs', 'Spells': 'Sorts', 'Minor Timewarp': 'Chronodistorsion mineure', 'Major Timewarp': 'Chronodistorsion majeure',
+  '✕ Clear': '✕ Effacer', 'Nothing found.': 'Aucun résultat.', 'No spell data.': 'Pas de données de sorts.',
+  'Filters stack: pick several tribes, tiers, Spells or Timewarp. Teal outline: seen this game.': 'Les filtres se cumulent : plusieurs tribus, tiers, sorts ou chronodistorsion. Contour turquoise : vu dans cette partie.',
+  'rating…': 'cote…', 'not in leaderboard': 'hors classement', 'rating n/a': 'cote indisponible',
+  'No fight recorded yet.': 'Aucun combat enregistré.', 'Hide eliminated': 'Masquer les éliminés', 'No opponents to show.': 'Aucun adversaire à afficher.', '⚔ next': '⚔ suivant',
+  'Combat: waiting for the first attack…': 'Combat : en attente de la première attaque…',
+  'You deal': 'Vous infligez', 'You take': 'Vous subissez', 'Win': 'Victoire', 'Draw': 'Égalité', 'Loss': 'Défaite',
+  'Copy diagnostics': 'Copier les diagnostics', 'Copy': 'Copier', '⬆ Update': '⬆ Mettre à jour', 'Default (global)': 'Par défaut (global)', 'No preset yet.': 'Aucun préréglage.',
+  'no BG game': 'pas de partie',
+  'Free refresh': 'Actualisation gratuite', 'Spell boost': 'Bonus de sorts', 'Deity': 'Divinité', 'Ooze': 'Limon', 'Beast stats': 'Stats des bêtes', 'Blood gem': 'Gemme de sang', 'Ballers': 'Ballers', 'Undead atk': 'Atq morts-vivants',
+  'Tavern': 'Taverne', 'Arcane': 'Arcane', 'Slate': 'Ardoise', 'Forest': 'Forêt', 'Ember': 'Braise', 'Frost': 'Givre', 'Void': 'Vide',
+  'Downloading…': 'Téléchargement…', 'Installing…': 'Installation…', 'Restarting…': 'Redémarrage…', 'update check failed': 'échec de la vérification',
+  'Visual theme': 'Thème visuel', 'Layout presets: save / load window layout, opacity, themes': 'Préréglages : enregistrer / charger la disposition, l\'opacité, les thèmes',
+  'Check for / install updates from GitHub': 'Chercher / installer les mises à jour depuis GitHub', 'Check for / install the latest update': 'Chercher / installer la dernière mise à jour',
+  'Auto-hide the overlay when Hearthstone is not the active app': 'Masquer l\'overlay quand Hearthstone n\'est pas l\'application active',
+  'Give focus back to Hearthstone after a click (can switch apps)': 'Rendre le focus à Hearthstone après un clic (peut changer d\'application)',
+  'Hide / show the title bar': 'Masquer / afficher la barre de titre', 'Image size': 'Taille des images', 'Lock / unlock layout': 'Verrouiller / déverrouiller la disposition',
+  'Opacity of this module': 'Opacité de ce module', 'Panel opacity': 'Opacité des panneaux', 'Quit': 'Quitter', 'Reset layout': 'Réinitialiser la disposition',
+  'Show / hide the damage dealt / taken odds': 'Afficher / masquer les dégâts infligés / subis', 'Theme of this module': 'Thème de ce module', 'Apply this layout': 'Appliquer cette disposition',
+  'Overwrite with the current layout': 'Écraser avec la disposition actuelle', 'Delete': 'Supprimer', 'Copy the notes to the clipboard': 'Copier les notes dans le presse-papiers',
+  'Write the changes you want here…': 'Écris ici les modifications souhaitées…', 'Language / Langue': 'Langue / Language',
+  'Coucou Tristan': 'Coucou Tristan',
+  'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
+  'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
+  'Language switch (🇬🇧/🇫🇷): French card names, texts and images from the game': 'Changement de langue (🇬🇧/🇫🇷) : noms, textes et images des cartes en français tels que dans le jeu'
+};
+const FRR = [
+  [/^Update v(\d+)$/, 'Mise à jour v$1'], [/^⬆ Update v(\S+)$/, '⬆ Mise à jour v$1'], [/^Tavern (\S+)$/, 'Taverne $1'], [/^Tavern tier (\d)$/, 'Taverne niveau $1'],
+  [/^Minor Timewarp \(turn 6\)(.*)$/, 'Chronodistorsion mineure (tour 6)$1'], [/^Major Timewarp \(turn 9\)(.*)$/, 'Chronodistorsion majeure (tour 9)$1'],
+  [/^Last fight · round (\d+) · power (\d+)$/, 'Dernier combat · tour $1 · puissance $2'], [/^Round (\d+) · board power (\d+)$/, 'Tour $1 · puissance du plateau $2'],
+  [/^Win (\d+%)$/, 'Victoire $1'], [/^Draw (\d+%)$/, 'Égalité $1'], [/^Loss (\d+%)$/, 'Défaite $1'],
+  [/^v(\S+) available — click Update$/, 'v$1 disponible — clique sur Mettre à jour'], [/^up to date \(v(\S+)\)$/, 'à jour (v$1)'],
+  [/^Preset (\d+)$/, 'Préréglage $1'], [/^Hide this bar \((.*) or the ☰ handle to bring it back\)$/, 'Masquer cette barre ($1 ou la poignée ☰ pour la rouvrir)'],
+  [/^Show the main bar \((.*)\)$/, 'Afficher la barre principale ($1)']
+];
+function trStr(s) {
+  const t = s.trim(); if (!t) return s;
+  let r = FRX[t];
+  if (r == null) for (const [re, to] of FRR) if (re.test(t)) { r = t.replace(re, to); break; }
+  return r == null ? s : s.replace(t, r);
+}
+function trDom(root, fr) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && /^(TEXTAREA|PRE|SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  for (let n; (n = w.nextNode());) {
+    if (!fr) { if (n.__tr != null && n.nodeValue === n.__tr) n.nodeValue = n.__en; continue; }
+    const v = trStr(n.nodeValue); if (v !== n.nodeValue) { n.__en = n.nodeValue; n.__tr = v; n.nodeValue = v; }
+  }
+  const f = el => { for (const a of ['title', 'placeholder', 'data-name']) if (el.hasAttribute(a)) {
+    const k = '__' + a, cur = el.getAttribute(a), o = el[k];
+    if (!fr) { if (o && cur === o[1]) el.setAttribute(a, o[0]); continue; }
+    const v = trStr(cur); if (v !== cur) { el[k] = [cur, v]; el.setAttribute(a, v); } } };
+  if (root.nodeType === 1) f(root);
+  (root.querySelectorAll ? root.querySelectorAll('[title],[placeholder],[data-name]') : []).forEach(f);
+}

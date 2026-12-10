@@ -1,12 +1,18 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const NAMES = { MECHANICAL: 'Mech', ALL: 'All', NONE: 'Neutral' }, rn = r => NAMES[r] || r[0] + r.slice(1).toLowerCase();
+const NAMES = { MECHANICAL: 'Mech', ALL: 'All', NONE: 'Neutral' }, NFR = { MECHANICAL: 'Méca', ALL: 'Toutes', NONE: 'Neutre', BEAST: 'Bête', DEMON: 'Démon', DRAGON: 'Dragon', ELEMENTAL: 'Élémentaire', MURLOC: 'Murloc', NAGA: 'Naga', PIRATE: 'Pirate', QUILBOAR: 'Huran', UNDEAD: 'Mort-vivant', ABERRATION: 'Aberration' };
+const isFr = () => typeof cfg !== 'undefined' && cfg.lang === 'fr';
+const rn = r => (isFr() && NFR[r]) || NAMES[r] || r[0] + r.slice(1).toLowerCase();
+let FR = null; // French card data {byId, byEn}: [name, text]
+const frLook = (id, name) => { if (!isFr() || !FR) return null; const b = String(id || '').replace(/_G$/, ''), n = String(name || '').toLowerCase(); return FR.byId[id] || FR.byId[b] || FR.byEn[n] || FR.byEn[n.replace(/^timewarped\s+/, '')] || null; };
+const LN = (id, name) => { const f = frLook(id, name); return f ? f[0] : name; };
+const loc = (id, o) => { o.cname = o.cname || o.name; const f = frLook(id, o.cname); if (f) { o.name = f[0]; if (o.tip && !o.tt && f[1]) o.tip = f[1]; } return o; };
 const ORDER = ['BEAST', 'DEMON', 'DRAGON', 'ELEMENTAL', 'MECHANICAL', 'MURLOC', 'NAGA', 'PIRATE', 'QUILBOAR', 'UNDEAD', 'ABERRATION', 'ALL', 'NONE'];
 const RC = { BEAST: '#4f9a3f', DEMON: '#8a3fb0', DRAGON: '#9b2c3c', ELEMENTAL: '#5fb8e6', MECHANICAL: '#d9b93a', MURLOC: '#2c4f9e', NAGA: '#3f9a9a', PIRATE: '#3d3c37', QUILBOAR: '#8a5a35', UNDEAD: '#36383f', ABERRATION: '#a2a39c', ALL: '#b8b8d0', NONE: '#8d8aa8' };
 const KWI = { TAUNT: '🛡', DIVINE_SHIELD: '✨', POISONOUS: '☠', VENOMOUS: '☠', REBORN: '♻', WINDFURY: '💨', MEGA_WINDFURY: '💨', STEALTH: '👁' };
 const TRIBE_TAG = [['MURLOC', 'MURLOC'], ['BEAST', 'BEAST'], ['MECH', 'MECHANICAL'], ['DEMON', 'DEMON'], ['DRAGON', 'DRAGON'], ['ELEMENTAL', 'ELEMENTAL'], ['PIRATE', 'PIRATE'], ['QUILBOAR', 'QUILBOAR'], ['NAGA', 'NAGA'], ['UNDEAD', 'UNDEAD'], ['ABERR', 'ABERRATION'], ['DEITY', 'ABERRATION']];
 const HOST = 'https://art.hearthstonejson.com/v1/', art = id => `${HOST}256x/${id}.jpg`;
-const renderUrls = id => { const f = x => `${HOST}render/latest/enUS/256x/${x}.png`; return /_G$/.test(id) ? [f(id), f(id.slice(0, -2))] : [f(id)]; };
+const renderUrls = id => { const f = x => `${HOST}render/latest/${isFr() ? 'frFR' : 'enUS'}/256x/${x}.png`; return /_G$/.test(id) ? [f(id), f(id.slice(0, -2))] : [f(id)]; };
 const WAIT = '<p class="dim">Waiting for a Battlegrounds game…</p>';
 const THEMES = [["tavern", "Tavern", "linear-gradient(90deg,#43301f,#8c6a47)"], ["arcane", "Arcane", "linear-gradient(90deg,#33194f,#b06cf0)"], ["slate", "Slate", "linear-gradient(90deg,#252d38,#566579)"], ["forest", "Forest", "linear-gradient(90deg,#243324,#5d7a48)"], ["ember", "Ember", "linear-gradient(90deg,#34201f,#c0583e)"], ["frost", "Frost", "linear-gradient(90deg,#1f3140,#4f8aa8)"], ["void", "Void", "linear-gradient(90deg,#000,#7fd0ff)"]];
 const DEF = { presets: {}, notes: '', theme: 'tavern', keep: false, zone: { x: .162, y: .19, step: .0872, size: .085 }, th: 46, cap: false, dead: false, lock: false, a: .92, mods: {} };
@@ -19,7 +25,8 @@ const MODK = /Mac/i.test(navigator.platform) ? '⌘⇧' : 'Ctrl+Shift+';
 const EMO = [[/beast|goldrinn/i, '🐺'], [/gem/i, '🩸'], [/spell/i, '💍'], [/refresh|reroll/i, '🔄'], [/baller/i, '⚽'], [/deity/i, '👁️'], [/gooze|ooze/i, '🟢']];
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('bgo3'))); } catch {}
 const save = () => { try { localStorage.setItem('bgo3', JSON.stringify(cfg)); } catch {} };
-const previewUrls = (id, cn) => { const b = id.replace(/_G$/, ''), l = []; if (imgs[id]) l.push(imgs[id]); const bn = imgsByName[String(cn || '').toLowerCase()]; if (bn) l.push(bn); if (id !== b && imgs[b]) l.push(imgs[b]); return [...l, ...renderUrls(id)]; };
+const previewUrls = (id, cn) => { if (isFr()) return [...renderUrls(id), ...previewUrlsEn(id, cn)]; return previewUrlsEn(id, cn); };
+const previewUrlsEn = (id, cn) => { const b = id.replace(/_G$/, ''), l = []; if (imgs[id]) l.push(imgs[id]); const bn = imgsByName[String(cn || '').toLowerCase()]; if (bn) l.push(bn); if (id !== b && imgs[b]) l.push(imgs[b]); return [...l, ...renderUrls(id)]; };
 const alt = (id, cn) => { const a = /_G$/.test(id) ? (imgs[id] || art(id.slice(0, -2))) : imgs[id] || imgsByName[String(cn || '').toLowerCase()]; return a ? `data-alt="${a}"` : ''; };
 const setIcons = l => { icons = l.map(i => ({ ...i, re: new RegExp(i.match, 'i') })); };
 function iconFor(tag) { // configured icon, else a minion of the tribe named in the tag
@@ -30,17 +37,17 @@ function iconFor(tag) { // configured icon, else a minion of the tribe named in 
 }
 
 // Thumbnail: oval portrait on a card-coloured backdrop, ATK/HP or cost badges. Hover shows the full card.
-const th = (id, o = {}) => `<span class="th t${o.tier || 0} ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} ${o.hero ? 'hero' : ''}" style="--rc:${o.rc || '#8c6a47'}" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
+const th = (id, o = {}) => (loc(id, o), `<span class="th t${o.tier || 0} ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} ${o.hero ? 'hero' : ''}" style="--rc:${o.rc || '#8c6a47'}" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
   `<span class="pt"><i class="bk" style="background-image:url(${art(id)})"></i><b class="fb">${esc(o.name)}</b><img loading="lazy" src="${art(id)}" ${alt(id, o.cname || o.name)} alt=""></span>` +
-  `${o.kw ? `<u>${o.kw}</u>` : ''}${o.cost ? `<i class="c">${o.cost}</i>` : ''}${o.atk != null ? `<i class="a">${o.atk}</i><i class="h">${o.hp}</i>` : ''}</span>`;
+  `${o.kw ? `<u>${o.kw}</u>` : ''}${o.cost ? `<i class="c">${o.cost}</i>` : ''}${o.atk != null ? `<i class="a">${o.atk}</i><i class="h">${o.hp}</i>` : ''}</span>`);
 const TB = { BEAST: 'B', DEMON: 'D', DRAGON: 'Dr', ELEMENTAL: 'E', MECHANICAL: 'M', MURLOC: 'Mu', NAGA: 'N', PIRATE: 'P', QUILBOAR: 'Q', UNDEAD: 'U', ABERRATION: 'A', ALL: '★' };
 const dots = rs => (rs || []).map(r => `<i class="td" style="--rc:${RC[r] || ''}" title="${rn(r)}">${TB[r] || r[0]}</i>`).join('');
 // Vertical list row: horizontal name on the left, card art strip on the right, hover = full card.
-const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name || '').replace(/^Timewarped\s+/i, ''), `<div class="mr ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} " style="--rc:${o.rc || '#8c6a47'};--bg:url(${art(id)})" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
+const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name || '').replace(/^Timewarped\s+/i, ''), loc(id, o), `<div class="mr ${o.seen ? 'seen' : ''} ${o.gold ? 'g' : ''} " style="--rc:${o.rc || '#8c6a47'};--bg:url(${art(id)})" data-card="${esc(id)}" data-name="${esc(o.name)}" data-cn="${esc(o.cname || o.name)}" data-tip="${esc(o.tip)}">` +
   `${o.cost ? `<i class="c">${o.cost}</i>` : ''}<span class="nm">${esc(o.name)}</span>${o.st ? `<b class="sv">${o.st}</b>` : ''}${o.kw ? `<u>${o.kw}</u>` : ''}<i class="ar"></i></div>`);
 const tierLogo = t => `<img class="tl" src="tiers/tier-${t}.png" alt="Tier ${t}" title="Tavern tier ${t}" draggable="false">`;
 const tierBlock = (t, items) => `<div class="tier">${tierLogo(t)}</div><div class="list">${items}</div>`;
-const byName = (a, b) => a.name.localeCompare(b.name);
+const byName = (a, b) => LN(a.id, a.name).localeCompare(LN(b.id, b.name), isFr() ? 'fr' : 'en');
 function byTier(items, fn, maxT, cmp = byName) {
   let h = '';
   for (let t = 1; t <= maxT; t++) { if (ui.tiers.size && !ui.tiers.has(t)) continue; const l = items.filter(m => m.tier === t).sort(cmp); if (l.length) h += tierBlock(t, l.map(fn).join('')); }
@@ -97,18 +104,18 @@ function ratingLine(h) {
 }
 function oppDetail(h) {
   const nm = h.pname ? h.pname.replace(/#\d+$/, '') : '';
-  return `<div class="top">${th(h.cardId, { hero: 1, name: h.name })}<div class="who"><b>#${h.place} ${esc(nm || h.name)}</b>` +
-    `<div class="dim">${nm ? esc(h.name) + ' · ' : ''}${ratingLine(h)}</div><div class="st"><span class="hp">♥ ${h.hp}</span>${h.armor ? `<span>🛡 ${h.armor}</span>` : ''}<span class="tv">Tavern ${h.tier || '?'}</span></div></div></div>` +
-    (h.board ? `<div class="dim">Last fight · round ${Math.ceil(h.board.turn / 2)} · power ${h.power}</div><div class="list">${h.board.minions.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], gold: m.golden, name: m.name, st: `${m.atk}/${m.health}`, kw: m.kw.map(k => KWI[k]).join(''), tip: m.races.map(rn).join(' / ') })).join('')}</div>` : '<div class="dim">No fight recorded yet.</div>');
+  return `<div class="top">${th(h.cardId, { hero: 1, name: h.name })}<div class="who"><b>#${h.place} ${esc(nm || LN(h.cardId, h.name))}</b>` +
+    `<div class="dim">${nm ? esc(LN(h.cardId, h.name)) + ' · ' : ''}${ratingLine(h)}</div><div class="st"><span class="hp">♥ ${h.hp}</span>${h.armor ? `<span>🛡 ${h.armor}</span>` : ''}<span class="tv">Tavern ${h.tier || '?'}</span></div></div></div>` +
+    (h.board ? `<div class="dim">Last fight · round ${Math.ceil(h.board.turn / 2)} · power ${h.power}</div><div class="list">${h.board.minions.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], gold: m.golden, name: m.name, st: `${m.atk}/${m.health}`, kw: m.kw.map(k => KWI[k]).join(''), tip: m.races.map(rn).join(' / '), tt: 1 })).join('')}</div>` : '<div class="dim">No fight recorded yet.</div>');
 }
 function oppBody() {
   if (!S || !S.heroes.length) return WAIT;
   const l = S.heroes.filter(h => !h.local && !(cfg.dead && h.hp <= 0));
   return `<button class="chip ${cfg.dead ? 'on' : ''}" data-dead>Hide eliminated</button>` + l.map(h => {
     const next = h.pid === S.nextOpp, open = ui.open[h.pid] ?? next;
-    return `<div class="opp ${next ? 'next' : ''} ${h.hp <= 0 ? 'dead' : ''}"><div class="top" data-ex="${h.pid}">${th(h.cardId, { hero: 1, name: h.name })}<div class="who"><b>#${h.place} ${esc(h.pname ? h.pname.replace(/#\d+$/, '') : h.name)}</b><div class="dim">${h.pname ? esc(h.name) + ' · ' : ''}${ratingLine(h)}</div>` +
+    return `<div class="opp ${next ? 'next' : ''} ${h.hp <= 0 ? 'dead' : ''}"><div class="top" data-ex="${h.pid}">${th(h.cardId, { hero: 1, name: h.name })}<div class="who"><b>#${h.place} ${esc(h.pname ? h.pname.replace(/#\d+$/, '') : LN(h.cardId, h.name))}</b><div class="dim">${h.pname ? esc(LN(h.cardId, h.name)) + ' · ' : ''}${ratingLine(h)}</div>` +
       `<div class="st"><span class="hp">♥ ${h.hp}</span>${h.armor ? `<span>🛡 ${h.armor}</span>` : ''}<span class="tv">Tavern ${h.tier || '?'}</span>${next ? '<span class="nx">⚔ next</span>' : ''}</div></div><span class="dim">${open ? '▾' : '▸'}</span></div>` +
-      (open ? (h.board ? `<div class="dim">Round ${Math.ceil(h.board.turn / 2)} · board power ${h.power}</div><div class="list">${h.board.minions.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], gold: m.golden, name: m.name, st: `${m.atk}/${m.health}`, kw: m.kw.map(k => KWI[k]).join(''), tip: m.races.map(rn).join(' / ') })).join('')}</div>` : '<div class="dim">No fight recorded yet.</div>') : '') + '</div>';
+      (open ? (h.board ? `<div class="dim">Round ${Math.ceil(h.board.turn / 2)} · board power ${h.power}</div><div class="list">${h.board.minions.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], gold: m.golden, name: m.name, st: `${m.atk}/${m.health}`, kw: m.kw.map(k => KWI[k]).join(''), tip: m.races.map(rn).join(' / '), tt: 1 })).join('')}</div>` : '<div class="dim">No fight recorded yet.</div>') : '') + '</div>';
   }).join('') || '<p class="dim">No opponents to show.</p>';
 }
 const WANT = /free refresh|baller|gooze|ooze|blood gem|tavern spell|beast|goldrinn|BG25_011|undead.*(attack|atk)/i;
@@ -150,9 +157,9 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 3 latest builds, newest first
+  [50, 'Language switch (🇬🇧/🇫🇷): French card names, texts and images from the game'],
   [49, 'Pool filters: tribe colours, green dot removed, larger tier logos'],
   [48, 'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe'],
-  [47, 'Coucou Tristan'],
   ];
 const histBody = () => '<div class="hist">' + HIST.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>';
 const R = { hist: histBody, pool: poolBody, notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
@@ -198,7 +205,7 @@ function layout() {
 }
 function dockHtml() {
   $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}">${m[1]}</button>`).join('') +
-    `<button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-keep title="Give focus back to Hearthstone after a click (can switch apps)">${cfg.keep ? '🎯' : '⭕'}</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
+    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-keep title="Give focus back to Hearthstone after a click (can switch apps)">${cfg.keep ? '🎯' : '⭕'}</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
 function persist() {
@@ -301,6 +308,7 @@ document.addEventListener('click', e => {
   else if ((x = q('data-mt'))) { themeMenu(x, x.dataset.mt); }
   else if ((x = q('data-set-theme'))) { const f = $('#tm').dataset.for; if (f) setG(f, { theme: x.dataset.setTheme || null }); else { cfg.theme = x.dataset.setTheme; save(); } themeMenu(null); layout(); }
   else if (q('data-upd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
+  else if (q('data-lang')) { cfg.lang = isFr() ? 'en' : 'fr'; save(); applyLang(); }
   else if (q('data-auto')) { cfg.autoHide = !cfg.autoHide; save(); api.autohide(cfg.autoHide); dockHtml(); }
   else if (q('data-fdm')) { cfg.hideDmg = !cfg.hideDmg; save(); }
   else if (q('data-dockhide')) { cfg.dockHide = true; save(); layout(); }
@@ -337,10 +345,11 @@ document.addEventListener('focusout', e => { if (e.target.id === 'notes') api.fo
 document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-m]'); if (!c) return; e.preventDefault(); const v = c.dataset.m; if (/^(MINIONS|SPELLS|TWMIN|TWMAJ)$/.test(v)) return; ui.banned.has(v) ? ui.banned.delete(v) : ui.banned.add(v); render(); });
 api.onUpdate(u => { upd = u; dockHtml(); render(); });
 api.onCmd(c => { if (c === 'dock') { cfg.dockHide = !cfg.dockHide; save(); layout(); } });
+api.onFr(d => { FR = d; refresh(); });
 api.onPool(p => { pool = p.pool; spells = p.spells || []; tw = p.tw || []; imgs = p.imgs || {}; imgsByName = p.imgsByName || {}; refresh(); });
 api.onIcons(i => { setIcons(i); refresh(); });
 build(); layout(); dockHtml(); render(); api.keep(!!cfg.keep); api.autohide(!!cfg.autoHide);
-api.init().then(d => { pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
+api.init().then(d => { FR = d.fr || null; pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
 
 // Row background takes the dominant colour of the card art's edge (e.g. Wrath Weaver -> blue), so the strip blends into the row.
 const acCache = {};
@@ -384,3 +393,10 @@ function themeMenu(btn, target) {
   const r = btn.getBoundingClientRect(); t.style.left = Math.min(r.left, W() - 170) + 'px'; t.style.top = r.bottom + 6 + 'px'; t.style.opacity = 1;
   $('#stage').append(t);
 }
+
+// ---- Language: interface strings are translated in the DOM (i18n.js); card names/texts/images come from the game's French data.
+const trAll = () => { try { trDom($('#stage'), isFr()); trDom($('#pv'), isFr()); document.documentElement.lang = isFr() ? 'fr' : 'en'; } catch {} };
+function applyLang() { trAll(); dockHtml(); render(); trAll(); }
+let trBusy = false;
+new MutationObserver(() => { if (trBusy) return; trBusy = true; Promise.resolve().then(() => { trBusy = false; if (isFr()) trAll(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+if (isFr()) trAll();
