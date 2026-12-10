@@ -19,7 +19,7 @@ button{background:none;border:0;color:var(--dim);cursor:pointer;font:inherit}but
 .dim{color:var(--dim)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .chip{padding:1px 8px;border:1px solid var(--line);border-radius:12px;color:var(--dim);cursor:pointer}
-.chip.on{color:#fff;border-color:var(--rc,#b06cf0);background:#3a1d60}.chip.seen::before{content:"● ";color:var(--teal)}
+.chip.on{color:#fff;border-color:var(--rc,#b06cf0);background:#3a1d60}
 h3{margin:10px 0 4px;font-size:13px;color:var(--rc,var(--gold));border-left:3px solid var(--rc,var(--gold));padding-left:7px}
 .tier{display:flex;align-items:center;gap:6px;margin:8px 0 3px;padding:2px 8px;border-radius:6px;background:linear-gradient(90deg,#3d2063,transparent);font-weight:700;color:#e9d9ff}
 .tier .star{color:var(--tc);min-width:34px}
@@ -71,7 +71,7 @@ pre{white-space:pre-wrap;font:11px/1.35 ui-monospace,Menlo,monospace;color:var(-
 .mod.nh>.mh>*{visibility:hidden}.mod.nh>.mc{padding-top:8px}
 .mod.nh>.mh:hover{height:auto;padding:5px 8px;opacity:1}.mod.nh>.mh:hover>*{visibility:visible}
 .ol{position:absolute;transform:translate(-50%,-100%);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font:600 11px system-ui;color:#f4e6c4;text-shadow:0 1px 2px #000,0 0 3px #000;background:rgba(20,12,6,.55);padding:1px 6px;border-radius:6px}.ol i{font-style:normal;color:#ffd34d;margin-left:3px}.ol.dead{opacity:.4;text-decoration:line-through}#olab{position:absolute;inset:0;pointer-events:none;z-index:1}
-img.tl{width:23px;height:25px;vertical-align:middle;filter:drop-shadow(0 1px 1px #000a)}.chip.tc{padding:0 3px;line-height:0}.chips .tc img.tl{width:21px;height:23px}.tier{display:flex;align-items:center;margin:4px 0 2px!important;padding:0 6px!important;min-height:0}.tier .tn{font-family:"Palatino","Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.06em}
+img.tl{width:23px;height:25px;vertical-align:middle;filter:drop-shadow(0 1px 1px #000a)}.chip.tc{padding:0 3px;line-height:0}.chips .tc img.tl{width:27px;height:29px}.tier{display:flex;align-items:center;margin:4px 0 2px!important;padding:0 6px!important;min-height:0}.tier .tn{font-family:"Palatino","Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.06em}
 .mh,.mh>span:first-child,.tier,.dockbar b,.pinrow .ps,h1,h2,h3{font-family:"Palatino","Palatino Linotype","Book Antiqua",Georgia,serif;letter-spacing:.04em}
 .zone{position:absolute;z-index:0;border-radius:10px}
 .zone.show{outline:2px dashed #e8c060;background:rgba(232,192,96,.14);color:#fff;font:700 14px system-ui;display:flex;align-items:center;justify-content:center}
@@ -121,4 +121,7 @@ html:not([data-gt=arcane]) .zone.show{outline-color:var(--ac1)}
 #dk{position:fixed;z-index:25;width:28px;height:22px;min-width:0;min-height:0;text-align:center;line-height:20px;cursor:pointer;opacity:.5;border-radius:6px}#dk:hover{opacity:1}
 .chip.ban{text-decoration:line-through;opacity:.45}
 .upd{font-size:11px;opacity:.7}.upd.avail{opacity:1;color:#111;background:#6fe39a;border-radius:6px;padding:0 6px;font-weight:700}
+</style><style>
+[data-theme] .chip.rcc,[data-theme]:not([data-theme=arcane]) .chip.rcc{background:color-mix(in srgb,var(--rc) 38%,#14141a);border-color:color-mix(in srgb,var(--rc) 70%,#000);color:#f1f1f1;text-shadow:0 1px 1px #000a}
+[data-theme] .chip.rcc.on,[data-theme]:not([data-theme=arcane]) .chip.rcc.on{background:color-mix(in srgb,var(--rc) 85%,#000);border-color:#fff;color:#fff}
 </style></head><body><div id="stage"></div><div id="pv" hidden></div><script src="renderer.js"></script></body></html>
