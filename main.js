@@ -36,6 +36,7 @@ function findLogsDir() {
 }
 
 let frData = null;
+function loadComps() { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'comps.json'), 'utf8')) || []; } catch { return []; } }
 function loadShared() { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'shared-presets.json'), 'utf8')) || {}; } catch { return {}; } }
 async function loadCards() {
   const f = path.join(app.getPath('userData'), 'cards.json');
@@ -254,7 +255,7 @@ app.whenReady().then(async () => {
   win.on('focus', giveBack); app.on('browser-window-focus', giveBack); app.on('activate', giveBack);
 
   ipcMain.handle('copy', (_, t) => { try { clipboard.writeText(String(t)); return clipboard.readText() === String(t); } catch { return false; } });
-  ipcMain.handle('init', () => ({ shared: loadShared(), fr: frData, pool, spells, tw, imgs, imgsByName, state, icons }));
+  ipcMain.handle('init', () => ({ comps: loadComps(), shared: loadShared(), fr: frData, pool, spells, tw, imgs, imgsByName, state, icons }));
   ipcMain.on('interactive', (_, on) => win.setIgnoreMouseEvents(!on, { forward: true }));
   ipcMain.on('open', (_, u) => { if (/^https:\/\/hsreplay\.net\//.test(u)) shell.openExternal(u); });
   ipcMain.on('opacity', (_, v) => win.setOpacity(v));

@@ -3,6 +3,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const NAMES = { MECHANICAL: 'Mech', ALL: 'All', NONE: 'Neutral' }, NFR = { MECHANICAL: 'Méca', ALL: 'Toutes', NONE: 'Neutre', BEAST: 'Bête', DEMON: 'Démon', DRAGON: 'Dragon', ELEMENTAL: 'Élémentaire', MURLOC: 'Murloc', NAGA: 'Naga', PIRATE: 'Pirate', QUILBOAR: 'Huran', UNDEAD: 'Mort-vivant', ABERRATION: 'Aberration' };
 const isFr = () => typeof cfg !== 'undefined' && cfg.lang === 'fr';
 const rn = r => (isFr() && NFR[r]) || NAMES[r] || r[0] + r.slice(1).toLowerCase();
+let COMPS = [];
 let FR = null, SHARED = {}; // SHARED: presets shipped with updates (shared-presets.json) // French card data {byId, byEn}: [name, text]
 const frLook = (id, name) => { if (!isFr() || !FR) return null; const b = String(id || '').replace(/_G$/, ''), n = String(name || '').toLowerCase(); return FR.byId[id] || FR.byId[b] || FR.byEn[n] || FR.byEn[n.replace(/^timewarped\s+/, '')] || null; };
 const LN = (id, name) => { const f = frLook(id, name); return f ? f[0] : name; };
@@ -159,6 +160,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [58, 'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)'],
   [57, 'History tab (your games) is only shown outside a game'],
   [56, 'Share presets (share code + presets shipped with updates); button help appears faster'],
   [55, 'Notes: typing works reliably after clicking back into the box'],
@@ -167,7 +169,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [52, 'History: your rating and the rating change of each game are fetched automatically from the leaderboard'],
   [51, 'Tab hover help (2 s); Copy shows success/failure; tier filter sorted by tribe; named presets; new History tab with your last games (old History renamed Updates)'],
   [50, 'Language switch (🇬🇧/🇫🇷): French card names, texts and images from the game'],
-  [49, 'Pool filters: tribe colours, green dot removed, larger tier logos'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -175,7 +176,23 @@ const gamesBody = () => { const g = cfg.games || [], fr = isFr();
   const avg = g.reduce((s, x) => s + (x.place || 0), 0) / g.filter(x => x.place).length || 0, t4 = g.filter(x => x.place && x.place <= 4).length, tot = g.reduce((s, x) => s + (+x.delta || 0), 0), hasD = g.some(x => x.delta !== '' && x.delta != null);
   return `${cfg.my && cfg.my.rating ? `<div class="gsum">${fr ? 'Cote actuelle' : 'Current rating'} <b>${cfg.my.rating}</b> · #${cfg.my.rank} (${esc(cfg.my.name)})</div>` : cfg.my && cfg.my.none ? `<div class="gsum">${fr ? 'Pseudo introuvable au classement (' : 'Not in the leaderboard ('}${esc(cfg.my.name)}${fr ? ') : cote à saisir à la main.' : '): enter the rating change by hand.'}</div>` : ''}<div class="gsum">${g.length} ${fr ? 'parties' : 'games'} · ${fr ? 'placement moyen' : 'avg placement'} <b>${avg.toFixed(1)}</b> · top 4 <b>${Math.round(t4 / g.filter(x => x.place).length * 100 || 0)}%</b>${hasD ? ` · ${fr ? 'cote' : 'rating'} <b class="${tot >= 0 ? 'gp' : 'gm'}">${tot > 0 ? '+' : ''}${tot}</b>` : ''}</div>` +
     g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 20 * 6e4 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
-const R = { updates: histBody, games: gamesBody, pool: poolBody, notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
+const normN = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+function compsBody() { // draft: hand-written comps (comps.json) listed with the matching pool minions
+  if (!pool.length) return '<p class="dim">Card data not loaded yet (see Diagnostics).</p>';
+  const idx = new Map(); pool.forEach(m => { const k = normN(m.name); if (!idx.has(k)) idx.set(k, m); });
+  const seen = new Set(S ? S.seen : []), tr = S ? S.tribes : [], known = !!(S && S.isBG && !S.over && tr.length === 5), fr = isFr();
+  let h = '', miss = 0;
+  for (const c of COMPS) {
+    if (known && c.tribe && c.tribe !== 'ALL' && !tr.includes(c.tribe)) continue;
+    const ms = [], seenIds = new Set(); for (const n of c.minions) { const m = idx.get(normN(n)); if (m && !seenIds.has(m.id)) { seenIds.add(m.id); ms.push(m); } else if (!m) miss++; }
+    if (!ms.length) continue; ms.sort((a, b) => a.tier - b.tier || byName(a, b));
+    const k = 'c:' + c.name, open = ui.open[k] ?? true;
+    h += `<h3 data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'};cursor:pointer">${open ? '▾' : '▸'} ${esc(fr && c.fr ? c.fr : c.name)} <span class="dim">(${ms.length})</span></h3>`;
+    if (open) h += `<div class="dim">${esc(fr && c.nfr ? c.nfr : c.note || '')}</div><div class="list">${ms.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races })).join('')}</div>`;
+  }
+  return (h || '<p class="dim">Nothing found.</p>') + `<p class="dim">${fr ? 'Premier jet : compos écrites à la main (comps.json). Les cartes absentes du pool de la saison sont ignorées' : 'First draft: hand-written comps (comps.json). Cards missing from this season\'s pool are skipped'}${miss ? ` (${miss}).` : '.'}</p>`;
+}
+const R = { comps: compsBody, updates: histBody, games: gamesBody, pool: poolBody, notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
 const W = () => innerWidth, H = () => innerHeight;
@@ -199,7 +216,7 @@ function build() {
   for (const [id, title] of MODS) {
     const m = document.createElement('div'); m.className = 'mod ' + id; m.id = 'm-' + id;
     m.innerHTML = id === 'dock' ? '<div class="mh dockbar"></div>' :
-      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'comps' ? '<button data-w="back">◀</button><button data-w="reload">⟳</button><button data-w="open">↗</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="25" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
+      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="25" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
     st.append(m);
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (' + MODK + 'D)'; dk.textContent = '☰'; st.append(dk);
@@ -214,7 +231,6 @@ function layout() {
     if (id !== 'dock') { m.style.width = g.w + 'px'; m.style.height = g.col ? 'auto' : g.h + 'px'; }
     m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && !['pool', 'updates', 'games'].includes(id)) || (id === 'games' && !isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
-    if (id === 'comps' && g.vis && !wvOn) { wvOn = true; m.querySelector('.mc').innerHTML = '<webview id="wv" src="https://hsreplay.net/battlegrounds/comps/" partition="persist:hsr" useragent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" allowpopups></webview>'; }
   }
 }
 function dockHtml() {
@@ -339,7 +355,7 @@ document.addEventListener('click', e => {
   else if (q('data-lock')) { cfg.lock = !cfg.lock; save(); dockHtml(); }
   else if (q('data-reset')) { cfg.mods = {}; save(); layout(); dockHtml(); }
   else if (q('data-quit')) return api.quit();
-  else if ((x = q('data-w'))) { const wv = $('#wv'); try { if (x.dataset.w === 'back') wv.goBack(); else if (x.dataset.w === 'reload') wv.reload(); else api.open(wv.getURL()); } catch {} re = false; }
+  else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? true); }
   else if ((x = q('data-m'))) { const v = x.dataset.m; ui.cats.has(v) ? ui.cats.delete(v) : ui.cats.add(v); }
   else if ((x = q('data-t2'))) { const v = +x.dataset.t2; ui.tiers.has(v) ? ui.tiers.delete(v) : ui.tiers.add(v); }
   else if (q('data-clear')) { ui.cats.clear(); ui.tiers.clear(); }
@@ -395,7 +411,7 @@ api.onFr(d => { FR = d; refresh(); });
 api.onPool(p => { pool = p.pool; spells = p.spells || []; tw = p.tw || []; imgs = p.imgs || {}; imgsByName = p.imgsByName || {}; refresh(); });
 api.onIcons(i => { setIcons(i); refresh(); });
 build(); layout(); dockHtml(); render(); api.keep(!!cfg.keep); api.autohide(!!cfg.autoHide);
-api.init().then(d => { FR = d.fr || null; SHARED = d.shared || {}; pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
+api.init().then(d => { FR = d.fr || null; SHARED = d.shared || {}; COMPS = d.comps || []; pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
 
 // Row background takes the dominant colour of the card art's edge (e.g. Wrath Weaver -> blue), so the strip blends into the row.
 const acCache = {};
@@ -462,7 +478,7 @@ const TABTIP = {
   ctr: ['Tracks your boosts during the game (Deity, Ooze, Blood gem, free refreshes…).', 'Suit tes bonus pendant la partie (Divinité, Limon, gemme de sang, actualisations gratuites…).'],
   fight: ['Win / draw / loss odds of your current fight, simulated from both boards.', 'Probabilités de victoire / égalité / défaite du combat en cours, simulées à partir des deux plateaux.'],
   opp: ['Each opponent: tavern tier, health, rating and the board of their last fight.', 'Chaque adversaire : niveau de taverne, vie, cote et plateau de son dernier combat.'],
-  comps: ['HSReplay Battlegrounds compositions in an embedded browser.', 'Compositions Champs de bataille de HSReplay dans un navigateur intégré.'],
+  comps: ['Compositions listed with their minions from the pool (first draft).', 'Compositions listées avec leurs serviteurs du pool (premier jet).'],
   notes: ['Write down changes you want; copy them or press Update.', 'Note les modifications souhaitées ; copie-les ou appuie sur Mettre à jour.'],
   games: ['Your last games: placement and rating gained.', 'Tes dernières parties : placement et cote gagnée.'],
   updates: ['What changed in the latest versions of the overlay.', 'Ce qui a changé dans les dernières versions de l\'overlay.'],

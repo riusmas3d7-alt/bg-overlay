@@ -1,0 +1,20 @@
+[
+  { "name": "Murlocs", "fr": "Murlocs", "tribe": "MURLOC", "note": "Buff the whole board with Murloc synergies; go wide.", "nfr": "Booster tout le plateau avec les synergies Murloc ; jouer large.",
+    "minions": ["Murloc Tidecaller", "Rockpool Hunter", "Felfin Navigator", "Toxfin", "Primalfin Lookout", "Old Murk-Eye", "King Bagurgle", "Brann Bronzebeard", "Silas Darkmoon"] },
+  { "name": "Beasts", "fr": "Bêtes", "tribe": "BEAST", "note": "Deathrattle beasts that refill the board.", "nfr": "Bêtes à râle d'agonie qui remplissent le plateau.",
+    "minions": ["Mama Bear", "Rat Pack", "Savannah Highmane", "Monstrous Macaw", "Goldrinn, the Great Wolf", "Maexxna", "Cave Hydra", "Sly Raptor", "Leapfrogger", "Tad"] },
+  { "name": "Undead", "fr": "Morts-vivants", "tribe": "UNDEAD", "note": "Reborn and deathrattle value, scaling from the graveyard.", "nfr": "Réincarnation et râles d'agonie qui prennent de la valeur.",
+    "minions": ["Eternal Knight", "Nerubian Deathswarmer", "Anub'arak, Nerubian King", "Waxadred", "Bonker", "Hungry Ghoul", "Eternal Summoner", "Spawn of N'Zoth"] },
+  { "name": "Demons", "fr": "Démons", "tribe": "DEMON", "note": "Trade health for stats and summon big demons.", "nfr": "Sacrifier de la vie pour des stats et invoquer de gros démons.",
+    "minions": ["Imp Gang Boss", "Soul Juggler", "Floating Watcher", "Imprisoner", "Bigfernal", "Annihilan Battlemaster", "Insatiable Ur'zul", "Famished Felbat", "Mal'Ganis", "Siegebreaker", "Wrath Weaver"] },
+  { "name": "Dragons", "fr": "Dragons", "tribe": "DRAGON", "note": "Late-game dragons that buff each other.", "nfr": "Dragons de fin de partie qui se renforcent entre eux.",
+    "minions": ["Twilight Emissary", "Twilight Hatchling", "Waxadred", "Razorgore, the Untamed", "Kalecgos, Arcane Aspect", "Nadina the Red", "Tarecgosa", "Murozond", "Prized Promoter"] },
+  { "name": "Elementals", "fr": "Élémentaires", "tribe": "ELEMENTAL", "note": "Play elementals every turn to grow the stack.", "nfr": "Jouer des élémentaires à chaque tour pour grossir le plateau.",
+    "minions": ["Sellemental", "Party Elemental", "Tavern Tempest", "Refreshing Anomaly", "Nomi, Kitchen Nightmare", "Lava Lurker", "Blazing Skyfin", "Lil' Rag", "Wildfire Elemental", "Gentle Djinni"] },
+  { "name": "Mechs", "fr": "Méchas", "tribe": "MECHANICAL", "note": "Divine shield and reborn mechs, with deathrattle summons.", "nfr": "Méchas à bouclier divin et réincarnation, avec des invocations en fin de vie.",
+    "minions": ["Replicating Menace", "Micro Machine", "Mecharoo", "Holy Mecherel", "Sneed's Old Shredder", "Foe Reaper 4000", "Junkbot", "Deflect-o-Bot", "Kangor's Apprentice", "Zapp Slywick"] },
+  { "name": "Pirates", "fr": "Pirates", "tribe": "PIRATE", "note": "Gold-fuelled pirates that buff on every buy.", "nfr": "Pirates alimentés par l'or qui se renforcent à chaque achat.",
+    "minions": ["Southsea Captain", "Salty Looter", "Ripsnarl Captain", "Seabreaker Goliath", "Cap'n Hoggarr", "Eliza Goreblade", "Peggy Brittlebone", "Goldgrubber", "Dread Admiral Eliza"] },
+  { "name": "Quilboar", "fr": "Hurans", "tribe": "QUILBOAR", "note": "Blood gems on every buy and spell.", "nfr": "Gemmes de sang à chaque achat et sort.",
+    "minions": ["Razorfen Geomancer", "Agamaggan, the Great Boar", "Bristleback Knight", "Thorncaller", "Gemsplitter", "Prickly Piper", "Carapace Raiser", "Necrolyte"] }
+]

@@ -37,6 +37,7 @@ const FRX = {
   'Share presets (share code + presets shipped with updates); button help appears faster': "Partage de préréglages (code de partage + préréglages livrés avec les mises à jour) ; l'aide des boutons apparaît plus vite",
   'Copy a share code for this preset': 'Copier un code de partage de ce préréglage', 'Paste a preset code': 'Coller un code de préréglage', '📥 Import': '📥 Importer', 'Import a preset shared by someone': 'Importer un préréglage partagé', 'Shared presets': 'Préréglages partagés', 'Copy into my presets': 'Copier dans mes préréglages',
   'History tab (your games) is only shown outside a game': "L'onglet Historique (tes parties) n'apparaît qu'en dehors d'une partie",
+  'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)': "Onglet Comps refait : compositions listées avec leurs serviteurs du pool (premier jet, comps.json)",
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
