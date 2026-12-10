@@ -40,6 +40,7 @@ const FRX = {
   'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)': "Onglet Comps refait : compositions listées avec leurs serviteurs du pool (premier jet, comps.json)",
   'Comps is now a second tab inside the Pool window': "Comps devient un second onglet dans la fenêtre Pool",
   'Hover help now also on every emoji button and slider': "L'aide au survol existe aussi sur chaque bouton emoji et curseur",
+  'Turn timer window when Hearthstone is not the front app during a game': "Fenêtre de minuteur du tour quand Hearthstone n'est pas l'application active pendant une partie",
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

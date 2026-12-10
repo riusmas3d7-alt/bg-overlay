@@ -160,6 +160,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [61, 'Turn timer window when Hearthstone is not the front app during a game'],
   [60, 'Hover help now also on every emoji button and slider'],
   [59, 'Comps is now a second tab inside the Pool window'],
   [58, 'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)'],
@@ -168,7 +169,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [55, 'Notes: typing works reliably after clicking back into the box'],
   [54, 'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game'],
   [53, 'Notes: Clear button; Updates grouped by 3 (9 shown)'],
-  [52, 'History: your rating and the rating change of each game are fetched automatically from the leaderboard'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();

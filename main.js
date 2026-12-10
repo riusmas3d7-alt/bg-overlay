@@ -156,6 +156,30 @@ function sendMy() {
   const j = JSON.stringify({ name: me, rating: r.rating || null, rank: r.rank || null, none: !!r.none }); if (j === lastMy) return; lastMy = j;
   win.webContents.send('myrating', JSON.parse(j));
 }
+// Turn timer: a small always-on-top window shown while a Battlegrounds game is running and Hearthstone is NOT the front app.
+// The game does not expose its timer in the log, so the length is a setting (+5 / -5 buttons on the timer), counted from the start of the recruit phase.
+let timerWin = null, gameFront = true, phaseKey = '', phaseStart = Date.now(), timerSecs = 60;
+const timerFile = () => path.join(app.getPath('userData'), 'timer.json');
+try { const j = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); if (j.secs) timerSecs = j.secs; } catch {}
+const saveTimer = () => { try { const b = timerWin && !timerWin.isDestroyed() ? timerWin.getBounds() : {}; fs.writeFileSync(timerFile(), JSON.stringify({ secs: timerSecs, x: b.x, y: b.y })); } catch {} };
+function ensureTimer() {
+  if (timerWin && !timerWin.isDestroyed()) return timerWin;
+  let pos = {}; try { pos = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); } catch {}
+  const wa = screen.getPrimaryDisplay().workArea;
+  timerWin = new BrowserWindow({ width: 190, height: 64, x: pos.x ?? wa.x + wa.width - 210, y: pos.y ?? wa.y + 20, show: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, focusable: false, fullscreenable: false,
+    webPreferences: { preload: path.join(__dirname, 'timer-preload.js'), contextIsolation: true } });
+  timerWin.setAlwaysOnTop(true, 'screen-saver'); if (MAC) timerWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  timerWin.loadFile(path.join(__dirname, 'timer.html')); timerWin.on('moved', saveTimer);
+  return timerWin;
+}
+ipcMain.on('timer-adjust', (_, d) => { timerSecs = Math.max(10, Math.min(300, timerSecs + (+d || 0))); saveTimer(); });
+function updateTimer() {
+  const s = state, live = !!(s && s.isBG && !s.over && !gameFront);
+  if (!live) { if (timerWin && !timerWin.isDestroyed() && timerWin.isVisible()) timerWin.hide(); return; }
+  const w = ensureTimer(); if (!w.isVisible()) w.showInactive();
+  const round = Math.ceil((s.turn || 1) / 2);
+  if (!w.webContents.isLoading()) w.webContents.send('tick', s.phase === 'recruit' ? { mode: 'recruit', remaining: timerSecs - (Date.now() - phaseStart) / 1000, round, secs: timerSecs } : { mode: 'combat', round });
+}
 let t;
 function schedule() {
   clearTimeout(t);
@@ -179,6 +203,7 @@ function schedule() {
     delete s.fightRaw;
     if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; } lobby.prevBG = !!s.isBG;
     if (lobby.tribes.length === 5) s.tribes = lobby.tribes;
+    { const k = s.phase + '|' + s.turn; if (k !== phaseKey) { phaseKey = k; phaseStart = Date.now(); } }
     state = { ...s, diag: { ...s.diag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last } } };
     win && win.webContents.send('state', state);
   }, 150);
@@ -271,7 +296,7 @@ app.whenReady().then(async () => {
   const { execFile } = require('child_process');
   const onFront = name => {
     const own = /Electron|BG Overlay/i.test(name); if (!own) front = name;
-    const onGame = own || /Hearthstone/i.test(name);
+    const onGame = own || /Hearthstone/i.test(name); gameFront = onGame; updateTimer();
     if (autoHide && !onGame && win.isVisible() && !userHidden) { win.hide(); autoHidden = true; }
     else if (autoHidden && (onGame || !autoHide) && !userHidden) { win.showInactive(); autoHidden = false; }
   };
@@ -359,6 +384,7 @@ app.whenReady().then(async () => {
   schedule();
   timer = setInterval(tick, 500);
   setInterval(pollLobby, 3000);
+  setInterval(updateTimer, 500);
   try { me = JSON.parse(fs.readFileSync(meFile(), 'utf8')).me || null; } catch {}
   if (me) lookup(me, 55000);
   setInterval(() => { if (me) { lookup(me, 55000); sendMy(); } }, 30000);

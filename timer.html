@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>BG Timer</title><style>
+html,body{margin:0;background:transparent;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;user-select:none;overflow:hidden}
+#t{box-sizing:border-box;width:100%;height:100vh;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:12px;background:linear-gradient(#3a2a1a,#241810);border:2px solid #8c6a47;box-shadow:0 4px 16px #000a;color:#f3e3c3;-webkit-app-region:drag}
+#n{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;min-width:74px;text-align:center;letter-spacing:.02em}
+#l{font-size:10px;color:#b79d78;line-height:1.2;flex:1}
+#t.low #n{color:#ff6b5a;animation:b .6s infinite alternate}#t.cb #n{font-size:20px;color:#9fc4e8}
+.pm{-webkit-app-region:no-drag;display:flex;flex-direction:column;gap:2px}.pm button{background:#ffffff14;border:1px solid #6b5035;color:#f3e3c3;border-radius:5px;font-size:11px;line-height:1;padding:2px 5px;cursor:pointer}.pm button:hover{background:#ffffff2a}
+@keyframes b{to{opacity:.45}}
+</style></head><body><div id="t"><div id="n">--</div><div id="l"></div><div class="pm"><button id="p" title="+5 s">+5</button><button id="m" title="-5 s">−5</button></div></div>
+<script>
+const fr = /^fr/i.test(navigator.language);
+const f = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+tmr.onTick(d => {
+  const t = document.getElementById('t'), n = document.getElementById('n'), l = document.getElementById('l');
+  if (d.mode === 'combat') { t.className = 'cb'; n.textContent = '⚔ ' + (fr ? 'Combat' : 'Combat'); l.textContent = fr ? 'tour ' + d.round : 'round ' + d.round; }
+  else { const r = d.remaining; t.className = r <= 10 ? 'low' : ''; n.textContent = f(r); l.textContent = (fr ? 'tour ' : 'round ') + d.round + ' · ' + (fr ? 'durée ' : 'length ') + d.secs + 's'; }
+});
+document.getElementById('p').onclick = () => tmr.adjust(5); document.getElementById('m').onclick = () => tmr.adjust(-5);
+</script></body></html>
