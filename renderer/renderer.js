@@ -159,6 +159,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [55, 'Notes: typing works reliably after clicking back into the box'],
   [54, 'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game'],
   [53, 'Notes: Clear button; Updates grouped by 3 (9 shown)'],
   [52, 'History: your rating and the rating change of each game are fetched automatically from the leaderboard'],
@@ -167,7 +168,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [49, 'Pool filters: tribe colours, green dot removed, larger tier logos'],
   [48, 'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe'],
   [47, 'Coucou Tristan'],
-  [43, 'History can be shown outside a game; Timewarp + tribe shows only that tribe\'s Timewarp minions'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -368,6 +368,10 @@ function trackGame(s) {
   }
 }
 api.onState(s => { trackGame(s); if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
+// Text boxes: ask for keyboard focus on every click (focusin alone is missed when the box still counts as focused after the window lost focus), then put the caret back.
+const isTyping = el => el && el.id && (el.id === 'notes' || el.id === 'pn') || (el && el.classList && el.classList.contains('gd'));
+document.addEventListener('mousedown', e => { const el = e.target; if (isTyping(el)) { api.focusable(true); setTimeout(() => { try { el.focus(); } catch {} }, 120); } });
+window.addEventListener('focus', () => { const el = document.activeElement; if (isTyping(el)) api.focusable(true); });
 document.addEventListener('focusin', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.classList.contains('gd')) api.focusable(true); });
 document.addEventListener('focusout', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.classList.contains('gd')) api.focusable(false); });
 document.addEventListener('change', e => { if (e.target.classList.contains('gd')) { const g = (cfg.games || []).find(x => String(x.t) === e.target.dataset.gi); if (g) { g.delta = e.target.value === '' ? '' : +e.target.value; save(); } } });

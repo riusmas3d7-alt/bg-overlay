@@ -262,7 +262,7 @@ app.whenReady().then(async () => {
     if (!keep || front !== 'Hearthstone' || win.isFocusable() || Date.now() - lastAct < 150) return; lastAct = Date.now();
     activateGame();
   });
-  ipcMain.on('focusable', (_, on) => { try { if (on) { win.setFocusable(true); win.focus(); } else { win.setFocusable(false); activateGame(); } } catch {} }); // Notes text box needs keyboard focus
+  ipcMain.on('focusable', (_, on) => { try { if (on) { win.setFocusable(true); if (MAC) { try { app.focus({ steal: true }); } catch {} } win.show(); win.focus(); win.webContents.focus(); } else { win.setFocusable(false); activateGame(); } } catch {} }); // Notes text box needs keyboard focus
   ipcMain.on('keep', (_, v) => { keep = !!v; });
   ipcMain.on('autohide', (_, v) => { autoHide = !!v; });
   // Remember which app is in front (so the overlay only hands focus back if Hearthstone really was the active app).
