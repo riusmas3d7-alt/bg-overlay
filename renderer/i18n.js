@@ -31,6 +31,8 @@ const FRX = {
   "History can be shown outside a game; Timewarp + tribe shows only that tribe's Timewarp minions": "L'historique s'affiche hors partie ; Chronodistorsion + tribu n'affiche que les Chronodistorsions de cette tribu",
   'Windows version and portable package': 'Version Windows et paquet portable', 'Combat odds now read the card effects on both boards': 'Les probabilités de combat lisent les effets des cartes des deux plateaux',
   'Notes: Clear button; Updates grouped by 3 (9 shown)': 'Notes : bouton Effacer ; mises à jour groupées par 3 (9 affichées)',
+  'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game': 'Notes : Effacer immédiat ; mises à jour fusionnées par groupe de 3 ; cote automatique plus rapide après chaque partie',
+  'Mises à jour': 'Mises à jour',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

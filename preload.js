@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   onUpdate: cb => ipcRenderer.on('update', (_, u) => cb(u)),
   onCmd: cb => ipcRenderer.on('cmd', (_, c) => cb(c)),
   focusable: on => ipcRenderer.send('focusable', on),
+  fastRating: () => ipcRenderer.send('fast-rating'),
   copy: t => ipcRenderer.invoke('copy', t),
   quit: () => ipcRenderer.send('quit'),
 });

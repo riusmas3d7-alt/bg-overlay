@@ -145,7 +145,8 @@ function lookup(name, ttl) {
 }
 
 // Your own rating: looked up on hsleaderboard.com (only players in the leaderboard have one), refreshed every minute.
-let me = null, lastMy = '';
+let me = null, lastMy = '', fastUntil = 0;
+ipcMain.on('fast-rating', () => { fastUntil = Date.now() + 20 * 6e4; });
 const meFile = () => path.join(app.getPath('userData'), 'me.json');
 function setMe(n) { if (n && n !== me) { me = n; try { fs.writeFileSync(meFile(), JSON.stringify({ me })); } catch {} lookup(me, 55000); } }
 function sendMy() {
@@ -359,6 +360,7 @@ app.whenReady().then(async () => {
   try { me = JSON.parse(fs.readFileSync(meFile(), 'utf8')).me || null; } catch {}
   if (me) lookup(me, 55000);
   setInterval(() => { if (me) { lookup(me, 55000); sendMy(); } }, 30000);
+  setInterval(() => { if (me && Date.now() < fastUntil) { lookup(me, 10000); sendMy(); } }, 15000); // just after a game: poll faster
 });
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => { globalShortcut.unregisterAll(); clearInterval(timer); });

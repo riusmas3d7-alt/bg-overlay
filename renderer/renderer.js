@@ -159,6 +159,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [54, 'Notes: Clear is instant; Updates merged per group of 3; faster automatic rating after each game'],
   [53, 'Notes: Clear button; Updates grouped by 3 (9 shown)'],
   [52, 'History: your rating and the rating change of each game are fetched automatically from the leaderboard'],
   [51, 'Tab hover help (2 s); Copy shows success/failure; tier filter sorted by tribe; named presets; new History tab with your last games (old History renamed Updates)'],
@@ -167,14 +168,13 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [48, 'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe'],
   [47, 'Coucou Tristan'],
   [43, 'History can be shown outside a game; Timewarp + tribe shows only that tribe\'s Timewarp minions'],
-  [42, 'Windows version and portable package'],
   ];
-const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div>` + g.map(([b, t]) => `<div class="hi"><b>Update v${b}</b><p>${esc(t)}</p></div>`).join('') + '</div>').join('') + '</div>';
+const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
   if (!g.length) return `${''}<p class="dim">${fr ? 'Aucune partie enregistrée. Elles apparaissent ici à la fin de chaque partie.' : 'No game recorded yet. They appear here when a game ends.'}</p>`;
   const avg = g.reduce((s, x) => s + (x.place || 0), 0) / g.filter(x => x.place).length || 0, t4 = g.filter(x => x.place && x.place <= 4).length, tot = g.reduce((s, x) => s + (+x.delta || 0), 0), hasD = g.some(x => x.delta !== '' && x.delta != null);
   return `${cfg.my && cfg.my.rating ? `<div class="gsum">${fr ? 'Cote actuelle' : 'Current rating'} <b>${cfg.my.rating}</b> · #${cfg.my.rank} (${esc(cfg.my.name)})</div>` : cfg.my && cfg.my.none ? `<div class="gsum">${fr ? 'Pseudo introuvable au classement (' : 'Not in the leaderboard ('}${esc(cfg.my.name)}${fr ? ') : cote à saisir à la main.' : '): enter the rating change by hand.'}</div>` : ''}<div class="gsum">${g.length} ${fr ? 'parties' : 'games'} · ${fr ? 'placement moyen' : 'avg placement'} <b>${avg.toFixed(1)}</b> · top 4 <b>${Math.round(t4 / g.filter(x => x.place).length * 100 || 0)}%</b>${hasD ? ` · ${fr ? 'cote' : 'rating'} <b class="${tot >= 0 ? 'gp' : 'gm'}">${tot > 0 ? '+' : ''}${tot}</b>` : ''}</div>` +
-    g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
+    g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 20 * 6e4 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
 const R = { updates: histBody, games: gamesBody, pool: poolBody, notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
@@ -314,11 +314,7 @@ document.addEventListener('click', e => {
   else if ((x = q('data-nh'))) { setG(x.dataset.nh, { nh: !geom(x.dataset.nh).nh }); layout(); }
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
   else if ((x = q('data-ncopy'))) { copyFlash(x, cfg.notes || ''); re = false; }
-  else if ((x = q('data-nclear'))) {
-    if (x.dataset.arm) { clearTimeout(x.__t); delete x.dataset.arm; cfg.notes = ''; save(); const ta = $('#notes'); if (ta) ta.value = ''; x.textContent = '🗑 Clear'; trAll(); }
-    else { x.dataset.arm = 1; x.textContent = '⚠ Click again to erase'; x.classList.add('bad'); trAll(); x.__t = setTimeout(() => { delete x.dataset.arm; x.classList.remove('bad'); x.textContent = '🗑 Clear'; trAll(); }, 3000); }
-    re = false;
-  }
+  else if (q('data-nclear')) { cfg.notes = ''; save(); const ta = $('#notes'); if (ta) ta.value = ''; re = false; }
   else if ((x = q('data-gdel'))) { cfg.games = (cfg.games || []).filter(g => String(g.t) !== x.dataset.gdel); save(); }
   else if (q('data-pre-new')) { const n = ($('#pn').value || '').trim() || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
   else if (q('data-nupd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
@@ -361,13 +357,14 @@ document.addEventListener('input', e => {
 });
 addEventListener('resize', () => layout());
 
+const ratingTags = s => { try { const o = {}; for (const src of [s.diag && s.diag.playerTags, s.diag && s.diag.heroTags, s.diag && s.diag.gameTags]) for (const k in (src || {})) if (/RATING|MMR|SCORE/i.test(k)) o[k] = src[k]; return Object.keys(o).length ? o : undefined; } catch {} };
 let gLive = false, gRec = false;
 function trackGame(s) {
   if (!s) return;
   if (s.isBG && !s.over) { gLive = true; gRec = false; return; }
   if (s.isBG && s.over && gLive && !gRec) {
     const lh = (s.heroes || []).find(h => h.local); gRec = true; gLive = false; if (!lh) return;
-    cfg.games = [{ t: Date.now(), cardId: lh.cardId, hero: lh.name, place: lh.place || 0, turn: Math.ceil(s.turn / 2), delta: '', r0: cfg.lastRating || null, auto: false }, ...(cfg.games || [])].slice(0, 30); save();
+    api.fastRating(); cfg.games = [{ t: Date.now(), cardId: lh.cardId, hero: lh.name, place: lh.place || 0, turn: Math.ceil(s.turn / 2), delta: '', r0: cfg.lastRating || null, auto: false, tg: ratingTags(s) }, ...(cfg.games || [])].slice(0, 30); save();
   }
 }
 api.onState(s => { trackGame(s); if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
