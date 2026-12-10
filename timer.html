@@ -13,7 +13,7 @@ const f = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':'
 tmr.onTick(d => {
   const t = document.getElementById('t'), n = document.getElementById('n'), l = document.getElementById('l');
   if (d.mode === 'combat') { t.className = 'cb'; n.textContent = '⚔ ' + (fr ? 'Combat' : 'Combat'); l.textContent = fr ? 'tour ' + d.round : 'round ' + d.round; }
-  else { const r = d.remaining; t.className = r <= 10 ? 'low' : ''; n.textContent = f(r); l.textContent = (fr ? 'tour ' : 'round ') + d.round + ' · ' + (fr ? 'durée ' : 'length ') + d.secs + 's'; }
+  else { const r = d.remaining; t.className = r <= 10 ? 'low' : ''; n.textContent = (d.src === 'game' ? '' : '~') + f(r); l.textContent = (fr ? 'tour ' : 'round ') + d.round + ' · ' + (d.src === 'game' ? (fr ? 'lu dans le jeu' : 'read from game') : (fr ? 'estimé ' + d.secs + 's' : 'estimate ' + d.secs + 's')); }
 });
 document.getElementById('p').onclick = () => tmr.adjust(5); document.getElementById('m').onclick = () => tmr.adjust(-5);
 </script></body></html>

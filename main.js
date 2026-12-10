@@ -173,12 +173,27 @@ function ensureTimer() {
   return timerWin;
 }
 ipcMain.on('timer-adjust', (_, d) => { timerSecs = Math.max(10, Math.min(300, timerSecs + (+d || 0))); saveTimer(); });
+// Game timer read from the screen (mac only): once two consistent readings agree, the end of the phase is known and the countdown keeps running even if the game window is hidden.
+let gtBusy = false, gtCand = 0, phaseEnd = 0, gtDiag = null;
+async function pollGameTimer() {
+  if (!MAC || gtBusy || !state || !state.isBG || state.over || state.phase !== 'recruit') return;
+  gtBusy = true;
+  try {
+    const r = await require('./gametimer').read(screen.getPrimaryDisplay().bounds, __dirname); gtDiag = { at: new Date().toISOString(), ok: r.ok, text: r.text, value: r.value, why: r.why };
+    if (r.ok && r.value != null) {
+      const end = Date.now() + r.value * 1000;
+      if (phaseEnd && Math.abs(end - phaseEnd) < 3500) phaseEnd = end;
+      else if (gtCand && Math.abs(end - gtCand) < 2500) { phaseEnd = end; gtCand = 0; }
+      else gtCand = end;
+    }
+  } catch (e) { gtDiag = { err: e.message }; } finally { gtBusy = false; }
+}
 function updateTimer() {
   const s = state, live = !!(s && s.isBG && !s.over && !gameFront);
   if (!live) { if (timerWin && !timerWin.isDestroyed() && timerWin.isVisible()) timerWin.hide(); return; }
   const w = ensureTimer(); if (!w.isVisible()) w.showInactive();
   const round = Math.ceil((s.turn || 1) / 2);
-  if (!w.webContents.isLoading()) w.webContents.send('tick', s.phase === 'recruit' ? { mode: 'recruit', remaining: timerSecs - (Date.now() - phaseStart) / 1000, round, secs: timerSecs } : { mode: 'combat', round });
+  if (!w.webContents.isLoading()) w.webContents.send('tick', s.phase === 'recruit' ? { mode: 'recruit', remaining: phaseEnd ? (phaseEnd - Date.now()) / 1000 : timerSecs - (Date.now() - phaseStart) / 1000, round, secs: timerSecs, src: phaseEnd ? 'game' : 'est' } : { mode: 'combat', round });
 }
 let t;
 function schedule() {
@@ -203,8 +218,8 @@ function schedule() {
     delete s.fightRaw;
     if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; } lobby.prevBG = !!s.isBG;
     if (lobby.tribes.length === 5) s.tribes = lobby.tribes;
-    { const k = s.phase + '|' + s.turn; if (k !== phaseKey) { phaseKey = k; phaseStart = Date.now(); } }
-    state = { ...s, diag: { ...s.diag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last } } };
+    { const k = s.phase + '|' + s.turn; if (k !== phaseKey) { phaseKey = k; phaseStart = Date.now(); phaseEnd = 0; gtCand = 0; } }
+    state = { ...s, diag: { ...s.diag, gameTimerOcr: gtDiag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last } } };
     win && win.webContents.send('state', state);
   }, 150);
 }
@@ -385,6 +400,7 @@ app.whenReady().then(async () => {
   timer = setInterval(tick, 500);
   setInterval(pollLobby, 3000);
   setInterval(updateTimer, 500);
+  setInterval(pollGameTimer, 1500);
   try { me = JSON.parse(fs.readFileSync(meFile(), 'utf8')).me || null; } catch {}
   if (me) lookup(me, 55000);
   setInterval(() => { if (me) { lookup(me, 55000); sendMy(); } }, 30000);
