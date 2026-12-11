@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [72, 'Comps list restyled like HSReplay: tier letter bar, round key icon, difficulty badge'],
   [71, 'Comps list: readable titles on a tribe-coloured banner (Undead fixed), tab back to normal'],
   [69, 'Notes tab is available outside a game too'],
   [68, 'Notes: Send ignores repeated clicks and duplicate sends'],
@@ -168,7 +169,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [66, 'Comps tab now lists the Firestone compositions (rating, difficulty, core and add-on cards from the pool)'],
   [65, 'Collapsed windows always keep a visible title bar, and their dock button expands them'],
   [64, 'Notes: Send button (opens a prefilled GitHub issue, applied automatically)'],
-  [63, 'Blood gem counter matches the in-game value (+1/+1 added) and only shows above +1/+1'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -185,14 +185,17 @@ function compsBody() { // compositions copied from Firestone (comps.json): core 
   let h = '', miss = 0;
   const list = ids => { const ms = [], s = new Set(); for (const id of ids) { const m = idx.get(id); if (m && !s.has(m.id)) { s.add(m.id); ms.push(m); } else if (!m) miss++; } return ms.sort((a, b) => a.tier - b.tier || byName(a, b)); };
   const rows = ms => `<div class="list">${ms.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races })).join('')}</div>`;
+  const groups = new Map(), DC = { Easy: 'e', Medium: 'm', Hard: 'h' };
   for (const c of COMPS) {
     if (known && c.tribe && c.tribe !== 'ALL' && !tr.includes(c.tribe)) continue;
     const core = list(c.core || []), add = list((c.addon || []).filter(x => !(c.core || []).includes(x)));
     if (!core.length && !add.length) continue;
-    const k = 'c:' + c.name, open = ui.open[k] ?? false;
-    h += `<h3 class="h3c" data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'};cursor:pointer">${open ? '▾' : '▸'} ${c.core && c.core[0] ? `<span class="ki" style="background-image:url(${art(c.core[0])})"></span>` : ''}<span class="rt r${esc(c.rating || '')}">${esc(c.rating || '')}</span> ${esc(fr && c.fr ? c.fr : c.name)} <span class="dim">${esc(fr ? DF[c.diff] || c.diff || '' : c.diff || '')}</span></h3>`;
-    if (open) h += `<div class="dim">${fr ? 'Cartes clés' : 'Core cards'}</div>${rows(core)}${add.length ? `<div class="dim">${fr ? 'Cartes complémentaires' : 'Add-on cards'}</div>${rows(add)}` : ''}`;
+    const k = 'c:' + c.name, open = ui.open[k] ?? false, rt = c.rating || '?';
+    let s = `<div class="h3c" data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'}">${c.core && c.core[0] ? `<span class="ki" style="background-image:url(${art(c.core[0])})"></span>` : ''}<span class="cn">${esc(fr && c.fr ? c.fr : c.name)}</span>${c.diff ? `<span class="df df${DC[c.diff] || 'm'}">${esc(fr ? DF[c.diff] || c.diff : c.diff)}</span>` : ''}<span class="cv">${open ? '▾' : '▸'}</span></div>`;
+    if (open) s += `<div class="cbody"><div class="dim">${fr ? 'Cartes clés' : 'Core cards'}</div>${rows(core)}${add.length ? `<div class="dim">${fr ? 'Cartes complémentaires' : 'Add-on cards'}</div>${rows(add)}` : ''}</div>`;
+    groups.set(rt, (groups.get(rt) || '') + s);
   }
+  for (const [rt, s] of groups) h += `<div class="tg"><div class="tl t${esc(rt)}">${esc(rt)}</div><div class="tb">${s}</div></div>`;
   return h || '<p class="dim">Nothing found.</p>';
 }
 const poolTabs = () => `<div class="ptabs"><span class="ptab ${cfg.poolTab === 'comps' ? '' : 'on'}" data-ptab="pool">Pool</span><span class="ptab ${cfg.poolTab === 'comps' ? 'on' : ''}" data-ptab="comps">Comps</span></div>`;
