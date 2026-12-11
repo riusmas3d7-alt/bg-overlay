@@ -1,5 +1,6 @@
 // UI translations (English -> French). Cards use the game's own French data (see renderer.js); this file only covers interface text.
 const FRX = {
+  'Rating change: games that piled up while the leaderboard lagged are now filled (total on the newest game), and a missing start rating is recovered': 'Cote : les parties accumulées pendant le retard du classement sont maintenant remplies (total sur la plus récente), et une cote de départ manquante est retrouvée',
   'Pool': 'Pool', 'Counters': 'Compteurs', 'Fight': 'Combat', 'Opponents': 'Adversaires', 'Comps': 'Compos', 'Notes': 'Notes', 'History': 'Historique', 'Diagnostics': 'Diagnostics',
   'Waiting for a Battlegrounds game…': 'En attente d\'une partie Champs de bataille…',
   'Card data not loaded yet (see Diagnostics).': 'Données des cartes non chargées (voir Diagnostics).',

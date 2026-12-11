@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [86, 'Rating change: games that piled up while the leaderboard lagged are now filled (total on the newest game), and a missing start rating is recovered'],
   [85, 'Comps: opened cards stay inside their comp box (no overflow onto the tier bar)'],
   [84, 'Base preset V80 added to the shared presets (menu 💾, Shared presets section)'],
   [83, 'Comp icons are zoomed on the portrait so the white card sides no longer show'],
@@ -169,14 +170,13 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [80, 'Notes window closes after a successful Send; softer off-white text everywhere (less glare)'],
   [79, 'Notes are cleared after a successful Send; the main bar stays (reduced) when another app is in front'],
   [78, 'Pool keeps its own height after visiting Comps'],
-  [77, 'Comps window shrinks to its content (Pool keeps its height); preset delete icon is a trash can'],
-  ];
+];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
   if (!g.length) return `${''}<p class="dim">${fr ? 'Aucune partie enregistrée. Elles apparaissent ici à la fin de chaque partie.' : 'No game recorded yet. They appear here when a game ends.'}</p>`;
   const avg = g.reduce((s, x) => s + (x.place || 0), 0) / g.filter(x => x.place).length || 0, t4 = g.filter(x => x.place && x.place <= 4).length, tot = g.reduce((s, x) => s + (+x.delta || 0), 0), hasD = g.some(x => x.delta !== '' && x.delta != null);
   return `${cfg.my && cfg.my.rating ? `<div class="gsum">${fr ? 'Cote actuelle' : 'Current rating'} <b>${cfg.my.rating}</b> · #${cfg.my.rank} (${esc(cfg.my.name)})</div>` : cfg.my && cfg.my.none ? `<div class="gsum">${fr ? 'Pseudo introuvable au classement (' : 'Not in the leaderboard ('}${esc(cfg.my.name)}${fr ? ') : cote à saisir à la main.' : '): enter the rating change by hand.'}</div>` : ''}<div class="gsum">${g.length} ${fr ? 'parties' : 'games'} · ${fr ? 'placement moyen' : 'avg placement'} <b>${avg.toFixed(1)}</b> · top 4 <b>${Math.round(t4 / g.filter(x => x.place).length * 100 || 0)}%</b>${hasD ? ` · ${fr ? 'cote' : 'rating'} <b class="${tot >= 0 ? 'gp' : 'gm'}">${tot > 0 ? '+' : ''}${tot}</b>` : ''}</div>` +
-    g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 20 * 6e4 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
+    g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.inc && (x.delta === '' || x.delta == null) ? (fr ? 'inclus ↑' : 'incl. ↑') : x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 6 * 36e5 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
 const normN = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 function compsBody() { // compositions copied from Firestone (comps.json): core and add-on cards matched to the pool by card id
   if (!pool.length) return '<p class="dim">Card data not loaded yet (see Diagnostics).</p>';
@@ -412,12 +412,19 @@ document.addEventListener('keydown', e => { if (e.target.id === 'pn' && e.key ==
 document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-m]'); if (!c) return; e.preventDefault(); const v = c.dataset.m; if (/^(MINIONS|SPELLS|TWMIN|TWMAJ)$/.test(v)) return; ui.banned.has(v) ? ui.banned.delete(v) : ui.banned.add(v); render(); });
 api.onUpdate(u => { upd = u; dockHtml(); render(); });
 api.onCmd(c => { if (c === 'dock') { cfg.dockHide = !cfg.dockHide; save(); layout(); } });
+// Fills the rating change of games still blank once the leaderboard shows a new value. Several games can pile up while the site lags:
+// the total goes on the newest one, older ones are marked as included (inc) instead of staying empty. Returns true when something changed.
+function applyRating(games, rating, prev, now) {
+  const open = (games || []).filter(g => (g.delta === '' || g.delta == null) && !g.inc && now - g.t < 6 * 36e5);
+  if (!open.length || !rating || rating === prev) return false;
+  const base = [...open].reverse().map(g => g.r0).find(r => r) || prev; // oldest game with a known starting rating, else the last rating seen
+  if (!base || base === rating) return false;
+  open.forEach((g, i) => { if (!g.r0) g.r0 = base; if (i === 0) { g.delta = rating - base; g.auto = true; g.r1 = rating; } else g.inc = true; });
+  return true;
+}
 api.onMyRating(d => { // own rating from the leaderboard: fills the rating change of the latest game once the site shows a new value
-  cfg.my = d; let ch = false;
-  if (d.rating) {
-    for (const g of cfg.games || []) if ((g.delta === '' || g.delta == null) && g.r0 && g.r0 !== d.rating && Date.now() - g.t < 6 * 36e5 && !(cfg.games || []).some(x => x.r1 === d.rating)) { g.delta = d.rating - g.r0; g.auto = true; g.r1 = d.rating; ch = true; break; }
-    cfg.lastRating = d.rating;
-  }
+  const prev = cfg.lastRating; cfg.my = d;
+  if (d.rating) { applyRating(cfg.games, d.rating, prev, Date.now()); cfg.lastRating = d.rating; }
   save(); refresh();
 });
 api.onFr(d => { FR = d; refresh(); });
