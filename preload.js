@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('api', {
   onState: cb => ipcRenderer.on('state', (_, s) => cb(s)),
   onPool: cb => ipcRenderer.on('pool', (_, p) => cb(p)),
   onMyRating: cb => ipcRenderer.on('myrating', (_, d) => cb(d)),
+  onMini: cb => ipcRenderer.on('mini', (_, v) => cb(v)),
   onFr: cb => ipcRenderer.on('fr', (_, d) => cb(d)),
   onIcons: cb => ipcRenderer.on('icons', (_, i) => cb(i)),
   interactive: on => ipcRenderer.send('interactive', on),

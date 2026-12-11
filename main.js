@@ -326,8 +326,8 @@ app.whenReady().then(async () => {
   const onFront = name => {
     const own = /Electron|BG Overlay/i.test(name); if (!own) front = name;
     const onGame = own || /Hearthstone/i.test(name); gameFront = onGame; updateTimer();
-    if (autoHide && !onGame && win.isVisible() && !userHidden) { win.hide(); autoHidden = true; }
-    else if (autoHidden && (onGame || !autoHide) && !userHidden) { win.showInactive(); autoHidden = false; }
+    if (autoHide && !onGame && win.isVisible() && !userHidden) { if (!autoHidden) { win.webContents.send('mini', true); autoHidden = true; } }
+    else if (autoHidden && (onGame || !autoHide) && !userHidden) { win.webContents.send('mini', false); autoHidden = false; }
   };
   if (MAC) setInterval(() => execFile('/usr/bin/lsappinfo', ['front'], (e, out) => {
     const asn = (out || '').trim(); if (e || !asn) return;
@@ -385,7 +385,7 @@ app.whenReady().then(async () => {
   let di = 0;
   globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); });
   globalShortcut.register('CommandOrControl+Shift+F', () => { win.setFocusable(!win.isFocusable()); note('Focusable: ' + win.isFocusable()); schedule(); });
-  globalShortcut.register('CommandOrControl+Shift+H', () => { if (win.isVisible()) { win.hide(); userHidden = true; } else { win.showInactive(); userHidden = false; autoHidden = false; } });
+  globalShortcut.register('CommandOrControl+Shift+H', () => { if (win.isVisible()) { win.hide(); userHidden = true; } else { win.showInactive(); win.webContents.send('mini', false); userHidden = false; autoHidden = false; } });
   globalShortcut.register('CommandOrControl+Shift+D', () => win.webContents.send('cmd', 'dock'));
 
   ensureLogConfig();
