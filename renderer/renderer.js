@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [81, 'Target icon removed from the main bar'],
   [80, 'Notes window closes after a successful Send; softer off-white text everywhere (less glare)'],
   [79, 'Notes are cleared after a successful Send; the main bar stays (reduced) when another app is in front'],
   [78, 'Pool keeps its own height after visiting Comps'],
@@ -241,7 +242,7 @@ function layout() {
 }
 function dockHtml() {
   $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'games' || isIdle()).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}">${m[1]}</button>`).join('') +
-    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-keep title="Give focus back to Hearthstone after a click (can switch apps)">${cfg.keep ? '🎯' : '⭕'}</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
+    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
 function persist() {
