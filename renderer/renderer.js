@@ -161,7 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
-  [70, 'Comps tab is more visible (background, border, accent colour)'],
+  [71, 'Comps list: readable titles on a tribe-coloured banner (Undead fixed), tab back to normal'],
   [69, 'Notes tab is available outside a game too'],
   [68, 'Notes: Send ignores repeated clicks and duplicate sends'],
   [67, 'Notes: Send works inside the game with a one-time GitHub token; Comps show their key card icon'],
@@ -191,7 +191,7 @@ function compsBody() { // compositions copied from Firestone (comps.json): core 
     const core = list(c.core || []), add = list((c.addon || []).filter(x => !(c.core || []).includes(x)));
     if (!core.length && !add.length) continue;
     const k = 'c:' + c.name, open = ui.open[k] ?? false;
-    h += `<h3 data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'};cursor:pointer">${open ? '▾' : '▸'} ${c.core && c.core[0] ? `<span class="ki" style="background-image:url(${art(c.core[0])})"></span>` : ''}<span class="rt r${esc(c.rating || '')}">${esc(c.rating || '')}</span> ${esc(fr && c.fr ? c.fr : c.name)} <span class="dim">${esc(fr ? DF[c.diff] || c.diff || '' : c.diff || '')}</span></h3>`;
+    h += `<h3 class="h3c" data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'};cursor:pointer">${open ? '▾' : '▸'} ${c.core && c.core[0] ? `<span class="ki" style="background-image:url(${art(c.core[0])})"></span>` : ''}<span class="rt r${esc(c.rating || '')}">${esc(c.rating || '')}</span> ${esc(fr && c.fr ? c.fr : c.name)} <span class="dim">${esc(fr ? DF[c.diff] || c.diff || '' : c.diff || '')}</span></h3>`;
     if (open) h += `<div class="dim">${fr ? 'Cartes clés' : 'Core cards'}</div>${rows(core)}${add.length ? `<div class="dim">${fr ? 'Cartes complémentaires' : 'Add-on cards'}</div>${rows(add)}` : ''}`;
   }
   return h || '<p class="dim">Nothing found.</p>';
