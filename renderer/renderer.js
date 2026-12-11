@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [69, 'Notes tab is available outside a game too'],
   [68, 'Notes: Send ignores repeated clicks and duplicate sends'],
   [67, 'Notes: Send works inside the game with a one-time GitHub token; Comps show their key card icon'],
   [66, 'Comps tab now lists the Firestone compositions (rating, difficulty, core and add-on cards from the pool)'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [63, 'Blood gem counter matches the in-game value (+1/+1 added) and only shows above +1/+1'],
   [62, 'Turn timer reads the in-game timer from the screen (Mac) and keeps counting when you leave the game'],
   [61, 'Turn timer window when Hearthstone is not the front app during a game'],
-  [60, 'Hover help now also on every emoji button and slider'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -233,7 +233,7 @@ function layout() {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
     if (id !== 'dock') { m.style.width = g.w + 'px'; m.style.height = g.col ? 'auto' : g.h + 'px'; }
-    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && !['pool', 'updates', 'games'].includes(id)) || (id === 'games' && !isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
+    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && !['pool', 'updates', 'games', 'notes'].includes(id)) || (id === 'games' && !isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
   }
 }
