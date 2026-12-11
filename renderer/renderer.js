@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [68, 'Notes: Send ignores repeated clicks and duplicate sends'],
   [67, 'Notes: Send works inside the game with a one-time GitHub token; Comps show their key card icon'],
   [66, 'Comps tab now lists the Firestone compositions (rating, difficulty, core and add-on cards from the pool)'],
   [65, 'Collapsed windows always keep a visible title bar, and their dock button expands them'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [62, 'Turn timer reads the in-game timer from the screen (Mac) and keeps counting when you leave the game'],
   [61, 'Turn timer window when Hearthstone is not the front app during a game'],
   [60, 'Hover help now also on every emoji button and slider'],
-  [59, 'Comps is now a second tab inside the Pool window'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -532,8 +532,8 @@ document.addEventListener('mousedown', tipHide);
 // ---- Notes: send as a GitHub issue straight from the app (token set once), else fall back to the prefilled GitHub page.
 let hasTok = false; api.hasToken().then(v => { hasTok = !!v; });
 function sendNotes(el) {
-  const text = (cfg.notes || '').trim(); if (!text) return;
-  const orig = el.dataset.o || (el.dataset.o = el.textContent), show = (msg, cls) => { el.textContent = msg; el.classList.remove('ok', 'bad'); if (cls) el.classList.add(cls); trAll(); clearTimeout(el.__t); el.__t = setTimeout(() => { el.classList.remove('ok', 'bad'); el.textContent = orig; delete el.dataset.o; trAll(); }, 2500); };
+  const text = (cfg.notes || '').trim(); if (!text || el.dataset.busy) return; el.dataset.busy = 1; setTimeout(() => { delete el.dataset.busy; }, 4000);
+  const orig = el.dataset.o || (el.dataset.o = el.textContent), _w = (el.textContent = '…'), show = (msg, cls) => { el.textContent = msg; el.classList.remove('ok', 'bad'); if (cls) el.classList.add(cls); trAll(); clearTimeout(el.__t); el.__t = setTimeout(() => { el.classList.remove('ok', 'bad'); el.textContent = orig; delete el.dataset.o; trAll(); }, 2500); };
   api.sendNotes(text).then(res => {
     if (res.ok) show('✓ Sent', 'ok');
     else if (res.why === 'no-token') { let t = text, u; do { u = 'https://github.com/riusmas3d7-alt/bg-overlay/issues/new?title=' + encodeURIComponent('[overlay-notes] ' + t.split('\n')[0].slice(0, 60)) + '&body=' + encodeURIComponent(t); t = t.slice(0, Math.floor(t.length * .9)); } while (u.length > 7000 && t.length > 20); api.open(u); show('🔑 Add a token', 'bad'); }

@@ -295,12 +295,14 @@ app.whenReady().then(async () => {
   win.on('focus', giveBack); app.on('browser-window-focus', giveBack); app.on('activate', giveBack);
 
   // Notes -> GitHub issue without leaving the game: needs a fine-grained token (Issues: read/write on this repo only) that the user pastes once. It stays in this computer's app data, never in the repo.
+  let lastSend = { t: '', at: 0 };
   const tokFile = () => path.join(app.getPath('userData'), 'gh-token.txt');
   const getTok = () => { try { return fs.readFileSync(tokFile(), 'utf8').trim(); } catch { return ''; } };
   ipcMain.handle('has-token', () => !!getTok());
   ipcMain.handle('set-token', (_, t) => { try { t = String(t || '').trim(); if (t) fs.writeFileSync(tokFile(), t, { mode: 0o600 }); else fs.unlinkSync(tokFile()); return true; } catch { return false; } });
   ipcMain.handle('send-notes', async (_, text) => {
     const tok = getTok(); if (!tok) return { ok: false, why: 'no-token' };
+    if (lastSend.t === text && Date.now() - lastSend.at < 20000) return { ok: true, dup: true }; lastSend = { t: text, at: Date.now() };
     try {
       const t = String(text || '').slice(0, 20000), r = await net.fetch('https://api.github.com/repos/riusmas3d7-alt/bg-overlay/issues', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'bg-overlay' }, body: JSON.stringify({ title: '[overlay-notes] ' + t.split('\n')[0].slice(0, 60), body: t }) });
       return { ok: r.ok, status: r.status, why: r.ok ? '' : r.status === 401 || r.status === 403 || r.status === 404 ? 'bad-token' : 'http-' + r.status };
