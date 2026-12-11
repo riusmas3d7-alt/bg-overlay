@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [65, 'Collapsed windows always keep a visible title bar, and their dock button expands them'],
   [64, 'Notes: Send button (opens a prefilled GitHub issue, applied automatically)'],
   [63, 'Blood gem counter matches the in-game value (+1/+1 added) and only shows above +1/+1'],
   [62, 'Turn timer reads the in-game timer from the screen (Mac) and keeps counting when you leave the game'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [59, 'Comps is now a second tab inside the Pool window'],
   [58, 'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)'],
   [57, 'History tab (your games) is only shown outside a game'],
-  [56, 'Share presets (share code + presets shipped with updates); button help appears faster'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -327,7 +327,7 @@ function drawLabels() {
 // ---- Clicks
 document.addEventListener('click', e => {
   const q = k => e.target.closest(`[${k}]`); let x, re = true;
-  if ((x = q('data-vis'))) { setG(x.dataset.vis, { vis: !geom(x.dataset.vis).vis }); layout(); dockHtml();  }
+  if ((x = q('data-vis'))) { const gv = geom(x.dataset.vis); if (gv.vis && (gv.col || (gv.nh && gv.col))) setG(x.dataset.vis, { col: false, nh: false }); /* collapsed window: the dock button brings it back instead of hiding it */ else setG(x.dataset.vis, { vis: !gv.vis }); layout(); dockHtml(); }
   else if ((x = q('data-nh'))) { setG(x.dataset.nh, { nh: !geom(x.dataset.nh).nh }); layout(); }
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
   else if ((x = q('data-ncopy'))) { copyFlash(x, cfg.notes || ''); re = false; }
