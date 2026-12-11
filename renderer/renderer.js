@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [84, 'Base preset V80 added to the shared presets (menu 💾, Shared presets section)'],
   [83, 'Comp icons are zoomed on the portrait so the white card sides no longer show'],
   [82, 'Diagnostics tab removed from the bar; comp icons have a tribe-tinted background instead of white'],
   [81, 'Target icon removed from the main bar'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [78, 'Pool keeps its own height after visiting Comps'],
   [77, 'Comps window shrinks to its content (Pool keeps its height); preset delete icon is a trash can'],
   [76, 'Presets: ↩ arrow button restores the last deleted preset'],
-  [75, 'Comps: difficulty level removed'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();

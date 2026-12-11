@@ -1,1 +1,109 @@
-{}
+{
+ "V80": {
+  "theme": "void",
+  "a": 1,
+  "th": 39,
+  "mods": {
+   "dock": {
+    "x": 0,
+    "y": 1
+   },
+   "pool": {
+    "x": 1578,
+    "y": 0,
+    "w": 150,
+    "h": 981,
+    "nh": true,
+    "col": false,
+    "vis": true,
+    "a": 1
+   },
+   "ctr": {
+    "x": 1264,
+    "y": 102,
+    "w": 202,
+    "h": 120,
+    "theme": "tavern",
+    "a": 0.25,
+    "nh": true,
+    "vis": true
+   },
+   "fight": {
+    "x": 283,
+    "y": 105,
+    "w": 334,
+    "h": 70,
+    "a": 0.89,
+    "theme": "tavern",
+    "nh": true,
+    "vis": false
+   },
+   "cal": {
+    "vis": false,
+    "x": 714,
+    "y": 130,
+    "w": 300,
+    "h": 250
+   },
+   "opp": {
+    "vis": false,
+    "x": 10,
+    "y": 134,
+    "w": 290,
+    "h": 560
+   },
+   "diag": {
+    "vis": false,
+    "x": 664,
+    "y": 120,
+    "w": 400,
+    "h": 380
+   },
+   "comps": {
+    "vis": false,
+    "x": 564,
+    "y": 90,
+    "w": 600,
+    "h": 600
+   },
+   "pin": {
+    "vis": false
+   },
+   "notes": {
+    "vis": false,
+    "x": 270,
+    "y": 90,
+    "w": 354,
+    "h": 146,
+    "nh": true,
+    "a": 0.61,
+    "theme": "tavern"
+   },
+   "updates": {
+    "vis": false,
+    "x": 979,
+    "y": 0,
+    "w": 538,
+    "h": 253
+   },
+   "games": {
+    "vis": true,
+    "x": 239,
+    "y": 121,
+    "w": 150,
+    "h": 34,
+    "nh": true,
+    "a": 1,
+    "theme": "tavern"
+   }
+  },
+  "zone": {
+   "x": 0.114,
+   "y": 0.188,
+   "step": 0.084,
+   "size": 0.069
+  },
+  "dockHide": false,
+  "hideDmg": true
+ }
+}
