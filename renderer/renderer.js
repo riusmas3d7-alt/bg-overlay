@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [83, 'Comp icons are zoomed on the portrait so the white card sides no longer show'],
   [82, 'Diagnostics tab removed from the bar; comp icons have a tribe-tinted background instead of white'],
   [81, 'Target icon removed from the main bar'],
   [80, 'Notes window closes after a successful Send; softer off-white text everywhere (less glare)'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [77, 'Comps window shrinks to its content (Pool keeps its height); preset delete icon is a trash can'],
   [76, 'Presets: ↩ arrow button restores the last deleted preset'],
   [75, 'Comps: difficulty level removed'],
-  [72, 'Comps list restyled like HSReplay: tier letter bar, round key icon, difficulty badge'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
