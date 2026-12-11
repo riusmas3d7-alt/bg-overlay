@@ -4,7 +4,7 @@ const NAMES = { MECHANICAL: 'Mech', ALL: 'All', NONE: 'Neutral' }, NFR = { MECHA
 const isFr = () => typeof cfg !== 'undefined' && cfg.lang === 'fr';
 const rn = r => (isFr() && NFR[r]) || NAMES[r] || r[0] + r.slice(1).toLowerCase();
 let COMPS = [];
-let FR = null, SHARED = {}; // SHARED: presets shipped with updates (shared-presets.json) // French card data {byId, byEn}: [name, text]
+let lastDel = null, FR = null, SHARED = {}; // SHARED: presets shipped with updates (shared-presets.json) // French card data {byId, byEn}: [name, text]
 const frLook = (id, name) => { if (!isFr() || !FR) return null; const b = String(id || '').replace(/_G$/, ''), n = String(name || '').toLowerCase(); return FR.byId[id] || FR.byId[b] || FR.byEn[n] || FR.byEn[n.replace(/^timewarped\s+/, '')] || null; };
 const LN = (id, name) => { const f = frLook(id, name); return f ? f[0] : name; };
 const loc = (id, o) => { o.cname = o.cname || o.name; const f = frLook(id, o.cname); if (f) { o.name = f[0]; if (o.tip && !o.tt && f[1]) o.tip = f[1]; } return o; };
@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [76, 'Presets: ↩ arrow button restores the last deleted preset'],
   [75, 'Comps: difficulty level removed'],
   [72, 'Comps list restyled like HSReplay: tier letter bar, round key icon, difficulty badge'],
   [71, 'Comps list: readable titles on a tribe-coloured banner (Undead fixed), tab back to normal'],
@@ -168,7 +169,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [68, 'Notes: Send ignores repeated clicks and duplicate sends'],
   [67, 'Notes: Send works inside the game with a one-time GitHub token; Comps show their key card icon'],
   [66, 'Comps tab now lists the Firestone compositions (rating, difficulty, core and add-on cards from the pool)'],
-  [65, 'Collapsed windows always keep a visible title bar, and their dock button expands them'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -345,7 +345,8 @@ document.addEventListener('click', e => {
   else if (q('data-nupd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
   else if ((x = q('data-pre-btn'))) { const open = !!$('#pm'); themeMenu(null); if (open) $('#pm').remove(); else presetMenu(x); re = false; }
   else if ((x = q('data-pre-save'))) { const n = x.dataset.preSave || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
-  else if ((x = q('data-pre-del'))) { const c = { ...(cfg.presets || {}) }; delete c[x.dataset.preDel]; cfg.presets = c; save(); presetMenu(null); re = false; }
+  else if ((x = q('data-pre-del'))) { const c = { ...(cfg.presets || {}) }; lastDel = { n: x.dataset.preDel, p: c[x.dataset.preDel] }; delete c[x.dataset.preDel]; cfg.presets = c; save(); presetMenu(null); re = false; }
+  else if (q('data-pre-undo')) { if (lastDel) { cfg.presets = { ...(cfg.presets || {}), [lastDel.n]: lastDel.p }; lastDel = null; save(); presetMenu(null); } re = false; }
   else if ((x = q('data-pre-share'))) { const pz = (cfg.presets || {})[x.dataset.preShare]; if (pz) { const o = JSON.parse(JSON.stringify(pz)); delete o.notes; copyFlash(x, 'BGO-PRESET:' + btoa(unescape(encodeURIComponent(JSON.stringify({ n: x.dataset.preShare, p: o }))))); } re = false; }
   else if (q('data-pre-imp')) { try { const v = ($('#pi').value || '').trim().replace(/^BGO-PRESET:/, ''), d = JSON.parse(decodeURIComponent(escape(atob(v)))); if (!d || !d.n || !d.p) throw 0; delete d.p.notes; cfg.presets = { ...(cfg.presets || {}), [String(d.n).slice(0, 24)]: d.p }; save(); presetMenu(null); } catch { const i = $('#pi'); if (i) { i.value = ''; i.placeholder = isFr() ? 'Code invalide' : 'Invalid code'; } } re = false; }
   else if ((x = q('data-pre-take'))) { const pz = SHARED[x.dataset.preTake]; if (pz) { cfg.presets = { ...(cfg.presets || {}), [x.dataset.preTake]: JSON.parse(JSON.stringify(pz)) }; save(); presetMenu(null); } re = false; }
@@ -452,7 +453,7 @@ function presetMenu(btn) { // btn = dock button to open under; null = refresh th
   if (old) old.remove();
   const t = document.createElement('div'); t.id = 'pm'; t.className = 'mod'; t.dataset.theme = cfg.theme || 'tavern';
   const names = Object.keys(cfg.presets || {});
-  t.innerHTML = names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-share="${esc(n)}" title="Copy a share code for this preset">📤</button><button data-pre-del="${esc(n)}" title="Delete">✕</button></div>`).join('') +
+  t.innerHTML = (lastDel ? `<div class="pr"><button class="new" data-pre-undo title="Restore the preset you just deleted">↩ ${esc(lastDel.n)}</button></div>` : '') + names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-share="${esc(n)}" title="Copy a share code for this preset">📤</button><button data-pre-del="${esc(n)}" title="Delete">✕</button></div>`).join('') +
     `<div class="pr"><input id="pn" maxlength="24" spellcheck="false" placeholder="Preset name"><button class="new" data-pre-new title="Save the current layout under this name">💾 Save</button></div>` + (names.length ? '' : '<p class="dim">No preset yet.</p>') +
     `<div class="pr"><input id="pi" spellcheck="false" placeholder="Paste a preset code"><button class="new" data-pre-imp title="Import a preset shared by someone">📥 Import</button></div>` +
     (Object.keys(SHARED).length ? '<div class="dim shh">Shared presets</div>' + Object.keys(SHARED).map(n => `<div class="pr"><button data-pre-ash="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-take="${esc(n)}" title="Copy into my presets">📥</button></div>`).join('') : '');
