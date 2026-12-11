@@ -56,6 +56,7 @@ const FRX = {
   'Comps list restyled like HSReplay: tier letter bar, round key icon, difficulty badge': "Liste des comps refaite façon HSReplay : barre de tier, icône ronde, badge de difficulté",
   'Comps: difficulty level removed': "Comps : niveau de difficulté retiré",
   'Restore the preset you just deleted': 'Restaurer le préréglage qui vient d\'être supprimé', 'Presets: ↩ arrow button restores the last deleted preset': "Préréglages : la flèche ↩ restaure le dernier préréglage supprimé",
+  'Comps window shrinks to its content (Pool keeps its height); preset delete icon is a trash can': "La fenêtre Comps s'ajuste à son contenu (Pool garde sa hauteur) ; l'icône de suppression d'un préréglage est une poubelle",
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

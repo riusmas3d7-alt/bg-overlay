@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [77, 'Comps window shrinks to its content (Pool keeps its height); preset delete icon is a trash can'],
   [76, 'Presets: ↩ arrow button restores the last deleted preset'],
   [75, 'Comps: difficulty level removed'],
   [72, 'Comps list restyled like HSReplay: tier letter bar, round key icon, difficulty badge'],
@@ -168,7 +169,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [69, 'Notes tab is available outside a game too'],
   [68, 'Notes: Send ignores repeated clicks and duplicate sends'],
   [67, 'Notes: Send works inside the game with a one-time GitHub token; Comps show their key card icon'],
-  [66, 'Comps tab now lists the Firestone compositions (rating, difficulty, core and add-on cards from the pool)'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -234,7 +234,7 @@ function layout() {
   for (const [id] of MODS) {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
-    if (id !== 'dock') { m.style.width = g.w + 'px'; m.style.height = g.col ? 'auto' : g.h + 'px'; }
+    if (id !== 'dock') { m.style.width = g.w + 'px'; const fit = id === 'pool' && cfg.poolTab === 'comps'; m.style.height = g.col || fit ? 'auto' : g.h + 'px'; m.style.maxHeight = fit && !g.col ? g.h + 'px' : ''; }
     m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : !g.vis || (isIdle() && !['pool', 'updates', 'games', 'notes'].includes(id)) || (id === 'games' && !isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
   }
@@ -365,8 +365,8 @@ document.addEventListener('click', e => {
   else if (q('data-lock')) { cfg.lock = !cfg.lock; save(); dockHtml(); }
   else if (q('data-reset')) { cfg.mods = {}; save(); layout(); dockHtml(); }
   else if (q('data-quit')) return api.quit();
-  else if ((x = q('data-ptab'))) { cfg.poolTab = x.dataset.ptab; save(); }
-  else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? true); }
+  else if ((x = q('data-ptab'))) { cfg.poolTab = x.dataset.ptab; save(); layout(); }
+  else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? !x.dataset.cx.startsWith('c:')); }
   else if ((x = q('data-m'))) { const v = x.dataset.m; ui.cats.has(v) ? ui.cats.delete(v) : ui.cats.add(v); }
   else if ((x = q('data-t2'))) { const v = +x.dataset.t2; ui.tiers.has(v) ? ui.tiers.delete(v) : ui.tiers.add(v); }
   else if (q('data-clear')) { ui.cats.clear(); ui.tiers.clear(); }
@@ -453,7 +453,7 @@ function presetMenu(btn) { // btn = dock button to open under; null = refresh th
   if (old) old.remove();
   const t = document.createElement('div'); t.id = 'pm'; t.className = 'mod'; t.dataset.theme = cfg.theme || 'tavern';
   const names = Object.keys(cfg.presets || {});
-  t.innerHTML = (lastDel ? `<div class="pr"><button class="new" data-pre-undo title="Restore the preset you just deleted">↩ ${esc(lastDel.n)}</button></div>` : '') + names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-share="${esc(n)}" title="Copy a share code for this preset">📤</button><button data-pre-del="${esc(n)}" title="Delete">✕</button></div>`).join('') +
+  t.innerHTML = (lastDel ? `<div class="pr"><button class="new" data-pre-undo title="Restore the preset you just deleted">↩ ${esc(lastDel.n)}</button></div>` : '') + names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-share="${esc(n)}" title="Copy a share code for this preset">📤</button><button data-pre-del="${esc(n)}" title="Delete">🗑</button></div>`).join('') +
     `<div class="pr"><input id="pn" maxlength="24" spellcheck="false" placeholder="Preset name"><button class="new" data-pre-new title="Save the current layout under this name">💾 Save</button></div>` + (names.length ? '' : '<p class="dim">No preset yet.</p>') +
     `<div class="pr"><input id="pi" spellcheck="false" placeholder="Paste a preset code"><button class="new" data-pre-imp title="Import a preset shared by someone">📥 Import</button></div>` +
     (Object.keys(SHARED).length ? '<div class="dim shh">Shared presets</div>' + Object.keys(SHARED).map(n => `<div class="pr"><button data-pre-ash="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-take="${esc(n)}" title="Copy into my presets">📥</button></div>`).join('') : '');
