@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [70, 'Comps tab is more visible (background, border, accent colour)'],
   [69, 'Notes tab is available outside a game too'],
   [68, 'Notes: Send ignores repeated clicks and duplicate sends'],
   [67, 'Notes: Send works inside the game with a one-time GitHub token; Comps show their key card icon'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [64, 'Notes: Send button (opens a prefilled GitHub issue, applied automatically)'],
   [63, 'Blood gem counter matches the in-game value (+1/+1 added) and only shows above +1/+1'],
   [62, 'Turn timer reads the in-game timer from the screen (Mac) and keeps counting when you leave the game'],
-  [61, 'Turn timer window when Hearthstone is not the front app during a game'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
