@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [66, 'Comps tab now lists the Firestone compositions (rating, difficulty, core and add-on cards from the pool)'],
   [65, 'Collapsed windows always keep a visible title bar, and their dock button expands them'],
   [64, 'Notes: Send button (opens a prefilled GitHub issue, applied automatically)'],
   [63, 'Blood gem counter matches the in-game value (+1/+1 added) and only shows above +1/+1'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [60, 'Hover help now also on every emoji button and slider'],
   [59, 'Comps is now a second tab inside the Pool window'],
   [58, 'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)'],
-  [57, 'History tab (your games) is only shown outside a game'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -178,20 +178,23 @@ const gamesBody = () => { const g = cfg.games || [], fr = isFr();
   return `${cfg.my && cfg.my.rating ? `<div class="gsum">${fr ? 'Cote actuelle' : 'Current rating'} <b>${cfg.my.rating}</b> · #${cfg.my.rank} (${esc(cfg.my.name)})</div>` : cfg.my && cfg.my.none ? `<div class="gsum">${fr ? 'Pseudo introuvable au classement (' : 'Not in the leaderboard ('}${esc(cfg.my.name)}${fr ? ') : cote à saisir à la main.' : '): enter the rating change by hand.'}</div>` : ''}<div class="gsum">${g.length} ${fr ? 'parties' : 'games'} · ${fr ? 'placement moyen' : 'avg placement'} <b>${avg.toFixed(1)}</b> · top 4 <b>${Math.round(t4 / g.filter(x => x.place).length * 100 || 0)}%</b>${hasD ? ` · ${fr ? 'cote' : 'rating'} <b class="${tot >= 0 ? 'gp' : 'gm'}">${tot > 0 ? '+' : ''}${tot}</b>` : ''}</div>` +
     g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 20 * 6e4 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
 const normN = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-function compsBody() { // draft: hand-written comps (comps.json) listed with the matching pool minions
+function compsBody() { // compositions copied from Firestone (comps.json): core and add-on cards matched to the pool by card id
   if (!pool.length) return '<p class="dim">Card data not loaded yet (see Diagnostics).</p>';
-  const idx = new Map(); pool.forEach(m => { const k = normN(m.name); if (!idx.has(k)) idx.set(k, m); });
+  const idx = new Map(); pool.forEach(m => { idx.set(m.id, m); idx.set(String(m.id).replace(/_G$/, ''), m); });
   const seen = new Set(S ? S.seen : []), tr = S ? S.tribes : [], known = !!(S && S.isBG && !S.over && tr.length === 5), fr = isFr();
+  const DF = { Easy: 'Facile', Medium: 'Moyen', Hard: 'Difficile' };
   let h = '', miss = 0;
+  const list = ids => { const ms = [], s = new Set(); for (const id of ids) { const m = idx.get(id); if (m && !s.has(m.id)) { s.add(m.id); ms.push(m); } else if (!m) miss++; } return ms.sort((a, b) => a.tier - b.tier || byName(a, b)); };
+  const rows = ms => `<div class="list">${ms.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races })).join('')}</div>`;
   for (const c of COMPS) {
     if (known && c.tribe && c.tribe !== 'ALL' && !tr.includes(c.tribe)) continue;
-    const ms = [], seenIds = new Set(); for (const n of c.minions) { const m = idx.get(normN(n)); if (m && !seenIds.has(m.id)) { seenIds.add(m.id); ms.push(m); } else if (!m) miss++; }
-    if (!ms.length) continue; ms.sort((a, b) => a.tier - b.tier || byName(a, b));
-    const k = 'c:' + c.name, open = ui.open[k] ?? true;
-    h += `<h3 data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'};cursor:pointer">${open ? '▾' : '▸'} ${esc(fr && c.fr ? c.fr : c.name)} <span class="dim">(${ms.length})</span></h3>`;
-    if (open) h += `<div class="dim">${esc(fr && c.nfr ? c.nfr : c.note || '')}</div><div class="list">${ms.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races })).join('')}</div>`;
+    const core = list(c.core || []), add = list((c.addon || []).filter(x => !(c.core || []).includes(x)));
+    if (!core.length && !add.length) continue;
+    const k = 'c:' + c.name, open = ui.open[k] ?? false;
+    h += `<h3 data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'};cursor:pointer">${open ? '▾' : '▸'} <span class="rt r${esc(c.rating || '')}">${esc(c.rating || '')}</span> ${esc(fr && c.fr ? c.fr : c.name)} <span class="dim">${esc(fr ? DF[c.diff] || c.diff || '' : c.diff || '')}</span></h3>`;
+    if (open) h += `<div class="dim">${fr ? 'Cartes clés' : 'Core cards'}</div>${rows(core)}${add.length ? `<div class="dim">${fr ? 'Cartes complémentaires' : 'Add-on cards'}</div>${rows(add)}` : ''}`;
   }
-  return (h || '<p class="dim">Nothing found.</p>') + `<p class="dim">${fr ? 'Premier jet : compos écrites à la main (comps.json). Les cartes absentes du pool de la saison sont ignorées' : 'First draft: hand-written comps (comps.json). Cards missing from this season\'s pool are skipped'}${miss ? ` (${miss}).` : '.'}</p>`;
+  return (h || '<p class="dim">Nothing found.</p>') + `<p class="dim">${fr ? 'Compos copiées de Firestone (comps.json), le 11/12/2026. Cartes absentes du pool ignorées' : 'Comps copied from Firestone (comps.json) on 2026-12-11. Cards missing from the pool are skipped'}${miss ? ` (${miss}).` : '.'}</p>`;
 }
 const poolTabs = () => `<div class="ptabs"><span class="ptab ${cfg.poolTab === 'comps' ? '' : 'on'}" data-ptab="pool">Pool</span><span class="ptab ${cfg.poolTab === 'comps' ? 'on' : ''}" data-ptab="comps">Comps</span></div>`;
 const R = { updates: histBody, games: gamesBody, pool: () => poolTabs() + (cfg.poolTab === 'comps' ? compsBody() : poolBody()), notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
@@ -414,7 +417,7 @@ api.onFr(d => { FR = d; refresh(); });
 api.onPool(p => { pool = p.pool; spells = p.spells || []; tw = p.tw || []; imgs = p.imgs || {}; imgsByName = p.imgsByName || {}; refresh(); });
 api.onIcons(i => { setIcons(i); refresh(); });
 build(); layout(); dockHtml(); render(); api.keep(!!cfg.keep); api.autohide(!!cfg.autoHide);
-api.init().then(d => { FR = d.fr || null; SHARED = d.shared || {}; COMPS = d.comps || []; pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
+api.init().then(d => { FR = d.fr || null; SHARED = d.shared || {}; COMPS = (d.comps && d.comps.comps) || []; pool = d.pool; spells = d.spells || []; tw = d.tw || []; imgs = d.imgs || {}; imgsByName = d.imgsByName || {}; S = d.state; setIcons(d.icons || []); render(); });
 
 // Row background takes the dominant colour of the card art's edge (e.g. Wrath Weaver -> blue), so the strip blends into the row.
 const acCache = {};

@@ -1,20 +1,320 @@
-[
-  { "name": "Murlocs", "fr": "Murlocs", "tribe": "MURLOC", "note": "Buff the whole board with Murloc synergies; go wide.", "nfr": "Booster tout le plateau avec les synergies Murloc ; jouer large.",
-    "minions": ["Murloc Tidecaller", "Rockpool Hunter", "Felfin Navigator", "Toxfin", "Primalfin Lookout", "Old Murk-Eye", "King Bagurgle", "Brann Bronzebeard", "Silas Darkmoon"] },
-  { "name": "Beasts", "fr": "Bêtes", "tribe": "BEAST", "note": "Deathrattle beasts that refill the board.", "nfr": "Bêtes à râle d'agonie qui remplissent le plateau.",
-    "minions": ["Mama Bear", "Rat Pack", "Savannah Highmane", "Monstrous Macaw", "Goldrinn, the Great Wolf", "Maexxna", "Cave Hydra", "Sly Raptor", "Leapfrogger", "Tad"] },
-  { "name": "Undead", "fr": "Morts-vivants", "tribe": "UNDEAD", "note": "Reborn and deathrattle value, scaling from the graveyard.", "nfr": "Réincarnation et râles d'agonie qui prennent de la valeur.",
-    "minions": ["Eternal Knight", "Nerubian Deathswarmer", "Anub'arak, Nerubian King", "Waxadred", "Bonker", "Hungry Ghoul", "Eternal Summoner", "Spawn of N'Zoth"] },
-  { "name": "Demons", "fr": "Démons", "tribe": "DEMON", "note": "Trade health for stats and summon big demons.", "nfr": "Sacrifier de la vie pour des stats et invoquer de gros démons.",
-    "minions": ["Imp Gang Boss", "Soul Juggler", "Floating Watcher", "Imprisoner", "Bigfernal", "Annihilan Battlemaster", "Insatiable Ur'zul", "Famished Felbat", "Mal'Ganis", "Siegebreaker", "Wrath Weaver"] },
-  { "name": "Dragons", "fr": "Dragons", "tribe": "DRAGON", "note": "Late-game dragons that buff each other.", "nfr": "Dragons de fin de partie qui se renforcent entre eux.",
-    "minions": ["Twilight Emissary", "Twilight Hatchling", "Waxadred", "Razorgore, the Untamed", "Kalecgos, Arcane Aspect", "Nadina the Red", "Tarecgosa", "Murozond", "Prized Promoter"] },
-  { "name": "Elementals", "fr": "Élémentaires", "tribe": "ELEMENTAL", "note": "Play elementals every turn to grow the stack.", "nfr": "Jouer des élémentaires à chaque tour pour grossir le plateau.",
-    "minions": ["Sellemental", "Party Elemental", "Tavern Tempest", "Refreshing Anomaly", "Nomi, Kitchen Nightmare", "Lava Lurker", "Blazing Skyfin", "Lil' Rag", "Wildfire Elemental", "Gentle Djinni"] },
-  { "name": "Mechs", "fr": "Méchas", "tribe": "MECHANICAL", "note": "Divine shield and reborn mechs, with deathrattle summons.", "nfr": "Méchas à bouclier divin et réincarnation, avec des invocations en fin de vie.",
-    "minions": ["Replicating Menace", "Micro Machine", "Mecharoo", "Holy Mecherel", "Sneed's Old Shredder", "Foe Reaper 4000", "Junkbot", "Deflect-o-Bot", "Kangor's Apprentice", "Zapp Slywick"] },
-  { "name": "Pirates", "fr": "Pirates", "tribe": "PIRATE", "note": "Gold-fuelled pirates that buff on every buy.", "nfr": "Pirates alimentés par l'or qui se renforcent à chaque achat.",
-    "minions": ["Southsea Captain", "Salty Looter", "Ripsnarl Captain", "Seabreaker Goliath", "Cap'n Hoggarr", "Eliza Goreblade", "Peggy Brittlebone", "Goldgrubber", "Dread Admiral Eliza"] },
-  { "name": "Quilboar", "fr": "Hurans", "tribe": "QUILBOAR", "note": "Blood gems on every buy and spell.", "nfr": "Gemmes de sang à chaque achat et sort.",
-    "minions": ["Razorfen Geomancer", "Agamaggan, the Great Boar", "Bristleback Knight", "Thorncaller", "Gemsplitter", "Prickly Piper", "Carapace Raiser", "Necrolyte"] }
-]
+{
+ "source": "Firestone (firestoneapp.com/battlegrounds/comps), copied 2026-12-11",
+ "comps": [
+  {
+   "name": "Self Damage Demons",
+   "fr": "Démons à dégâts auto-infligés",
+   "rating": "S",
+   "diff": "Medium",
+   "tribe": "DEMON",
+   "core": [
+    "BG32_873",
+    "BG26_174",
+    "BG26_523",
+    "BG32_892",
+    "BG35_883"
+   ],
+   "addon": [
+    "BG26_ICC_901",
+    "BG31_301",
+    "BG36_731",
+    "BG37_006",
+    "BG26_524",
+    "BGS_004",
+    "BG_LOE_077"
+   ]
+  },
+  {
+   "name": "Ooze Aberrations",
+   "fr": "Aberrations Limon",
+   "rating": "S",
+   "diff": "Medium",
+   "tribe": "ABERRATION",
+   "core": [
+    "BG37_514",
+    "BG25_354",
+    "BG37_052",
+    "BG37_512"
+   ],
+   "addon": [
+    "BG37_510",
+    "BG37_049",
+    "BGS_078",
+    "BG37_521",
+    "BG37_051",
+    "BG36_311",
+    "BG36_312",
+    "BG36_097"
+   ]
+  },
+  {
+   "name": "Attack Undead",
+   "fr": "Morts-vivants d'attaque",
+   "rating": "S",
+   "diff": "Hard",
+   "tribe": "UNDEAD",
+   "core": [
+    "BG33_823",
+    "BG33_825",
+    "BG34_692"
+   ],
+   "addon": [
+    "BG31_835",
+    "BG34_694",
+    "BG25_010",
+    "BG_DEEP_015",
+    "BG_LOE_077",
+    "BG37_182"
+   ]
+  },
+  {
+   "name": "Overflow Undead",
+   "fr": "Morts-vivants Débordement",
+   "rating": "S",
+   "diff": "Easy",
+   "tribe": "UNDEAD",
+   "core": [
+    "BG30_129",
+    "BG25_354",
+    "BG37_871",
+    "BG34_694",
+    "BGS_078"
+   ],
+   "addon": [
+    "BG37_041",
+    "BG35_883",
+    "BG30_124"
+   ]
+  },
+  {
+   "name": "End of Turn Dragons",
+   "fr": "Dragons fin de tour",
+   "rating": "A",
+   "diff": "Medium",
+   "tribe": "DRAGON",
+   "core": [
+    "BG26_ICC_901",
+    "BG32_821",
+    "BG37_011"
+   ],
+   "addon": [
+    "BG24_003",
+    "BG28_595",
+    "BG31_301",
+    "BG34_633",
+    "BG37_012",
+    "BG33_924",
+    "BG_LOE_077"
+   ]
+  },
+  {
+   "name": "Bonus Keyword Quilboar",
+   "fr": "Hurans mot-clé bonus",
+   "rating": "A",
+   "diff": "Medium",
+   "tribe": "QUILBOAR",
+   "core": [
+    "BG35_431",
+    "BG33_885",
+    "BG37_312",
+    "BG37_034"
+   ],
+   "addon": [
+    "BG35_433",
+    "BG37_038",
+    "BG26_ICC_901",
+    "BG23_017",
+    "BG26_160"
+   ]
+  },
+  {
+   "name": "Deathrattle Elementals",
+   "fr": "Élémentaires Râle d'agonie",
+   "rating": "A",
+   "diff": "Medium",
+   "tribe": "ELEMENTAL",
+   "core": [
+    "BG37_014",
+    "BGS_121",
+    "BG25_354",
+    "BGS_078"
+   ],
+   "addon": [
+    "BGS_121",
+    "BG_LOE_077",
+    "BG37_016"
+   ]
+  },
+  {
+   "name": "Bounty Pirates",
+   "fr": "Pirates Primes",
+   "rating": "B",
+   "diff": "Hard",
+   "tribe": "PIRATE",
+   "core": [
+    "BG33_823",
+    "BG33_825",
+    "BG33_826"
+   ],
+   "addon": [
+    "BG32_821",
+    "BG_LOE_077",
+    "BG26_817",
+    "BG33_821",
+    "BG37_033"
+   ]
+  },
+  {
+   "name": "Goldrinn's Blessing Beasts",
+   "fr": "Bêtes Bénédiction de Goldrinn",
+   "rating": "B",
+   "diff": "Easy",
+   "tribe": "BEAST",
+   "core": [
+    "BG37_327",
+    "BG37_323",
+    "BG35_604",
+    "BG26_802"
+   ],
+   "addon": [
+    "BGS_078",
+    "BG26_800",
+    "BG37_330",
+    "BGS_018",
+    "BG25_354",
+    "BG32_821"
+   ]
+  },
+  {
+   "name": "Goldrinn Beasts",
+   "fr": "Bêtes Goldrinn",
+   "rating": "B",
+   "diff": "Easy",
+   "tribe": "BEAST",
+   "core": [
+    "BGS_018",
+    "BGS_078",
+    "BG25_354",
+    "BG26_802",
+    "BG35_604"
+   ],
+   "addon": [
+    "BG37_321",
+    "BG19_010",
+    "BG26_800",
+    "BG36_204"
+   ]
+  },
+  {
+   "name": "Shop Buff Demons",
+   "fr": "Démons bonus de boutique",
+   "rating": "B",
+   "diff": "Hard",
+   "tribe": "DEMON",
+   "core": [
+    "BG31_871",
+    "BG36_762",
+    "BG36_731",
+    "BG35_883",
+    "BG_LOE_077"
+   ],
+   "addon": [
+    "BG32_891",
+    "BG35_155",
+    "BGS_078",
+    "BG25_354",
+    "BG32_873",
+    "BG26_524"
+   ]
+  },
+  {
+   "name": "Evoker Dragons",
+   "fr": "Dragons Évocateurs",
+   "rating": "B",
+   "diff": "Hard",
+   "tribe": "DRAGON",
+   "core": [
+    "BG32_822",
+    "BG29_813",
+    "BG33_823",
+    "BG33_825"
+   ],
+   "addon": [
+    "BG_LOE_077",
+    "BG27_017",
+    "BG24_500"
+   ]
+  },
+  {
+   "name": "Bonus Keyword Elementals",
+   "fr": "Élémentaires mot-clé bonus",
+   "rating": "B",
+   "diff": "Hard",
+   "tribe": "ELEMENTAL",
+   "core": [
+    "BG37_888",
+    "BG_LOE_077",
+    "BG37_312"
+   ],
+   "addon": [
+    "BG33_823",
+    "BG33_825",
+    "BGS_121",
+    "BG37_038",
+    "BG32_332"
+   ]
+  },
+  {
+   "name": "Divine Shield Mechs",
+   "fr": "Méchas Bouclier divin",
+   "rating": "B",
+   "diff": "Easy",
+   "tribe": "MECHANICAL",
+   "core": [
+    "BG37_173",
+    "BG37_178",
+    "BGS_071",
+    "BG33_809",
+    "BG37_182"
+   ],
+   "addon": [
+    "BGS_012",
+    "BG26_148",
+    "BG25_016"
+   ]
+  },
+  {
+   "name": "Automaton Mechs",
+   "fr": "Méchas Automates",
+   "rating": "B",
+   "diff": "Easy",
+   "tribe": "MECHANICAL",
+   "core": [
+    "BG_TTN_401",
+    "BGS_012",
+    "BG_DEEP_015",
+    "BG32_172"
+   ],
+   "addon": [
+    "BG37_018",
+    "BG25_354"
+   ]
+  },
+  {
+   "name": "Spell Murlocs",
+   "fr": "Murlocs de sorts",
+   "rating": "C",
+   "diff": "Medium",
+   "tribe": "MURLOC",
+   "core": [
+    "BG37_023",
+    "BG26_ICC_901",
+    "BG37_862"
+   ],
+   "addon": [
+    "BG32_821",
+    "BG35_883"
+   ]
+  }
+ ]
+}
