@@ -54,6 +54,7 @@ const FRX = {
   'Notes tab is available outside a game too': "L'onglet Notes est aussi accessible hors partie",
   'Comps list: readable titles on a tribe-coloured banner (Undead fixed), tab back to normal': "Liste des comps : titres lisibles sur un bandeau à la couleur de la tribu (Mort-vivant corrigé), onglet remis comme avant",
   'Comps list restyled like HSReplay: tier letter bar, round key icon, difficulty badge': "Liste des comps refaite façon HSReplay : barre de tier, icône ronde, badge de difficulté",
+  'Comps: difficulty level removed': "Comps : niveau de difficulté retiré",
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [75, 'Comps: difficulty level removed'],
   [72, 'Comps list restyled like HSReplay: tier letter bar, round key icon, difficulty badge'],
   [71, 'Comps list: readable titles on a tribe-coloured banner (Undead fixed), tab back to normal'],
   [69, 'Notes tab is available outside a game too'],
@@ -168,7 +169,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [67, 'Notes: Send works inside the game with a one-time GitHub token; Comps show their key card icon'],
   [66, 'Comps tab now lists the Firestone compositions (rating, difficulty, core and add-on cards from the pool)'],
   [65, 'Collapsed windows always keep a visible title bar, and their dock button expands them'],
-  [64, 'Notes: Send button (opens a prefilled GitHub issue, applied automatically)'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -191,7 +191,7 @@ function compsBody() { // compositions copied from Firestone (comps.json): core 
     const core = list(c.core || []), add = list((c.addon || []).filter(x => !(c.core || []).includes(x)));
     if (!core.length && !add.length) continue;
     const k = 'c:' + c.name, open = ui.open[k] ?? false, rt = c.rating || '?';
-    let s = `<div class="h3c" data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'}">${c.core && c.core[0] ? `<span class="ki" style="background-image:url(${art(c.core[0])})"></span>` : ''}<span class="cn">${esc(fr && c.fr ? c.fr : c.name)}</span>${c.diff ? `<span class="df df${DC[c.diff] || 'm'}">${esc(fr ? DF[c.diff] || c.diff : c.diff)}</span>` : ''}<span class="cv">${open ? '▾' : '▸'}</span></div>`;
+    let s = `<div class="h3c" data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'}">${c.core && c.core[0] ? `<span class="ki" style="background-image:url(${art(c.core[0])})"></span>` : ''}<span class="cn">${esc(fr && c.fr ? c.fr : c.name)}</span><span class="cv">${open ? '▾' : '▸'}</span></div>`;
     if (open) s += `<div class="cbody"><div class="dim">${fr ? 'Cartes clés' : 'Core cards'}</div>${rows(core)}${add.length ? `<div class="dim">${fr ? 'Cartes complémentaires' : 'Add-on cards'}</div>${rows(add)}` : ''}</div>`;
     groups.set(rt, (groups.get(rt) || '') + s);
   }
