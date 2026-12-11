@@ -150,7 +150,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   return rows.concat(ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
-const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar"><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
+const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
 const pct = x => Math.round(x * 100);
 function fightBody() {
   const f = S && S.fight; if (S && S.phase === 'combat' && (!f || !f.res)) return '<div class="dim">Combat: waiting for the first attack…</div>';
@@ -161,6 +161,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [67, 'Notes: Send works inside the game with a one-time GitHub token; Comps show their key card icon'],
   [66, 'Comps tab now lists the Firestone compositions (rating, difficulty, core and add-on cards from the pool)'],
   [65, 'Collapsed windows always keep a visible title bar, and their dock button expands them'],
   [64, 'Notes: Send button (opens a prefilled GitHub issue, applied automatically)'],
@@ -169,7 +170,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [61, 'Turn timer window when Hearthstone is not the front app during a game'],
   [60, 'Hover help now also on every emoji button and slider'],
   [59, 'Comps is now a second tab inside the Pool window'],
-  [58, 'Comps tab reworked: compositions listed with their pool minions (first draft, comps.json)'],
   ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -191,10 +191,10 @@ function compsBody() { // compositions copied from Firestone (comps.json): core 
     const core = list(c.core || []), add = list((c.addon || []).filter(x => !(c.core || []).includes(x)));
     if (!core.length && !add.length) continue;
     const k = 'c:' + c.name, open = ui.open[k] ?? false;
-    h += `<h3 data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'};cursor:pointer">${open ? '▾' : '▸'} <span class="rt r${esc(c.rating || '')}">${esc(c.rating || '')}</span> ${esc(fr && c.fr ? c.fr : c.name)} <span class="dim">${esc(fr ? DF[c.diff] || c.diff || '' : c.diff || '')}</span></h3>`;
+    h += `<h3 data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'};cursor:pointer">${open ? '▾' : '▸'} ${c.core && c.core[0] ? `<span class="ki" style="background-image:url(${art(c.core[0])})"></span>` : ''}<span class="rt r${esc(c.rating || '')}">${esc(c.rating || '')}</span> ${esc(fr && c.fr ? c.fr : c.name)} <span class="dim">${esc(fr ? DF[c.diff] || c.diff || '' : c.diff || '')}</span></h3>`;
     if (open) h += `<div class="dim">${fr ? 'Cartes clés' : 'Core cards'}</div>${rows(core)}${add.length ? `<div class="dim">${fr ? 'Cartes complémentaires' : 'Add-on cards'}</div>${rows(add)}` : ''}`;
   }
-  return (h || '<p class="dim">Nothing found.</p>') + `<p class="dim">${fr ? 'Compos copiées de Firestone (comps.json), le 11/12/2026. Cartes absentes du pool ignorées' : 'Comps copied from Firestone (comps.json) on 2026-12-11. Cards missing from the pool are skipped'}${miss ? ` (${miss}).` : '.'}</p>`;
+  return h || '<p class="dim">Nothing found.</p>';
 }
 const poolTabs = () => `<div class="ptabs"><span class="ptab ${cfg.poolTab === 'comps' ? '' : 'on'}" data-ptab="pool">Pool</span><span class="ptab ${cfg.poolTab === 'comps' ? 'on' : ''}" data-ptab="comps">Comps</span></div>`;
 const R = { updates: histBody, games: gamesBody, pool: () => poolTabs() + (cfg.poolTab === 'comps' ? compsBody() : poolBody()), notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
@@ -334,7 +334,9 @@ document.addEventListener('click', e => {
   else if ((x = q('data-nh'))) { setG(x.dataset.nh, { nh: !geom(x.dataset.nh).nh }); layout(); }
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
   else if ((x = q('data-ncopy'))) { copyFlash(x, cfg.notes || ''); re = false; }
-  else if (q('data-nsend')) { let t = (cfg.notes || '').trim(); if (t) { let u; do { u = 'https://github.com/riusmas3d7-alt/bg-overlay/issues/new?title=' + encodeURIComponent('[overlay-notes] ' + t.split('\n')[0].slice(0, 60)) + '&body=' + encodeURIComponent(t); t = t.slice(0, Math.floor(t.length * .9)); } while (u.length > 7000 && t.length > 20); api.open(u); } re = false; }
+  else if ((x = q('data-nsend'))) { sendNotes(x); re = false; }
+  else if (q('data-ntok')) { const b = $('#tokbox'); if (b) b.hidden = !b.hidden; re = false; }
+  else if (q('data-ntoksave')) { const v = ($('#ghtok').value || '').trim(); api.setToken(v).then(() => { hasTok = !!v; $('#ghtok').value = ''; const b = $('#tokbox'); if (b) b.hidden = true; const k = $('[data-ntok]'); if (k) k.classList.toggle('on', hasTok); }); re = false; }
   else if (q('data-nclear')) { cfg.notes = ''; save(); const ta = $('#notes'); if (ta) ta.value = ''; re = false; }
   else if ((x = q('data-gdel'))) { cfg.games = (cfg.games || []).filter(g => String(g.t) !== x.dataset.gdel); save(); }
   else if (q('data-pre-new')) { const n = ($('#pn').value || '').trim() || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
@@ -395,11 +397,11 @@ function trackGame(s) {
 }
 api.onState(s => { trackGame(s); if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
 // Text boxes: ask for keyboard focus on every click (focusin alone is missed when the box still counts as focused after the window lost focus), then put the caret back.
-const isTyping = el => el && el.id && (el.id === 'notes' || el.id === 'pn' || el.id === 'pi') || (el && el.classList && el.classList.contains('gd'));
+const isTyping = el => el && el.id && (el.id === 'notes' || el.id === 'pn' || el.id === 'pi' || el.id === 'ghtok') || (el && el.classList && el.classList.contains('gd'));
 document.addEventListener('mousedown', e => { const el = e.target; if (isTyping(el)) { api.focusable(true); setTimeout(() => { try { el.focus(); } catch {} }, 120); } });
 window.addEventListener('focus', () => { const el = document.activeElement; if (isTyping(el)) api.focusable(true); });
-document.addEventListener('focusin', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.id === 'pi' || e.target.classList.contains('gd')) api.focusable(true); });
-document.addEventListener('focusout', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.id === 'pi' || e.target.classList.contains('gd')) api.focusable(false); });
+document.addEventListener('focusin', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.id === 'pi' || e.target.id === 'ghtok' || e.target.classList.contains('gd')) api.focusable(true); });
+document.addEventListener('focusout', e => { if (e.target.id === 'notes' || e.target.id === 'pn' || e.target.id === 'pi' || e.target.id === 'ghtok' || e.target.classList.contains('gd')) api.focusable(false); });
 document.addEventListener('change', e => { if (e.target.classList.contains('gd')) { const g = (cfg.games || []).find(x => String(x.t) === e.target.dataset.gi); if (g) { g.delta = e.target.value === '' ? '' : +e.target.value; save(); } } });
 document.addEventListener('keydown', e => { if (e.target.id === 'pn' && e.key === 'Enter') { const b = $('[data-pre-new]'); b && b.click(); } else if (e.target.classList && e.target.classList.contains('gd') && e.key === 'Enter') e.target.blur(); });
 document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-m]'); if (!c) return; e.preventDefault(); const v = c.dataset.m; if (/^(MINIONS|SPELLS|TWMIN|TWMAJ)$/.test(v)) return; ui.banned.has(v) ? ui.banned.delete(v) : ui.banned.add(v); render(); });
@@ -526,3 +528,15 @@ document.addEventListener('mouseover', e => {
 });
 document.addEventListener('mouseout', e => { if (tipBtn && !(e.relatedTarget && tipBtn.contains(e.relatedTarget))) tipHide(); });
 document.addEventListener('mousedown', tipHide);
+
+// ---- Notes: send as a GitHub issue straight from the app (token set once), else fall back to the prefilled GitHub page.
+let hasTok = false; api.hasToken().then(v => { hasTok = !!v; });
+function sendNotes(el) {
+  const text = (cfg.notes || '').trim(); if (!text) return;
+  const orig = el.dataset.o || (el.dataset.o = el.textContent), show = (msg, cls) => { el.textContent = msg; el.classList.remove('ok', 'bad'); if (cls) el.classList.add(cls); trAll(); clearTimeout(el.__t); el.__t = setTimeout(() => { el.classList.remove('ok', 'bad'); el.textContent = orig; delete el.dataset.o; trAll(); }, 2500); };
+  api.sendNotes(text).then(res => {
+    if (res.ok) show('✓ Sent', 'ok');
+    else if (res.why === 'no-token') { let t = text, u; do { u = 'https://github.com/riusmas3d7-alt/bg-overlay/issues/new?title=' + encodeURIComponent('[overlay-notes] ' + t.split('\n')[0].slice(0, 60)) + '&body=' + encodeURIComponent(t); t = t.slice(0, Math.floor(t.length * .9)); } while (u.length > 7000 && t.length > 20); api.open(u); show('🔑 Add a token', 'bad'); }
+    else show(res.why === 'bad-token' ? '✗ Token refused' : '✗ Send failed', 'bad');
+  });
+}

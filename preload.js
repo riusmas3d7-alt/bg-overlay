@@ -17,6 +17,9 @@ contextBridge.exposeInMainWorld('api', {
   onCmd: cb => ipcRenderer.on('cmd', (_, c) => cb(c)),
   focusable: on => ipcRenderer.send('focusable', on),
   fastRating: () => ipcRenderer.send('fast-rating'),
+  hasToken: () => ipcRenderer.invoke('has-token'),
+  setToken: t => ipcRenderer.invoke('set-token', t),
+  sendNotes: t => ipcRenderer.invoke('send-notes', t),
   copy: t => ipcRenderer.invoke('copy', t),
   quit: () => ipcRenderer.send('quit'),
 });
