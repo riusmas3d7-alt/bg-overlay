@@ -161,7 +161,6 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
-  [72, 'Update check runs every 13 minutes instead of 15'],
   [71, 'Comps list: readable titles on a tribe-coloured banner (Undead fixed), tab back to normal'],
   [69, 'Notes tab is available outside a game too'],
   [68, 'Notes: Send ignores repeated clicks and duplicate sends'],

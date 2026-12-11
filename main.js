@@ -380,7 +380,7 @@ app.whenReady().then(async () => {
   }
   ipcMain.on('update-check', checkUpdate);
   ipcMain.on('update-run', runUpdate);
-  setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 13 * 60 * 1000);
+  setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 15 * 60 * 1000);
   ipcMain.on('quit', () => app.quit());
   let di = 0;
   globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); });
