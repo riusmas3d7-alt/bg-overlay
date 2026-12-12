@@ -72,6 +72,7 @@ const FRX = {
   'Pool: the 🍺 button shows only the cards of your current tavern tier': "Pool : le bouton 🍺 n'affiche que les cartes de ton tier de taverne actuel",
   'Show only the cards of my tavern tier': "N'afficher que les cartes de mon tier de taverne",
   'Pool filters: Naga removed, Timewarp shortened to m warp / M warp': 'Filtres du pool : Naga retiré, Timewarp raccourci en m warp / M warp',
+  'Pool filters: game icons for Minions, Spells and the tribes (Beast, Demon, Dragon, Elemental, Mech, All, Neutral)': 'Filtres du pool : icônes du jeu pour Serviteurs, Sorts et les tribus (Bête, Démon, Dragon, Élémentaire, Méca, Toutes, Neutre)',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

@@ -67,10 +67,11 @@ function poolBody() {
   const races = [...ORDER.filter(r => by[r]), ...Object.keys(by).filter(r => !ORDER.includes(r))], tr = S ? S.tribes : [];
   const inGame = !!(S && S.isBG && !S.over), known = inGame && tr.length === 5, absent = r => known && r !== 'ALL' && r !== 'NONE' && !tr.includes(r); // tribes absent from the lobby are always hidden during a game
   const cats = [['MINIONS', 'Minions'], ['SPELLS', 'Spells'], ...races.filter(r => r !== 'NAGA' && !absent(r)).map(r => [r, rn(r)]), ['TWMIN', 'm warp'], ['TWMAJ', 'M warp']];
+  const ICO = new Set(['MINIONS', 'SPELLS', 'BEAST', 'DEMON', 'DRAGON', 'ELEMENTAL', 'MECHANICAL', 'ALL', 'NONE']); // icons in renderer/ico (the other tribes still use emojis)
   const TI = { MINIONS: '🃏', SPELLS: '✨', BEAST: '🐺', DEMON: '😈', DRAGON: '🐉', ELEMENTAL: '🔥', MECHANICAL: '⚙️', MURLOC: '🐟', NAGA: '🐍', PIRATE: '🏴‍☠️', QUILBOAR: '🐗', UNDEAD: '💀', ABERRATION: '👁️', TWMIN: '⏳', TWMAJ: '⌛' };
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${rc ? 'rcc' : ''} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
   const tiers = tierSel(), active = ui.cats.size || ui.tiers.size || cfg.myTier;
-  let h = `<div class="chips">${cats.map(c => chip('data-m', c[0], (TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '')).join('')}</div>` +
+  let h = `<div class="chips">${cats.map(c => chip('data-m', c[0], (ICO.has(c[0]) ? `<img class="ci cim" src="ico/${c[0]}.png" alt="">` : TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '')).join('')}</div>` +
     `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
     '';
   const vis = races.filter(r => !absent(r) && !(inGame && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
@@ -168,6 +169,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [91, 'Pool filters: game icons for Minions, Spells and the tribes (Beast, Demon, Dragon, Elemental, Mech, All, Neutral)'],
   [90, 'Pool filters: Naga removed, Timewarp shortened to m warp / M warp'],
   [89, 'Pool: the 🍺 button shows only the cards of your current tavern tier'],
   [88, 'Fix: crash Object has been destroyed when quitting the overlay'],
@@ -176,7 +178,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [85, 'Comps: opened cards stay inside their comp box (no overflow onto the tier bar)'],
   [84, 'Base preset V80 added to the shared presets (menu 💾, Shared presets section)'],
   [83, 'Comp icons are zoomed on the portrait so the white card sides no longer show'],
-  [82, 'Diagnostics tab removed from the bar; comp icons have a tribe-tinted background instead of white'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
