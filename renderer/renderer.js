@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [103, 'Notes: the up to date (v..) text is removed (issue #43)'],
   [102, 'Counters button hidden outside a game; Notes: Update button removed, Enter sends the note (Shift+Enter for a new line) (issues #39, #40, #41)'],
   [101, 'Notes: a ? button asks Claude a question instead of requesting an update; the answer appears in Notes and the Notes button lights up (issue #37)'],
   [100, 'History: the rating change is read straight from the end-of-game screen (macOS) instead of waiting for the leaderboard; filters layout back to normal (issue #38)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [97, 'Murloc and Quilboar filter icons: every tribe now has its game icon'],
   [95, 'Pool: the All and Neutral filters always stay on the same line'],
   [96, 'Pool filters: thin bars separate Minions/Spells, tribes, All/Neutral and the warps (issue #33)'],
-  [94, 'Pool: the m warp and M warp filters always stay on the same line'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -274,7 +274,7 @@ function render() {
   for (const id in R) {
     const m = $('#m-' + id); if (m.hidden || m.classList.contains('col')) continue;
     const c = m.querySelector('.mc'), y = c.scrollTop;
-    if (id === 'notes') { if (!c.querySelector('#notes')) { c.innerHTML = R[id](); c.__ans = ansHtml(); } else { const a = ansHtml(); if (a !== c.__ans) { c.__ans = a; const o = c.querySelector('.nans'); if (o) o.remove(); const w = c.querySelector('.nwrap'); if (a && w) w.insertAdjacentHTML('afterbegin', a); } } const ns = c.querySelector('#ns'); if (ns) ns.textContent = upd.busy || (upd.avail ? 'v' + upd.remote + ' available — click Update' : upd.error ? 'update check failed' : upd.local ? 'up to date (v' + upd.local + ')' : ''); continue; }
+    if (id === 'notes') { if (!c.querySelector('#notes')) { c.innerHTML = R[id](); c.__ans = ansHtml(); } else { const a = ansHtml(); if (a !== c.__ans) { c.__ans = a; const o = c.querySelector('.nans'); if (o) o.remove(); const w = c.querySelector('.nwrap'); if (a && w) w.insertAdjacentHTML('afterbegin', a); } } const ns = c.querySelector('#ns'); if (ns) ns.textContent = upd.busy || (upd.avail ? 'v' + upd.remote + ' available — click Update' : upd.error ? 'update check failed' : ''); continue; }
     if (id === 'games' && c.contains(document.activeElement) && document.activeElement.classList.contains('gd')) continue;
     c.innerHTML = R[id](); c.scrollTop = y;
   }

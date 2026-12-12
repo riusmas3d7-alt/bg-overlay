@@ -86,6 +86,7 @@ const FRX = {
   'Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up': 'Poser une question à Claude au lieu de demander une mise à jour : la réponse s\'affiche ici et Notes s\'illumine',
   'Waiting for the answer…': 'En attente de la réponse…',
   'Counters button hidden outside a game; Notes: Update button removed, Enter sends the note (Shift+Enter for a new line) (issues #39, #40, #41)': 'Bouton Compteurs masqué hors partie ; Notes : bouton Update retiré, Entrée envoie la note (Maj+Entrée pour un retour à la ligne) (issues #39, #40, #41)',
+  'Notes: the up to date (v..) text is removed (issue #43)': 'Notes : le texte « à jour (v..) » est retiré (issue #43)',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
