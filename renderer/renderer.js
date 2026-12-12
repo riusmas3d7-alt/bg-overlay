@@ -78,7 +78,7 @@ function poolBody() {
     (i && PAIR[cats[i - 1][0]] === c[0] ? '</span>' : '')).join('');
   let h = `<div class="chips">${catChips}</div>` +
     `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
-    '';
+    '<div class="fsepbar"></div>';
   const vis = races.filter(r => !absent(r) && !(inGame && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
   const list = ui.cats.size ? [...(allM ? vis : []), ...races.filter(r => ui.cats.has(r) && !(allM && vis.includes(r))), ...['SPELLS', 'TWMIN', 'TWMAJ'].filter(c => ui.cats.has(c))] : [...vis, 'SPELLS'];
   const spellRow = s => row(s.id, { rc: '#c8a24a', seen: seen.has(s.id), name: s.name, tip: s.text, cost: s.cost });
@@ -174,6 +174,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [98, 'Pool: a visible bar under the filters separates them from the card list (issue #34)'],
   [97, 'Murloc and Quilboar filter icons: every tribe now has its game icon'],
   [95, 'Pool: the All and Neutral filters always stay on the same line'],
   [96, 'Pool filters: thin bars separate Minions/Spells, tribes, All/Neutral and the warps (issue #33)'],
@@ -182,7 +183,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [92, 'Pool filter icons are now borderless circles'],
   [91, 'Pool filters: game icons for Minions, Spells and the tribes (Beast, Demon, Dragon, Elemental, Mech, All, Neutral)'],
   [90, 'Pool filters: Naga removed, Timewarp shortened to m warp / M warp'],
-  [89, 'Pool: the 🍺 button shows only the cards of your current tavern tier'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
