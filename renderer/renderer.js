@@ -163,7 +163,8 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   return (total ? [total] : []).concat(rows, ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
-const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
+const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
+const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div></div>`;
 const pct = x => Math.round(x * 100);
 function fightBody() {
   const f = S && S.fight; if (S && S.phase === 'combat' && (!f || !f.res)) return '<div class="dim">Combat: waiting for the first attack…</div>';
@@ -174,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [101, 'Notes: a ? button asks Claude a question instead of requesting an update; the answer appears in Notes and the Notes button lights up (issue #37)'],
   [100, 'History: the rating change is read straight from the end-of-game screen (macOS) instead of waiting for the leaderboard; filters layout back to normal (issue #38)'],
   [99, 'Pool: tribe filters are centred row by row (symmetric layout); the lobby tribes are read faster at the start of a game (issues #35, #36)'],
   [98, 'Pool: a visible bar under the filters separates them from the card list (issue #34)'],
@@ -182,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [96, 'Pool filters: thin bars separate Minions/Spells, tribes, All/Neutral and the warps (issue #33)'],
   [94, 'Pool: the m warp and M warp filters always stay on the same line'],
   [93, 'Better centred Minions/Spells icons; new Pirate, Undead and Aberration filter icons'],
-  [92, 'Pool filter icons are now borderless circles'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -255,7 +256,7 @@ function layout() {
   }
 }
 function dockHtml() {
-  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}">${m[1]}</button>`).join('') +
+  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>`).join('') +
     `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
@@ -273,7 +274,7 @@ function render() {
   for (const id in R) {
     const m = $('#m-' + id); if (m.hidden || m.classList.contains('col')) continue;
     const c = m.querySelector('.mc'), y = c.scrollTop;
-    if (id === 'notes') { if (!c.querySelector('#notes')) c.innerHTML = R[id](); const ns = c.querySelector('#ns'); if (ns) ns.textContent = upd.busy || (upd.avail ? 'v' + upd.remote + ' available — click Update' : upd.error ? 'update check failed' : upd.local ? 'up to date (v' + upd.local + ')' : ''); continue; }
+    if (id === 'notes') { if (!c.querySelector('#notes')) { c.innerHTML = R[id](); c.__ans = ansHtml(); } else { const a = ansHtml(); if (a !== c.__ans) { c.__ans = a; const o = c.querySelector('.nans'); if (o) o.remove(); const w = c.querySelector('.nwrap'); if (a && w) w.insertAdjacentHTML('afterbegin', a); } } const ns = c.querySelector('#ns'); if (ns) ns.textContent = upd.busy || (upd.avail ? 'v' + upd.remote + ' available — click Update' : upd.error ? 'update check failed' : upd.local ? 'up to date (v' + upd.local + ')' : ''); continue; }
     if (id === 'games' && c.contains(document.activeElement) && document.activeElement.classList.contains('gd')) continue;
     c.innerHTML = R[id](); c.scrollTop = y;
   }
@@ -347,11 +348,13 @@ function drawLabels() {
 // ---- Clicks
 document.addEventListener('click', e => {
   const q = k => e.target.closest(`[${k}]`); let x, re = true;
-  if ((x = q('data-vis'))) { const gv = geom(x.dataset.vis); if (gv.vis && (gv.col || (gv.nh && gv.col))) setG(x.dataset.vis, { col: false, nh: false }); /* collapsed window: the dock button brings it back instead of hiding it */ else setG(x.dataset.vis, { vis: !gv.vis }); layout(); dockHtml(); }
+  if ((x = q('data-vis'))) { const gv = geom(x.dataset.vis); if (gv.vis && (gv.col || (gv.nh && gv.col))) setG(x.dataset.vis, { col: false, nh: false }); /* collapsed window: the dock button brings it back instead of hiding it */ else setG(x.dataset.vis, { vis: !gv.vis }); if (x.dataset.vis === 'notes' && !gv.vis && (cfg.asks || []).some(a => !a.seen)) { (cfg.asks || []).forEach(a => { a.seen = true; }); save(); } layout(); dockHtml(); if (x.dataset.vis === 'notes') setTimeout(render, 0); }
   else if ((x = q('data-nh'))) { setG(x.dataset.nh, { nh: !geom(x.dataset.nh).nh }); layout(); }
   else if ((x = q('data-col'))) { setG(x.dataset.col, { col: !geom(x.dataset.col).col }); layout(); }
   else if ((x = q('data-ncopy'))) { copyFlash(x, cfg.notes || ''); re = false; }
   else if ((x = q('data-nsend'))) { sendNotes(x); re = false; }
+  else if ((x = q('data-nask'))) { askNotes(x); re = false; }
+  else if ((x = q('data-ansdel'))) { cfg.asks = (cfg.asks || []).filter(a => String(a.n) !== x.dataset.ansdel); save(); }
   else if (q('data-ntok')) { const b = $('#tokbox'); if (b) b.hidden = !b.hidden; re = false; }
   else if (q('data-ntoksave')) { const v = ($('#ghtok').value || '').trim(); api.setToken(v).then(() => { hasTok = !!v; $('#ghtok').value = ''; const b = $('#tokbox'); if (b) b.hidden = true; const k = $('[data-ntok]'); if (k) k.classList.toggle('on', hasTok); }); re = false; }
   else if (q('data-nclear')) { cfg.notes = ''; save(); const ta = $('#notes'); if (ta) ta.value = ''; re = false; }
@@ -567,6 +570,20 @@ document.addEventListener('mousedown', tipHide);
 // ---- Notes: send as a GitHub issue straight from the app (token set once), else fall back to the prefilled GitHub page.
 let hasTok = false; api.onMini && api.onMini(v => document.body.classList.toggle('mini', !!v));
 api.hasToken().then(v => { hasTok = !!v; });
+function askNotes(el) {
+  const text = (cfg.notes || '').trim(); if (!text || el.dataset.busy) return; el.dataset.busy = 1; setTimeout(() => { delete el.dataset.busy; }, 4000);
+  const orig = el.dataset.o || (el.dataset.o = el.textContent); el.textContent = '…';
+  const back = (msg, cls) => { el.textContent = msg; if (cls) el.classList.add(cls); setTimeout(() => { el.textContent = orig; el.classList.remove('ok', 'bad'); }, 2500); };
+  api.askNotes(text).then(res => {
+    if (res.ok && res.n) { cfg.asks = [{ n: res.n, q: text, at: Date.now(), ans: '', seen: true }, ...(cfg.asks || [])].slice(0, 10); if ((cfg.notes || '').trim() === text) { cfg.notes = ''; const ta = $('#notes'); if (ta) ta.value = ''; } save(); back('✓', 'ok'); if (!$('#m-notes').hidden) render(); setTimeout(pollAsks, 20000); }
+    else back(res.why === 'no-token' ? '🔑?' : res.why === 'bad-token' ? '✗ Token refused' : '✗', 'bad');
+  });
+}
+function pollAsks() {
+  const p = (cfg.asks || []).filter(x => !x.ans && Date.now() - x.at < 864e5).map(x => x.n); if (!p.length) return;
+  api.checkAsks(p).then(l => { let ch = false; for (const a of l || []) { const x = (cfg.asks || []).find(y => y.n === a.n && !y.ans); if (x && a.answer) { x.ans = a.answer; x.seen = false; ch = true; } } if (ch) { save(); dockHtml(); if (!$('#m-notes').hidden) render(); } }).catch(() => {});
+}
+setInterval(pollAsks, 30000); setTimeout(pollAsks, 5000);
 function sendNotes(el) {
   const text = (cfg.notes || '').trim(); if (!text || el.dataset.busy) return; el.dataset.busy = 1; setTimeout(() => { delete el.dataset.busy; }, 4000);
   const orig = el.dataset.o || (el.dataset.o = el.textContent), _w = (el.textContent = '…'), show = (msg, cls) => { el.textContent = msg; el.classList.remove('ok', 'bad'); if (cls) el.classList.add(cls); trAll(); clearTimeout(el.__t); el.__t = setTimeout(() => { el.classList.remove('ok', 'bad'); el.textContent = orig; delete el.dataset.o; trAll(); }, 2500); };

@@ -323,6 +323,29 @@ app.whenReady().then(async () => {
       return { ok: r.ok, status: r.status, why: r.ok ? '' : r.status === 401 || r.status === 403 || r.status === 404 ? 'bad-token' : 'http-' + r.status };
     } catch (e) { return { ok: false, why: 'network' }; }
   });
+  let lastAsk = { t: '', at: 0 };
+  ipcMain.handle('ask-notes', async (_, text) => { // a question for Claude (no update): GitHub issue titled [overlay-question], answered by a comment
+    const tok = getTok(); if (!tok) return { ok: false, why: 'no-token' };
+    text = String(text || '').slice(0, 20000); if (lastAsk.t === text && Date.now() - lastAsk.at < 20000) return { ok: false, why: 'dup' }; lastAsk = { t: text, at: Date.now() };
+    try {
+      const r = await net.fetch('https://api.github.com/repos/riusmas3d7-alt/bg-overlay/issues', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'bg-overlay' }, body: JSON.stringify({ title: '[overlay-question] ' + text.split('\n')[0].slice(0, 60), body: text }) });
+      const j = r.ok ? await r.json() : {};
+      return { ok: r.ok, n: j.number || 0, why: r.ok ? '' : r.status === 401 || r.status === 403 || r.status === 404 ? 'bad-token' : 'http-' + r.status };
+    } catch (e) { return { ok: false, why: 'network' }; }
+  });
+  ipcMain.handle('check-asks', async (_, nums) => { // answers = comments of the owner on the question issues
+    const out = [], tok = getTok();
+    for (const n of (Array.isArray(nums) ? nums : []).slice(0, 10)) {
+      if (!Number.isInteger(n) || n < 1) continue;
+      try {
+        const r = await net.fetch(`https://api.github.com/repos/riusmas3d7-alt/bg-overlay/issues/${n}/comments?per_page=30`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'bg-overlay', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) } });
+        if (!r.ok) continue;
+        const l = (await r.json()).filter(c => c.user && c.user.login === 'riusmas3d7-alt');
+        if (l.length) out.push({ n, answer: String(l[l.length - 1].body || '').slice(0, 4000) });
+      } catch {}
+    }
+    return out;
+  });
   ipcMain.handle('copy', (_, t) => { try { clipboard.writeText(String(t)); return clipboard.readText() === String(t); } catch { return false; } });
   ipcMain.handle('init', () => ({ comps: loadComps(), shared: loadShared(), fr: frData, pool, spells, tw, imgs, imgsByName, state, icons }));
   ipcMain.on('interactive', (_, on) => win.setIgnoreMouseEvents(!on, { forward: true }));

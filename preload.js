@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('api', {
   hasToken: () => ipcRenderer.invoke('has-token'),
   setToken: t => ipcRenderer.invoke('set-token', t),
   sendNotes: t => ipcRenderer.invoke('send-notes', t),
+  askNotes: t => ipcRenderer.invoke('ask-notes', t),
+  checkAsks: n => ipcRenderer.invoke('check-asks', n),
   copy: t => ipcRenderer.invoke('copy', t),
   quit: () => ipcRenderer.send('quit'),
 });
