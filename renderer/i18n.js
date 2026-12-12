@@ -75,6 +75,7 @@ const FRX = {
   'Pool filters: game icons for Minions, Spells and the tribes (Beast, Demon, Dragon, Elemental, Mech, All, Neutral)': 'Filtres du pool : icônes du jeu pour Serviteurs, Sorts et les tribus (Bête, Démon, Dragon, Élémentaire, Méca, Toutes, Neutre)',
   'Pool filter icons are now borderless circles': 'Les icônes des filtres du pool sont maintenant des cercles sans bord',
   'Better centred Minions/Spells icons; new Pirate, Undead and Aberration filter icons': 'Icônes Serviteurs/Sorts mieux centrées ; nouvelles icônes de filtre Pirate, Mort-vivant et Aberration',
+  'Pool: the m warp and M warp filters always stay on the same line': 'Pool : les filtres m warp et M warp restent toujours sur la même ligne',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

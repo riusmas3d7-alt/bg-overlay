@@ -71,7 +71,7 @@ function poolBody() {
   const TI = { MINIONS: '🃏', SPELLS: '✨', BEAST: '🐺', DEMON: '😈', DRAGON: '🐉', ELEMENTAL: '🔥', MECHANICAL: '⚙️', MURLOC: '🐟', NAGA: '🐍', PIRATE: '🏴‍☠️', QUILBOAR: '🐗', UNDEAD: '💀', ABERRATION: '👁️', TWMIN: '⏳', TWMAJ: '⌛' };
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${rc ? 'rcc' : ''} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
   const tiers = tierSel(), active = ui.cats.size || ui.tiers.size || cfg.myTier;
-  let h = `<div class="chips">${cats.map(c => chip('data-m', c[0], (ICO.has(c[0]) ? `<img class="ci cim" src="ico/${c[0]}.png" alt="">` : TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '')).join('')}</div>` +
+  let h = `<div class="chips">${(h => h.slice(0, -2).join('') + `<span class="twg">${h.slice(-2).join('')}</span>`)(cats.map(c => chip('data-m', c[0], (ICO.has(c[0]) ? `<img class="ci cim" src="ico/${c[0]}.png" alt="">` : TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '')))}</div>` +
     `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
     '';
   const vis = races.filter(r => !absent(r) && !(inGame && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
@@ -169,6 +169,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [94, 'Pool: the m warp and M warp filters always stay on the same line'],
   [93, 'Better centred Minions/Spells icons; new Pirate, Undead and Aberration filter icons'],
   [92, 'Pool filter icons are now borderless circles'],
   [91, 'Pool filters: game icons for Minions, Spells and the tribes (Beast, Demon, Dragon, Elemental, Mech, All, Neutral)'],
@@ -177,7 +178,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [88, 'Fix: crash Object has been destroyed when quitting the overlay'],
   [87, 'Counters: a single Tavern total line adds up all the attack/health bonuses'],
   [86, 'Rating change: games that piled up while the leaderboard lagged are now filled (total on the newest game), and a missing start rating is recovered'],
-  [85, 'Comps: opened cards stay inside their comp box (no overflow onto the tier bar)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
