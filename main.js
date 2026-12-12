@@ -5,6 +5,8 @@ const { buildHsbg } = require('./hsbg');
 
 const fightHist = {};
 let autoHide = false, userHidden = false, autoHidden = false, fightKey = '', fightRes = null, keep = false, front = '', win, tracker, icons = [], pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, state = null, logsDir = null, curLog = null, off = 0, carry = '', timer;
+const alive = () => win && !win.isDestroyed() && !win.webContents.isDestroyed();
+const send = (...a) => { try { if (alive()) win.webContents.send(...a); } catch {} };
 const WIN = process.platform === 'win32', MAC = process.platform === 'darwin';
 const notes = [];
 const lobby = { tribes: [], tries: 0, last: null, busy: false, prevBG: false };
@@ -154,7 +156,7 @@ function setMe(n) { if (n && n !== me) { me = n; try { fs.writeFileSync(meFile()
 function sendMy() {
   if (!me || !win) return; const r = ratings.get(me.toLowerCase()); if (!r || r.pending || r.err) return;
   const j = JSON.stringify({ name: me, rating: r.rating || null, rank: r.rank || null, none: !!r.none }); if (j === lastMy) return; lastMy = j;
-  win.webContents.send('myrating', JSON.parse(j));
+  send('myrating', JSON.parse(j));
 }
 // Turn timer: a small always-on-top window shown while a Battlegrounds game is running and Hearthstone is NOT the front app.
 // The game does not expose its timer in the log, so the length is a setting (+5 / -5 buttons on the timer), counted from the start of the recruit phase.
@@ -220,12 +222,12 @@ function schedule() {
     if (lobby.tribes.length === 5) s.tribes = lobby.tribes;
     { const k = s.phase + '|' + s.turn; if (k !== phaseKey) { phaseKey = k; phaseStart = Date.now(); phaseEnd = 0; gtCand = 0; } }
     state = { ...s, diag: { ...s.diag, gameTimerOcr: gtDiag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last } } };
-    win && win.webContents.send('state', state);
+    send('state', state);
   }, 150);
 }
 
 async function pollLobby() { // hero selection: read the 5 tribes from the banner on screen
-  if (!MAC || lobby.busy || !state || !state.isBG || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 40 || !win) return;
+  if (!MAC || lobby.busy || !state || !state.isBG || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 40 || !alive()) return;
   lobby.busy = true; lobby.tries++;
   try {
     const r = await require('./lobby').read(screen.getDisplayMatching(win.getBounds()).bounds, __dirname);
@@ -326,8 +328,8 @@ app.whenReady().then(async () => {
   const onFront = name => {
     const own = /Electron|BG Overlay/i.test(name); if (!own) front = name;
     const onGame = own || /Hearthstone/i.test(name); gameFront = onGame; updateTimer();
-    if (autoHide && !onGame && win.isVisible() && !userHidden) { if (!autoHidden) { win.webContents.send('mini', true); autoHidden = true; } }
-    else if (autoHidden && (onGame || !autoHide) && !userHidden) { win.webContents.send('mini', false); autoHidden = false; }
+    if (autoHide && !onGame && win.isVisible() && !userHidden) { if (!autoHidden) { send('mini', true); autoHidden = true; } }
+    else if (autoHidden && (onGame || !autoHide) && !userHidden) { send('mini', false); autoHidden = false; }
   };
   if (MAC) setInterval(() => execFile('/usr/bin/lsappinfo', ['front'], (e, out) => {
     const asn = (out || '').trim(); if (e || !asn) return;
@@ -348,7 +350,7 @@ app.whenReady().then(async () => {
   const PK = () => JSON.parse(fs2.readFileSync(path2.join(__dirname, 'package.json'), 'utf8'));
   const tok = () => { try { return fs2.readFileSync(path2.join(os2.homedir(), '.bg-overlay-token'), 'utf8').trim(); } catch { return ''; } };
   const gh = url => net.fetch(url, { headers: { 'User-Agent': 'bg-overlay', ...(tok() ? { Authorization: 'token ' + tok() } : {}) } });
-  const upd = o => win && win.webContents.send('update', o);
+  const upd = o => send('update', o);
   let remoteBuild = 0;
   async function checkUpdate() {
     try {
@@ -385,8 +387,8 @@ app.whenReady().then(async () => {
   let di = 0;
   globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); });
   globalShortcut.register('CommandOrControl+Shift+F', () => { win.setFocusable(!win.isFocusable()); note('Focusable: ' + win.isFocusable()); schedule(); });
-  globalShortcut.register('CommandOrControl+Shift+H', () => { if (win.isVisible()) { win.hide(); userHidden = true; } else { win.showInactive(); win.webContents.send('mini', false); userHidden = false; autoHidden = false; } });
-  globalShortcut.register('CommandOrControl+Shift+D', () => win.webContents.send('cmd', 'dock'));
+  globalShortcut.register('CommandOrControl+Shift+H', () => { if (win.isVisible()) { win.hide(); userHidden = true; } else { win.showInactive(); send('mini', false); userHidden = false; autoHidden = false; } });
+  globalShortcut.register('CommandOrControl+Shift+D', () => send('cmd', 'dock'));
 
   ensureLogConfig();
   logsDir = findLogsDir();
@@ -407,9 +409,9 @@ app.whenReady().then(async () => {
   if (hs) note('hsbg meta: ' + JSON.stringify(hs.meta));
   note(`Timewarp cards: ${tw.filter(c => c.period === 'minor').length} minor / ${tw.filter(c => c.period === 'major').length} major`);
   icons = loadIcons(cards, hs);
-  win.webContents.send('pool', { pool, spells, tw, imgs, imgsByName });
-  win.webContents.send('icons', icons);
-  loadFr().then(d => { frData = d; if (d) win.webContents.send('fr', d); });
+  send('pool', { pool, spells, tw, imgs, imgsByName });
+  send('icons', icons);
+  loadFr().then(d => { frData = d; if (d) send('fr', d); });
   schedule();
   timer = setInterval(tick, 500);
   setInterval(pollLobby, 3000);
