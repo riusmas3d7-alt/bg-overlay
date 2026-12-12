@@ -44,6 +44,14 @@
   "show": true
  },
  {
+  "match": "AUTOMATON|ANCESTRAL",
+  "names": [
+   "Ancestral Automaton"
+  ],
+  "label": "Automaton",
+  "show": true
+ },
+ {
   "match": "GOOZE|OOZE",
   "names": [
    "Growing Ooze",

@@ -23,7 +23,7 @@ let hov = null, hovTimer = 0, seq = 0, pend = false, drag = null, inter = false,
 const ui = { banned: new Set(), cats: new Set(), tiers: new Set(), open: {} };
 const nice = t => String(t || '').replace(/_/g, ' ').replace(/\(?\bDNT\b\)?/gi, '').replace(/\s+/g, ' ').trim().replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 const MODK = /Mac/i.test(navigator.platform) ? '⌘⇧' : 'Ctrl+Shift+';
-const EMO = [[/beast|goldrinn/i, '🐺'], [/gem/i, '🩸'], [/spell/i, '💍'], [/refresh|reroll/i, '🔄'], [/baller/i, '⚽'], [/deity/i, '👁️'], [/gooze|ooze/i, '🟢']];
+const EMO = [[/beast|goldrinn/i, '🐺'], [/gem/i, '🩸'], [/spell/i, '💍'], [/refresh|reroll/i, '🔄'], [/baller/i, '⚽'], [/deity/i, '👁️'], [/gooze|ooze/i, '🟢'], [/automaton/i, '⚙️']];
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('bgo3'))); } catch {}
 if (cfg.mods && cfg.mods.hist && !cfg.mods.updates) { cfg.mods.updates = cfg.mods.hist; delete cfg.mods.hist; } // old 'History' (changelog) is now 'Updates'
 const save = () => { try { localStorage.setItem('bgo3', JSON.stringify(cfg)); } catch {} };
@@ -130,7 +130,7 @@ function oppBody() {
       (open ? (h.board ? `<div class="dim">Round ${Math.ceil(h.board.turn / 2)} · board power ${h.power}</div><div class="list">${h.board.minions.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], gold: m.golden, name: m.name, st: `${m.atk}/${m.health}`, kw: m.kw.map(k => KWI[k]).join(''), tip: m.races.map(rn).join(' / '), tt: 1 })).join('')}</div>` : '<div class="dim">No fight recorded yet.</div>') : '') + '</div>';
   }).join('') || '<p class="dim">No opponents to show.</p>';
 }
-const WANT = /free refresh|baller|gooze|ooze|blood gem|tavern spell|beast|goldrinn|BG25_011|undead.*(attack|atk)/i;
+const WANT = /free refresh|baller|gooze|ooze|automaton|blood gem|tavern spell|beast|goldrinn|BG25_011|undead.*(attack|atk)/i;
 function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and only once changed during the game
   if (!S) return WAIT;
   const sh = icons.filter(i => i.show), g = new Map();
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [104, 'Counters: Automaton boost (Ancestral Automaton icon) added; unverified in a real game (issue #44)'],
   [103, 'Notes: the up to date (v..) text is removed (issue #43)'],
   [102, 'Counters button hidden outside a game; Notes: Update button removed, Enter sends the note (Shift+Enter for a new line) (issues #39, #40, #41)'],
   [101, 'Notes: a ? button asks Claude a question instead of requesting an update; the answer appears in Notes and the Notes button lights up (issue #37)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [98, 'Pool: a visible bar under the filters separates them from the card list (issue #34)'],
   [97, 'Murloc and Quilboar filter icons: every tribe now has its game icon'],
   [95, 'Pool: the All and Neutral filters always stay on the same line'],
-  [96, 'Pool filters: thin bars separate Minions/Spells, tribes, All/Neutral and the warps (issue #33)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
