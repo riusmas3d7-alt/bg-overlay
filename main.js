@@ -227,7 +227,7 @@ function schedule() {
 }
 
 async function pollLobby() { // hero selection: read the 5 tribes from the banner on screen
-  if (!MAC || lobby.busy || !state || !state.isBG || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 40 || !alive()) return;
+  if (!MAC || lobby.busy || !state || !state.isBG || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 120 || !alive()) return;
   lobby.busy = true; lobby.tries++;
   try {
     const r = await require('./lobby').read(screen.getDisplayMatching(win.getBounds()).bounds, __dirname);
@@ -414,7 +414,7 @@ app.whenReady().then(async () => {
   loadFr().then(d => { frData = d; if (d) send('fr', d); });
   schedule();
   timer = setInterval(tick, 500);
-  setInterval(pollLobby, 3000);
+  setInterval(pollLobby, 1000);
   setInterval(updateTimer, 500);
   setInterval(pollGameTimer, 1500);
   try { me = JSON.parse(fs.readFileSync(meFile(), 'utf8')).me || null; } catch {}
