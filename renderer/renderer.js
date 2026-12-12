@@ -133,7 +133,11 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
     g.set(k, o);
   }
   const GEM = /BLOODGEM|BLOOD_GEM/i; // the Blood gem tag counts the bonus above the base +1/+1: the game shows tag + 1, and it only matters once it is above +1/+1
-  const rows = [...g.values()].filter(o => !(/OLD_GOD/i.test(o.tag) && (o.a || 0) <= 1 && (o.h || 0) <= 1 && o.v == null) && !(GEM.test(o.tag) && (o.a || 0) <= 0 && (o.h || 0) <= 0 && o.v == null)).map(o => {
+  const kept = [...g.values()].filter(o => !(/OLD_GOD/i.test(o.tag) && (o.a || 0) <= 1 && (o.h || 0) <= 1 && o.v == null) && !(GEM.test(o.tag) && (o.a || 0) <= 0 && (o.h || 0) <= 0 && o.v == null));
+  let ta = 0, th_ = 0, tn = 0;
+  for (const o of kept) if (o.v == null) { const gem = GEM.test(o.tag) ? 1 : 0; ta += (o.a || 0) + gem; th_ += (o.h || 0) + gem; tn++; }
+  const total = tn > 1 && (ta > 0 || th_ > 0) ? `<div class="ct tot" data-name="Tavern total" data-tip="Sum of all the attack/health bonuses above (Blood gem, Elemental, ...)"><span class="ic">🍺</span><span>Tavern total</span><b>+${ta}/+${th_}</b></div>` : '';
+  const rows = kept.map(o => {
     const gem = GEM.test(o.tag) && o.v == null ? 1 : 0, val = o.v != null ? '+' + o.v : `+${(o.a || 0) + gem}/+${(o.h || 0) + gem}`;
     return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
   });
@@ -147,7 +151,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   }
   const ef = [...em.values()].filter(o => (o.hasN === 2 || o.n > 0) && !(/ooze/i.test(o.nm) && o.hasN === 2 && o.a <= 1 && o.b <= 1)).map(({ ic, nm, n, a, b, hasN, tip }) => `<div class="ct" ${ic && ic.id ? `data-card="${esc(ic.id)}" data-cn="${esc(ic.cname || '')}"` : ''} data-name="${esc(nm)}" data-tip="${esc(tip)}">${ic && ic.id ? th(ic.id, { name: nm, cname: ic.cname }) : `<span class="ic">${(EMO.find(x => x[0].test(nm)) || [0, '✦'])[1]}</span>`}<span>${esc(nm)}</span><b>${hasN === 2 ? '+' + a + (b ? '/+' + b : '') : '×' + n}</b></div>`);
   const tg = sh.filter(i => i.tag && S.nums && (S.nums[i.tag] || 0) >= 1).map(i => `<div class="ct" ${i.id ? `data-card="${esc(i.id)}" data-cn="${esc(i.cname || '')}"` : ''} data-name="${esc(i.label)}">${i.id ? th(i.id, { name: i.label, cname: i.cname }) : '<span class="ic">💀</span>'}<span>${esc(i.label)}</span><b>+${S.nums[i.tag]}</b></div>`);
-  return rows.concat(ef, tg).join('');
+  return (total ? [total] : []).concat(rows, ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
 const notesBody = () => `<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><button class="chip" data-nupd title="Check for / install the latest update">⬆ Update</button><span class="dim" id="ns"></span></div>`;
@@ -161,6 +165,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [87, 'Counters: a single Tavern total line adds up all the attack/health bonuses'],
   [86, 'Rating change: games that piled up while the leaderboard lagged are now filled (total on the newest game), and a missing start rating is recovered'],
   [85, 'Comps: opened cards stay inside their comp box (no overflow onto the tier bar)'],
   [84, 'Base preset V80 added to the shared presets (menu 💾, Shared presets section)'],
@@ -169,7 +174,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [81, 'Target icon removed from the main bar'],
   [80, 'Notes window closes after a successful Send; softer off-white text everywhere (less glare)'],
   [79, 'Notes are cleared after a successful Send; the main bar stays (reduced) when another app is in front'],
-  [78, 'Pool keeps its own height after visiting Comps'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();

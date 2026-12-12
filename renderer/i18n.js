@@ -66,6 +66,8 @@ const FRX = {
   'Comp icons are zoomed on the portrait so the white card sides no longer show': "Les icônes des comps sont zoomées sur le portrait : plus de blanc sur les côtés",
   'Base preset V80 added to the shared presets (menu 💾, Shared presets section)': "Préréglage de base V80 ajouté aux préréglages partagés (menu 💾, section Shared presets)",
   'Comps: opened cards stay inside their comp box (no overflow onto the tier bar)': "Comps : les cartes dépliées restent dans le cadre de leur compo (plus de débordement sur la barre de tier)",
+  'Counters: a single Tavern total line adds up all the attack/health bonuses': "Compteurs : une ligne « Tavern total » additionne tous les bonus d'attaque/vie",
+  'Tavern total': 'Total taverne', 'Sum of all the attack/health bonuses above (Blood gem, Elemental, ...)': 'Somme de tous les bonus d\'attaque/vie ci-dessous (Blood Gem, Élémentaires, ...)',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
