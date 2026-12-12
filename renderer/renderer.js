@@ -67,7 +67,7 @@ function poolBody() {
   const races = [...ORDER.filter(r => by[r]), ...Object.keys(by).filter(r => !ORDER.includes(r))], tr = S ? S.tribes : [];
   const inGame = !!(S && S.isBG && !S.over), known = inGame && tr.length === 5, absent = r => known && r !== 'ALL' && r !== 'NONE' && !tr.includes(r); // tribes absent from the lobby are always hidden during a game
   const cats = [['MINIONS', 'Minions'], ['SPELLS', 'Spells'], ...races.filter(r => r !== 'NAGA' && !absent(r)).map(r => [r, rn(r)]), ['TWMIN', 'm warp'], ['TWMAJ', 'M warp']];
-  const ICO = new Set(['MINIONS', 'SPELLS', 'BEAST', 'DEMON', 'DRAGON', 'ELEMENTAL', 'MECHANICAL', 'ALL', 'NONE']); // icons in renderer/ico (the other tribes still use emojis)
+  const ICO = new Set(['MINIONS', 'SPELLS', 'BEAST', 'DEMON', 'DRAGON', 'ELEMENTAL', 'MECHANICAL', 'PIRATE', 'UNDEAD', 'ABERRATION', 'ALL', 'NONE']); // icons in renderer/ico (the other tribes still use emojis)
   const TI = { MINIONS: '🃏', SPELLS: '✨', BEAST: '🐺', DEMON: '😈', DRAGON: '🐉', ELEMENTAL: '🔥', MECHANICAL: '⚙️', MURLOC: '🐟', NAGA: '🐍', PIRATE: '🏴‍☠️', QUILBOAR: '🐗', UNDEAD: '💀', ABERRATION: '👁️', TWMIN: '⏳', TWMAJ: '⌛' };
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${rc ? 'rcc' : ''} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
   const tiers = tierSel(), active = ui.cats.size || ui.tiers.size || cfg.myTier;
@@ -169,6 +169,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [93, 'Better centred Minions/Spells icons; new Pirate, Undead and Aberration filter icons'],
   [92, 'Pool filter icons are now borderless circles'],
   [91, 'Pool filters: game icons for Minions, Spells and the tribes (Beast, Demon, Dragon, Elemental, Mech, All, Neutral)'],
   [90, 'Pool filters: Naga removed, Timewarp shortened to m warp / M warp'],
@@ -177,7 +178,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [87, 'Counters: a single Tavern total line adds up all the attack/health bonuses'],
   [86, 'Rating change: games that piled up while the leaderboard lagged are now filled (total on the newest game), and a missing start rating is recovered'],
   [85, 'Comps: opened cards stay inside their comp box (no overflow onto the tier bar)'],
-  [84, 'Base preset V80 added to the shared presets (menu 💾, Shared presets section)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
