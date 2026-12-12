@@ -73,9 +73,9 @@ function poolBody() {
   const tiers = tierSel(), active = ui.cats.size || ui.tiers.size || cfg.myTier;
   const PAIR = { ALL: 'NONE', TWMIN: 'TWMAJ' }; // chip pairs that never wrap onto two lines
   const GRP = k => k === 'MINIONS' || k === 'SPELLS' ? 0 : k === 'ALL' || k === 'NONE' ? 2 : k === 'TWMIN' || k === 'TWMAJ' ? 3 : 1; // thin bars between: Minions/Spells | tribes | All/Neutral | warps
-  const catChips = cats.map((c, i) => (i && GRP(cats[i - 1][0]) !== GRP(c[0]) ? '<span class="sep"></span>' : '') + (GRP(c[0]) === 1 && (!i || GRP(cats[i - 1][0]) !== 1) ? '<div class="tgrp">' : '') + (cats[i + 1] && PAIR[c[0]] === cats[i + 1][0] ? '<span class="twg">' : '') +
+  const catChips = cats.map((c, i) => (i && GRP(cats[i - 1][0]) !== GRP(c[0]) ? '<span class="sep"></span>' : '') + (cats[i + 1] && PAIR[c[0]] === cats[i + 1][0] ? '<span class="twg">' : '') +
     chip('data-m', c[0], (ICO.has(c[0]) ? `<img class="ci cim" src="ico/${c[0]}.png" alt="">` : TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '') +
-    (i && PAIR[cats[i - 1][0]] === c[0] ? '</span>' : '') + (GRP(c[0]) === 1 && (!cats[i + 1] || GRP(cats[i + 1][0]) !== 1) ? '</div>' : '')).join('');
+    (i && PAIR[cats[i - 1][0]] === c[0] ? '</span>' : '')).join('');
   let h = `<div class="chips">${catChips}</div>` +
     `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
     '<div class="fsepbar"></div>';
@@ -174,6 +174,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [100, 'History: the rating change is read straight from the end-of-game screen (macOS) instead of waiting for the leaderboard; filters layout back to normal (issue #38)'],
   [99, 'Pool: tribe filters are centred row by row (symmetric layout); the lobby tribes are read faster at the start of a game (issues #35, #36)'],
   [98, 'Pool: a visible bar under the filters separates them from the card list (issue #34)'],
   [97, 'Murloc and Quilboar filter icons: every tribe now has its game icon'],
@@ -182,7 +183,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [94, 'Pool: the m warp and M warp filters always stay on the same line'],
   [93, 'Better centred Minions/Spells icons; new Pirate, Undead and Aberration filter icons'],
   [92, 'Pool filter icons are now borderless circles'],
-  [91, 'Pool filters: game icons for Minions, Spells and the tribes (Beast, Demon, Dragon, Elemental, Mech, All, Neutral)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -411,7 +411,7 @@ function trackGame(s) {
   if (s.isBG && !s.over) { gLive = true; gRec = false; return; }
   if (s.isBG && s.over && gLive && !gRec) {
     const lh = (s.heroes || []).find(h => h.local); gRec = true; gLive = false; if (!lh) return;
-    api.fastRating(); cfg.games = [{ t: Date.now(), cardId: lh.cardId, hero: lh.name, place: lh.place || 0, turn: Math.ceil(s.turn / 2), delta: '', r0: cfg.lastRating || null, auto: false, tg: ratingTags(s) }, ...(cfg.games || [])].slice(0, 30); save();
+    api.fastRating(); cfg.games = [{ t: Date.now(), cardId: lh.cardId, hero: lh.name, place: lh.place || 0, turn: Math.ceil(s.turn / 2), delta: '', r0: cfg.lastRating || null, auto: false, tg: ratingTags(s) }, ...(cfg.games || [])].slice(0, 30); save(); if (endPend && Date.now() - endPend.t < 12e4) applyEnd(endPend, true);
   }
 }
 api.onState(s => { trackGame(s); if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
@@ -436,6 +436,15 @@ function applyRating(games, rating, prev, now) {
   open.forEach((g, i) => { if (!g.r0) g.r0 = base; if (i === 0) { g.delta = rating - base; g.auto = true; g.r1 = rating; } else g.inc = true; });
   return true;
 }
+// Rating banner read from the end-of-game screen (macOS): exact change, applied to the newest game (kept for a moment if that game is not recorded yet)
+let endPend = null;
+function applyEnd(d, quiet) {
+  const g = (cfg.games || [])[0];
+  if (!d || d.delta == null || !g || Date.now() - g.t > 10 * 6e4 || (g.delta !== '' && g.delta != null && !g.auto)) { if (!quiet) endPend = d; return false; }
+  g.delta = d.delta; g.r1 = d.rating; g.r0 = d.rating - d.delta; g.auto = true; delete g.inc; if (!g.place && d.place) g.place = d.place;
+  cfg.lastRating = d.rating; endPend = null; save(); render(); return true;
+}
+api.onEndScreen(d => { applyEnd(d); });
 api.onMyRating(d => { // own rating from the leaderboard: fills the rating change of the latest game once the site shows a new value
   const prev = cfg.lastRating; cfg.my = d;
   if (d.rating) { applyRating(cfg.games, d.rating, prev, Date.now()); cfg.lastRating = d.rating; }

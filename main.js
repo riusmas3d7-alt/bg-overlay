@@ -10,6 +10,7 @@ const send = (...a) => { try { if (alive()) win.webContents.send(...a); } catch 
 const WIN = process.platform === 'win32', MAC = process.platform === 'darwin';
 const notes = [];
 const lobby = { tribes: [], tries: 0, last: null, busy: false, prevBG: false };
+const endq = { tries: 0, done: false, busy: false, last: null };
 if (!app.requestSingleInstanceLock()) app.exit(0); // launching the app twice just keeps the first copy
 const note = s => { if (!notes.includes(s)) notes.push(s); };
 
@@ -218,12 +219,24 @@ function schedule() {
       }
     } catch (e) { s.fight = null; note('Fight sim error: ' + e.message); }
     delete s.fightRaw;
+    if (s.isBG && !s.over) { endq.tries = 0; endq.done = false; }
     if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; } lobby.prevBG = !!s.isBG;
     if (lobby.tribes.length === 5) s.tribes = lobby.tribes;
     { const k = s.phase + '|' + s.turn; if (k !== phaseKey) { phaseKey = k; phaseStart = Date.now(); phaseEnd = 0; gtCand = 0; } }
-    state = { ...s, diag: { ...s.diag, gameTimerOcr: gtDiag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last } } };
+    state = { ...s, diag: { ...s.diag, gameTimerOcr: gtDiag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last }, endOcr: { tries: endq.tries, done: endq.done, last: endq.last } } };
     send('state', state);
   }, 150);
+}
+
+async function pollEnd() { // end-of-game banner: place, rating and rating change read from the screen
+  if (!MAC || endq.busy || endq.done || !state || !state.isBG || !state.over || endq.tries >= 40 || !alive()) return;
+  endq.busy = true; endq.tries++;
+  try {
+    const r = await require('./endscreen').read(screen.getDisplayMatching(win.getBounds()).bounds, __dirname);
+    endq.last = r.ok ? { text: r.text, place: r.place, rating: r.rating, delta: r.delta } : { error: r.why };
+    if (r.ok && r.rating && r.delta != null) { endq.done = true; send('endscreen', { place: r.place, rating: r.rating, delta: r.delta, t: Date.now() }); }
+  } catch (e) { endq.last = { error: e.message }; }
+  endq.busy = false;
 }
 
 async function pollLobby() { // hero selection: read the 5 tribes from the banner on screen
@@ -414,7 +427,7 @@ app.whenReady().then(async () => {
   loadFr().then(d => { frData = d; if (d) send('fr', d); });
   schedule();
   timer = setInterval(tick, 500);
-  setInterval(pollLobby, 1000);
+  setInterval(pollLobby, 1000); setInterval(pollEnd, 1500);
   setInterval(updateTimer, 500);
   setInterval(pollGameTimer, 1500);
   try { me = JSON.parse(fs.readFileSync(meFile(), 'utf8')).me || null; } catch {}
