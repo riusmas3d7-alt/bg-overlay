@@ -69,6 +69,8 @@ const FRX = {
   'Counters: a single Tavern total line adds up all the attack/health bonuses': "Compteurs : une ligne « Tavern total » additionne tous les bonus d'attaque/vie",
   'Tavern total': 'Total taverne', 'Sum of all the attack/health bonuses above (Blood gem, Elemental, ...)': 'Somme de tous les bonus d\'attaque/vie ci-dessous (Blood Gem, Élémentaires, ...)',
   'Fix: crash Object has been destroyed when quitting the overlay': 'Correctif : plantage « Object has been destroyed » à la fermeture de l\'overlay',
+  'Pool: the 🍺 button shows only the cards of your current tavern tier': "Pool : le bouton 🍺 n'affiche que les cartes de ton tier de taverne actuel",
+  'Show only the cards of my tavern tier': "N'afficher que les cartes de mon tier de taverne",
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

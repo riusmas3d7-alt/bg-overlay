@@ -50,9 +50,12 @@ const row = (id, o = {}) => (o.cname = o.cname || o.name, o.name = String(o.name
 const tierLogo = t => `<img class="tl" src="tiers/tier-${t}.png" alt="Tier ${t}" title="Tavern tier ${t}" draggable="false">`;
 const tierBlock = (t, items) => `<div class="tier">${tierLogo(t)}</div><div class="list">${items}</div>`;
 const byName = (a, b) => LN(a.id, a.name).localeCompare(LN(b.id, b.name), isFr() ? 'fr' : 'en');
+const myTier = () => cfg.myTier && S && S.isBG && !S.over ? S.tavernTier || 0 : 0; // 🍺 toggle: current tavern tier, 0 when off or outside a game
+const tierSel = () => myTier() ? new Set([myTier()]) : ui.tiers;
 function byTier(items, fn, maxT, cmp = byName) {
   let h = '';
-  for (let t = 1; t <= maxT; t++) { if (ui.tiers.size && !ui.tiers.has(t)) continue; const l = items.filter(m => m.tier === t).sort(cmp); if (l.length) h += tierBlock(t, l.map(fn).join('')); }
+  const tiers = tierSel();
+  for (let t = 1; t <= maxT; t++) { if (tiers.size && !tiers.has(t)) continue; const l = items.filter(m => m.tier === t).sort(cmp); if (l.length) h += tierBlock(t, l.map(fn).join('')); }
   return h;
 }
 const autoVis = r => r === 'ALL' || r === 'NONE' || !S || S.tribes.length !== 5 || S.tribes.includes(r);
@@ -66,15 +69,15 @@ function poolBody() {
   const cats = [['MINIONS', 'Minions'], ['SPELLS', 'Spells'], ...races.filter(r => !absent(r)).map(r => [r, rn(r)]), ['TWMIN', 'Minor Timewarp'], ['TWMAJ', 'Major Timewarp']];
   const TI = { MINIONS: '🃏', SPELLS: '✨', BEAST: '🐺', DEMON: '😈', DRAGON: '🐉', ELEMENTAL: '🔥', MECHANICAL: '⚙️', MURLOC: '🐟', NAGA: '🐍', PIRATE: '🏴‍☠️', QUILBOAR: '🐗', UNDEAD: '💀', ABERRATION: '👁️', TWMIN: '⏳', TWMAJ: '⌛' };
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${rc ? 'rcc' : ''} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
-  const active = ui.cats.size || ui.tiers.size;
+  const tiers = tierSel(), active = ui.cats.size || ui.tiers.size || cfg.myTier;
   let h = `<div class="chips">${cats.map(c => chip('data-m', c[0], (TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '')).join('')}</div>` +
-    `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), ui.tiers.has(t), 'tc')).join('')}${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
+    `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
     '';
   const vis = races.filter(r => !absent(r) && !(inGame && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
   const list = ui.cats.size ? [...(allM ? vis : []), ...races.filter(r => ui.cats.has(r) && !(allM && vis.includes(r))), ...['SPELLS', 'TWMIN', 'TWMAJ'].filter(c => ui.cats.has(c))] : [...vis, 'SPELLS'];
   const spellRow = s => row(s.id, { rc: '#c8a24a', seen: seen.has(s.id), name: s.name, tip: s.text, cost: s.cost });
-  const tierOk = c => !ui.tiers.size || !c.tier || ui.tiers.has(c.tier);
-  const tierOnly = !ui.cats.size && ui.tiers.size > 0; // only tiers picked: one list of all minions, not split by tribe
+  const tierOk = c => !tiers.size || !c.tier || tiers.has(c.tier);
+  const tierOnly = !ui.cats.size && tiers.size > 0; // only tiers picked: one list of all minions, not split by tribe
   if (tierOnly) {
     const u = new Map(); vis.forEach(r => (by[r] || []).forEach(m => { if (!u.has(m.id)) u.set(m.id, m); }));
     const ti = m => { const i = ORDER.indexOf(m.races.find(x => vis.includes(x)) || m.races[0] || 'NONE'); return i < 0 ? 99 : i; }, byTribe = (a, b) => ti(a) - ti(b) || byName(a, b);
@@ -95,7 +98,7 @@ function poolBody() {
       const part = (k, t, fn) => { const x = l.filter(y => y.kind === k); return x.length ? `<div class="sub">${t}</div><div class="list">${x.map(fn).join('')}</div>` : ''; };
       h += `<h3 style="--rc:${c === 'TWMIN' ? '#6ad0e8' : '#f0a050'}">${c === 'TWMIN' ? 'Minor Timewarp (turn 6)' : 'Major Timewarp (turn 9)'}${twByTribe ? ' · ' + raceSel.map(rn).join(' + ') : ''}</h3>` +
         (part('minion', 'Minions', m => row(m.id, { rc: RC[(m.races || []).find(r => raceSel.includes(r)) || m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, cost: m.cost, races: m.races })) + (twByTribe ? '' : part('spell', 'Spells', spellRow)) || '<p class="dim">Nothing found.</p>');
-    } else { const body = byTier(by[c] || [], m => row(m.id, { rc: RC[m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races }), maxT); if (body || !ui.tiers.size) h += `<h3 style="--rc:${RC[c] || ''}">${rn(c)}</h3>` + body; }
+    } else { const body = byTier(by[c] || [], m => row(m.id, { rc: RC[m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races }), maxT); if (body || !tiers.size) h += `<h3 style="--rc:${RC[c] || ''}">${rn(c)}</h3>` + body; }
   }
   return h + '<p class="dim">Filters stack: pick several tribes, tiers, Spells or Timewarp. Teal outline: seen this game.</p>';
 }
@@ -165,6 +168,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [89, 'Pool: the 🍺 button shows only the cards of your current tavern tier'],
   [88, 'Fix: crash Object has been destroyed when quitting the overlay'],
   [87, 'Counters: a single Tavern total line adds up all the attack/health bonuses'],
   [86, 'Rating change: games that piled up while the leaderboard lagged are now filled (total on the newest game), and a missing start rating is recovered'],
@@ -173,7 +177,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [83, 'Comp icons are zoomed on the portrait so the white card sides no longer show'],
   [82, 'Diagnostics tab removed from the bar; comp icons have a tribe-tinted background instead of white'],
   [81, 'Target icon removed from the main bar'],
-  [80, 'Notes window closes after a successful Send; softer off-white text everywhere (less glare)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -374,8 +377,9 @@ document.addEventListener('click', e => {
   else if ((x = q('data-ptab'))) { cfg.poolTab = x.dataset.ptab; save(); layout(); }
   else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? !x.dataset.cx.startsWith('c:')); }
   else if ((x = q('data-m'))) { const v = x.dataset.m; ui.cats.has(v) ? ui.cats.delete(v) : ui.cats.add(v); }
-  else if ((x = q('data-t2'))) { const v = +x.dataset.t2; ui.tiers.has(v) ? ui.tiers.delete(v) : ui.tiers.add(v); }
-  else if (q('data-clear')) { ui.cats.clear(); ui.tiers.clear(); }
+  else if ((x = q('data-t2'))) { const v = +x.dataset.t2; if (myTier()) { cfg.myTier = false; save(); ui.tiers.clear(); } ui.tiers.has(v) ? ui.tiers.delete(v) : ui.tiers.add(v); }
+  else if (q('data-mytier')) { cfg.myTier = !cfg.myTier; save(); }
+  else if (q('data-clear')) { ui.cats.clear(); ui.tiers.clear(); cfg.myTier = false; save(); }
   else if ((x = q('data-ex'))) { const p = x.dataset.ex, cur = ui.open[p] ?? (S && +p === S.nextOpp); ui.open[p] = !cur; }
   else if (q('data-dead')) { cfg.dead = !cfg.dead; save(); }
   else if ((x = q('data-copy'))) { copyFlash(x, JSON.stringify(S && S.diag, null, 2)); re = false; }
