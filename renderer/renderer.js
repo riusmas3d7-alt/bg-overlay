@@ -72,7 +72,8 @@ function poolBody() {
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${rc ? 'rcc' : ''} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
   const tiers = tierSel(), active = ui.cats.size || ui.tiers.size || cfg.myTier;
   const PAIR = { ALL: 'NONE', TWMIN: 'TWMAJ' }; // chip pairs that never wrap onto two lines
-  const catChips = cats.map((c, i) => (cats[i + 1] && PAIR[c[0]] === cats[i + 1][0] ? '<span class="twg">' : '') +
+  const GRP = k => k === 'MINIONS' || k === 'SPELLS' ? 0 : k === 'ALL' || k === 'NONE' ? 2 : k === 'TWMIN' || k === 'TWMAJ' ? 3 : 1; // thin bars between: Minions/Spells | tribes | All/Neutral | warps
+  const catChips = cats.map((c, i) => (i && GRP(cats[i - 1][0]) !== GRP(c[0]) ? '<span class="sep"></span>' : '') + (cats[i + 1] && PAIR[c[0]] === cats[i + 1][0] ? '<span class="twg">' : '') +
     chip('data-m', c[0], (ICO.has(c[0]) ? `<img class="ci cim" src="ico/${c[0]}.png" alt="">` : TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '') +
     (i && PAIR[cats[i - 1][0]] === c[0] ? '</span>' : '')).join('');
   let h = `<div class="chips">${catChips}</div>` +
@@ -174,6 +175,7 @@ function fightBody() {
 }
 const HIST = [ // keep only the 9 latest builds, newest first
   [95, 'Pool: the All and Neutral filters always stay on the same line'],
+  [96, 'Pool filters: thin bars separate Minions/Spells, tribes, All/Neutral and the warps (issue #33)'],
   [94, 'Pool: the m warp and M warp filters always stay on the same line'],
   [93, 'Better centred Minions/Spells icons; new Pirate, Undead and Aberration filter icons'],
   [92, 'Pool filter icons are now borderless circles'],
@@ -181,7 +183,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [90, 'Pool filters: Naga removed, Timewarp shortened to m warp / M warp'],
   [89, 'Pool: the 🍺 button shows only the cards of your current tavern tier'],
   [88, 'Fix: crash Object has been destroyed when quitting the overlay'],
-  [87, 'Counters: a single Tavern total line adds up all the attack/health bonuses'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(t)}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
