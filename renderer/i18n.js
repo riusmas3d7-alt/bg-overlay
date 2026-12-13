@@ -99,6 +99,7 @@ const FRX = {
   'Tavern halo: cards of a composition opened in the Comps tab glow in the game tavern (position is an estimate, to be checked in game)': 'Halo taverne : les cartes d\'une compo ouverte dans l\'onglet Comps brillent dans la taverne du jeu (position estimee, a verifier en jeu)',
   'Notes: answers to questions can be removed with a clear ✕ button, and a Clear all answers link': 'Notes : les reponses aux questions se suppriment avec un bouton ✕ bien visible, et un lien Tout effacer',
   '🗑 Clear all answers': '🗑 Effacer toutes les reponses',
+  'Pool > Comps: the coloured edge of the comps no longer touches the tier column': 'Pool > Comps : le bord coloré des compos ne déborde plus sur la colonne des tiers',
   'Pool > Comps: Tavern halo ON/OFF button': 'Pool > Comps : bouton Halo taverne ON/OFF',
   '✨ Tavern halo: ON': '✨ Halo taverne : ON',
   '✨ Tavern halo: OFF': '✨ Halo taverne : OFF',
