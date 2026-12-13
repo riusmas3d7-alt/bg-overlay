@@ -163,7 +163,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   return [].concat(rows, ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
-const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
+const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const pct = x => Math.round(x * 100);
 function fightBody() {
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [114, 'Notes: answers to questions can be removed with a clear ✕ button, and a Clear all answers link'],
   [113, 'Tavern halo: cards of a composition opened in the Comps tab glow in the game tavern (position is an estimate, to be checked in game)'],
   [112, 'The overlay reopens on the screen you used last time (it always started on the main screen before)'],
   [111, 'Counters: removed the Tavern total line'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [108, 'Pool: m warp and M warp cannot be selected together anymore, and they have more different icons'],
   [107, 'Pool: m warp and M warp are one joined two-sided button (left = minor, right = major)'],
   [106, 'Updates: issue numbers are no longer shown'],
-  [105, 'Counters: its opacity slider goes down to 0 - frame and title bar disappear (title bar shows on hover), only the boosts stay visible (issue #45)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -363,6 +363,7 @@ document.addEventListener('click', e => {
   else if ((x = q('data-ncopy'))) { copyFlash(x, cfg.notes || ''); re = false; }
   else if ((x = q('data-nsend'))) { sendNotes(x); re = false; }
   else if ((x = q('data-nask'))) { askNotes(x); re = false; }
+  else if (q('data-ansclr')) { cfg.asks = (cfg.asks || []).filter(a => !a.ans); save(); }
   else if ((x = q('data-ansdel'))) { cfg.asks = (cfg.asks || []).filter(a => String(a.n) !== x.dataset.ansdel); save(); }
   else if (q('data-ntok')) { const b = $('#tokbox'); if (b) b.hidden = !b.hidden; re = false; }
   else if (q('data-ntoksave')) { const v = ($('#ghtok').value || '').trim(); api.setToken(v).then(() => { hasTok = !!v; $('#ghtok').value = ''; const b = $('#tokbox'); if (b) b.hidden = true; const k = $('[data-ntok]'); if (k) k.classList.toggle('on', hasTok); }); re = false; }

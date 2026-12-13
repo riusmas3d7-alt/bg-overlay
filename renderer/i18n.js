@@ -97,6 +97,8 @@ const FRX = {
   'Counters: removed the Tavern total line': 'Compteurs : ligne Total taverne retiree',
   'The overlay reopens on the screen you used last time (it always started on the main screen before)': 'L\'overlay se rouvre sur l\'ecran utilise la derniere fois (il demarrait toujours sur l\'ecran principal avant)',
   'Tavern halo: cards of a composition opened in the Comps tab glow in the game tavern (position is an estimate, to be checked in game)': 'Halo taverne : les cartes d\'une compo ouverte dans l\'onglet Comps brillent dans la taverne du jeu (position estimee, a verifier en jeu)',
+  'Notes: answers to questions can be removed with a clear ✕ button, and a Clear all answers link': 'Notes : les reponses aux questions se suppriment avec un bouton ✕ bien visible, et un lien Tout effacer',
+  '🗑 Clear all answers': '🗑 Effacer toutes les reponses',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
