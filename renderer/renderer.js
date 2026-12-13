@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [120, 'Comps list updated from HSReplay (Season 15, 19 compositions, tiers S/A/B)'],
   [119, 'Pool > Comps: the colour bar now sits inside each composition frame (the separator lines run under it)'],
   [118, 'History shows only the games played today; Comps colour bar is one continuous bar aligned with the composition frame'],
   [117, 'Pool > Comps: thinner colour bar on the compositions (the tier column is unchanged)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [115, 'Pool > Comps: Tavern halo ON/OFF button'],
   [114, 'Notes: answers to questions can be removed with a clear ✕ button, and a Clear all answers link'],
   [113, 'Tavern halo: cards of a composition opened in the Comps tab glow in the game tavern (position is an estimate, to be checked in game)'],
-  [112, 'The overlay reopens on the screen you used last time (it always started on the main screen before)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -192,18 +192,19 @@ const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games |
   return `${cfg.my && cfg.my.rating ? `<div class="gsum">${fr ? 'Cote actuelle' : 'Current rating'} <b>${cfg.my.rating}</b> · #${cfg.my.rank} (${esc(cfg.my.name)})</div>` : cfg.my && cfg.my.none ? `<div class="gsum">${fr ? 'Pseudo introuvable au classement (' : 'Not in the leaderboard ('}${esc(cfg.my.name)}${fr ? ') : cote à saisir à la main.' : '): enter the rating change by hand.'}</div>` : ''}<div class="gsum">${g.length} ${fr ? 'parties' : 'games'} · ${fr ? 'placement moyen' : 'avg placement'} <b>${avg.toFixed(1)}</b> · top 4 <b>${Math.round(t4 / g.filter(x => x.place).length * 100 || 0)}%</b>${hasD ? ` · ${fr ? 'cote' : 'rating'} <b class="${tot >= 0 ? 'gp' : 'gm'}">${tot > 0 ? '+' : ''}${tot}</b>` : ''}</div>` +
     g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.inc && (x.delta === '' || x.delta == null) ? (fr ? 'inclus ↑' : 'incl. ↑') : x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 6 * 36e5 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
 const normN = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+let _pp = null, _pi = null; // comps list cards by id (core) or by English name (add-ons, as read from the HSReplay detail pages)
+const cardOf = e => { if (_pp !== pool) { _pp = pool; const id = new Map(), nm = new Map(); pool.forEach(m => { id.set(m.id, m); id.set(String(m.id).replace(/_G$/, ''), m); const k = normN(m.name); if (!nm.has(k) || !/_G$/.test(m.id)) nm.set(k, m); }); _pi = { id, nm }; } return _pi.id.get(e) || _pi.nm.get(normN(e)); };
 function compsBody() { // compositions copied from Firestone (comps.json): core and add-on cards matched to the pool by card id
   if (!pool.length) return '<p class="dim">Card data not loaded yet (see Diagnostics).</p>';
-  const idx = new Map(); pool.forEach(m => { idx.set(m.id, m); idx.set(String(m.id).replace(/_G$/, ''), m); });
   const seen = new Set(S ? S.seen : []), tr = S ? S.tribes : [], known = !!(S && S.isBG && !S.over && tr.length === 5), fr = isFr();
   const DF = { Easy: 'Facile', Medium: 'Moyen', Hard: 'Difficile' };
   let h = '', miss = 0;
-  const list = ids => { const ms = [], s = new Set(); for (const id of ids) { const m = idx.get(id); if (m && !s.has(m.id)) { s.add(m.id); ms.push(m); } else if (!m) miss++; } return ms.sort((a, b) => a.tier - b.tier || byName(a, b)); };
+  const list = ids => { const ms = [], s = new Set(); for (const id of ids) { const m = cardOf(id); if (m && !s.has(m.id)) { s.add(m.id); ms.push(m); } else if (!m) miss++; } return ms.sort((a, b) => a.tier - b.tier || byName(a, b)); };
   const rows = ms => `<div class="list">${ms.map(m => row(m.id, { rc: RC[m.races[0] || 'NONE'], seen: seen.has(m.id), name: m.name, tip: m.text, races: m.races })).join('')}</div>`;
   const groups = new Map(), DC = { Easy: 'e', Medium: 'm', Hard: 'h' };
   for (const c of COMPS) {
     if (known && c.tribe && c.tribe !== 'ALL' && !tr.includes(c.tribe)) continue;
-    const core = list(c.core || []), add = list((c.addon || []).filter(x => !(c.core || []).includes(x)));
+    const core = list(c.core || []), add = list(c.addon || []).filter(m => !core.some(k => k.id === m.id));
     if (!core.length && !add.length) continue;
     const k = 'c:' + c.name, open = ui.open[k] ?? false, rt = c.rating || '?';
     let s = `<div class="cg" style="--rc:${RC[c.tribe] || '#b8b8d0'}"><div class="h3c" data-cx="${esc(k)}" style="--rc:${RC[c.tribe] || '#b8b8d0'}">${c.core && c.core[0] ? `<span class="ki" style="background-image:url(${art(c.core[0])})"></span>` : ''}<span class="cn">${esc(fr && c.fr ? c.fr : c.name)}</span><span class="cv">${open ? '▾' : '▸'}</span></div>`;
@@ -335,7 +336,7 @@ document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 
 function drawHalos() {
   let box = $('#ohalo'); if (!box) { box = document.createElement('div'); box.id = 'ohalo'; $('#stage').append(box); }
   const sl = (!cfg.noHalo && S && S.isBG && !S.over && S.phase !== 'combat' && S.shopSlots) || [], core = new Set(), add = new Set(), g = id => String(id).replace(/_G$/, '');
-  for (const c of COMPS || []) if (ui.open['c:' + c.name]) { (c.core || []).forEach(x => core.add(g(x))); (c.addon || []).forEach(x => add.add(g(x))); }
+  for (const c of COMPS || []) if (ui.open['c:' + c.name]) { (c.core || []).forEach(x => { const m = cardOf(x); if (m) core.add(g(m.id)); }); (c.addon || []).forEach(x => { const m = cardOf(x); if (m) add.add(g(m.id)); }); }
   const z = { cx: .5, y: .4, step: .105, w: .092, h: .25, ...(cfg.shop || {}) }, n = sl.length;
   const html = !(core.size || add.size) ? '' : sl.map((m, i) => { const b = g(m.id), k = core.has(b) ? 'c' : add.has(b) ? 'a' : ''; if (!k) return ''; return `<div class="hl2 ${k}" style="left:${(z.cx + (i - (n - 1) / 2) * z.step) * W()}px;top:${z.y * H()}px;width:${z.w * W()}px;height:${z.h * H()}px"></div>`; }).join('');
   if (box.dataset.k !== html) { box.dataset.k = html; box.innerHTML = html; }
