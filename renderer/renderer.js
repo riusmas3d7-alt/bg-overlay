@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [119, 'Pool > Comps: the colour bar now sits inside each composition frame (the separator lines run under it)'],
   [118, 'History shows only the games played today; Comps colour bar is one continuous bar aligned with the composition frame'],
   [117, 'Pool > Comps: thinner colour bar on the compositions (the tier column is unchanged)'],
   [116, 'Pool > Comps: a small gap between the tier letter and the composition colour bar, rounded and clipped corners'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [114, 'Notes: answers to questions can be removed with a clear ✕ button, and a Clear all answers link'],
   [113, 'Tavern halo: cards of a composition opened in the Comps tab glow in the game tavern (position is an estimate, to be checked in game)'],
   [112, 'The overlay reopens on the screen you used last time (it always started on the main screen before)'],
-  [111, 'Counters: removed the Tavern total line'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
