@@ -89,6 +89,7 @@ const FRX = {
   'Notes: the up to date (v..) text is removed (issue #43)': 'Notes : le texte « à jour (v..) » est retiré (issue #43)',
   'Counters: Automaton boost (Ancestral Automaton icon) added; unverified in a real game (issue #44)': 'Compteurs : boost Automate (icône Automate ancestral) ajouté ; non vérifié en vrai jeu (issue #44)',
   'Counters: its opacity slider goes down to 0 - frame and title bar disappear (title bar shows on hover), only the boosts stay visible (issue #45)': 'Compteurs : le curseur d\'opacité descend jusqu\'à 0 - le cadre et la barre de titre disparaissent (la barre réapparaît au survol), seuls les boosts restent visibles (issue #45)',
+  'Updates: issue numbers are no longer shown': 'Mises à jour : les numéros d\'issues ne sont plus affichés',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
@@ -103,11 +104,12 @@ const FRR = [
   [/^Preset (\d+)$/, 'Préréglage $1'], [/^Hide this bar \((.*) or the ☰ handle to bring it back\)$/, 'Masquer cette barre ($1 ou la poignée ☰ pour la rouvrir)'],
   [/^Show the main bar \((.*)\)$/, 'Afficher la barre principale ($1)']
 ];
+const NOISS = s => String(s).replace(/\s*\(issues? #\d+(?:(?:,|, and| and|\s)+#?\d+)*\)/gi, ''); // the changelog hides the issue numbers
 function trStr(s) {
   const t = s.trim(); if (!t) return s;
   let r = FRX[t];
   if (r == null) for (const [re, to] of FRR) if (re.test(t)) { r = t.replace(re, to); break; }
-  return r == null ? s : s.replace(t, r);
+  return r == null ? s : s.replace(t, NOISS(r));
 }
 function trDom(root, fr) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && /^(TEXTAREA|PRE|SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
