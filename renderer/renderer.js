@@ -148,7 +148,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   const total = false && tn > 1 && (ta > 0 || th_ > 0) ? `<div class="ct tot" data-name="Tavern total" data-tip="Sum of all the attack/health bonuses above (Blood gem, Elemental, ...)"><span class="ic">🍺</span><span>Tavern total</span><b>+${ta}/+${th_}</b></div>` : '';
   const rows = kept.map(o => {
     const gem = GEM.test(o.tag) && o.v == null ? 1 : 0, val = o.v != null ? '+' + o.v : `+${(o.a || 0) + gem}/+${(o.h || 0) + gem}`;
-    return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
+    return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic${/spell/i.test(o.label) ? ' ring' : ''}">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
   });
   const em = new Map();
   for (const e of S.enchants.filter(e => WANT.test(e.id + ' ' + e.name + ' ' + e.text) && !/deity|old god|blood ?gem/i.test(e.name + ' ' + e.text))) {
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [122, 'Spell boost icon: the shiny ring now sits on a round gold background like the Ballers; comps colour tint no longer covers the main card icon'],
   [121, 'The overlay reopens with the same windows as when you closed it (Counters, Opponents, Fight and Calendar are no longer hidden outside a game)'],
   [120, 'Comps list updated from HSReplay (Season 15, 19 compositions, tiers S/A/B)'],
   [119, 'Pool > Comps: the colour bar now sits inside each composition frame (the separator lines run under it)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [116, 'Pool > Comps: a small gap between the tier letter and the composition colour bar, rounded and clipped corners'],
   [116, 'Pool > Comps: the coloured edge of the comps no longer touches the tier column'],
   [115, 'Pool > Comps: Tavern halo ON/OFF button'],
-  [114, 'Notes: answers to questions can be removed with a clear ✕ button, and a Clear all answers link'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
