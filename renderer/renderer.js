@@ -73,7 +73,7 @@ function poolBody() {
   const tiers = tierSel(), active = ui.cats.size || ui.tiers.size || cfg.myTier;
   const PAIR = { ALL: 'NONE', TWMIN: 'TWMAJ' }; // chip pairs that never wrap onto two lines
   const GRP = k => k === 'MINIONS' || k === 'SPELLS' ? 0 : k === 'ALL' || k === 'NONE' ? 2 : k === 'TWMIN' || k === 'TWMAJ' ? 3 : 1; // thin bars between: Minions/Spells | tribes | All/Neutral | warps
-  const catChips = cats.map((c, i) => (i && GRP(cats[i - 1][0]) !== GRP(c[0]) ? '<span class="sep"></span>' : '') + (cats[i + 1] && PAIR[c[0]] === cats[i + 1][0] ? '<span class="twg">' : '') +
+  const catChips = cats.map((c, i) => (i && GRP(cats[i - 1][0]) !== GRP(c[0]) ? '<span class="sep"></span>' : '') + (cats[i + 1] && PAIR[c[0]] === cats[i + 1][0] ? '<span class="twg' + (c[0] === 'TWMIN' ? ' seg' : '') + '">' : '') +
     chip('data-m', c[0], (ICO.has(c[0]) ? `<img class="ci cim" src="ico/${c[0]}.png" alt="">` : TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '') +
     (i && PAIR[cats[i - 1][0]] === c[0] ? '</span>' : '')).join('');
   let h = `<div class="chips">${catChips}</div>` +
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [107, 'Pool: m warp and M warp are one joined two-sided button (left = minor, right = major)'],
   [106, 'Updates: issue numbers are no longer shown'],
   [105, 'Counters: its opacity slider goes down to 0 - frame and title bar disappear (title bar shows on hover), only the boosts stay visible (issue #45)'],
   [104, 'Counters: Automaton boost (Ancestral Automaton icon) added; unverified in a real game (issue #44)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [101, 'Notes: a ? button asks Claude a question instead of requesting an update; the answer appears in Notes and the Notes button lights up (issue #37)'],
   [100, 'History: the rating change is read straight from the end-of-game screen (macOS) instead of waiting for the leaderboard; filters layout back to normal (issue #38)'],
   [99, 'Pool: tribe filters are centred row by row (symmetric layout); the lobby tribes are read faster at the start of a game (issues #35, #36)'],
-  [98, 'Pool: a visible bar under the filters separates them from the card list (issue #34)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
