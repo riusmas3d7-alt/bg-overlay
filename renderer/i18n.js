@@ -108,6 +108,7 @@ const FRX = {
   'History shows only the games played today; Comps colour bar is one continuous bar aligned with the composition frame': 'History affiche seulement les parties du jour ; la barre de couleur des Comps est une seule barre alignee sur le cadre de la compo',
   'Pool > Comps: the colour bar now sits inside each composition frame (the separator lines run under it)': 'Pool > Comps : la barre de couleur est maintenant a l\'interieur du cadre de chaque compo (les lignes de separation passent dessous)',
   'Comps list updated from HSReplay (Season 15, 19 compositions, tiers S/A/B)': 'Liste des compos mise a jour depuis HSReplay (saison 15, 19 compos, tiers S/A/B)',
+  'The overlay reopens with the same windows as when you closed it (Counters, Opponents, Fight and Calendar are no longer hidden outside a game)': 'L\'overlay se rouvre avec les memes fenetres qu\'a sa fermeture (Counters, Opponents, Fight et Calendar ne sont plus masques hors partie)',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
