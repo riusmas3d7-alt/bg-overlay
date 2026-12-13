@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [123, 'Spell boost icon now uses the art of the Shining Ring card (gold ring kept as fallback)'],
   [122, 'Spell boost icon: the shiny ring now sits on a round gold background like the Ballers; comps colour tint no longer covers the main card icon'],
   [121, 'The overlay reopens with the same windows as when you closed it (Counters, Opponents, Fight and Calendar are no longer hidden outside a game)'],
   [120, 'Comps list updated from HSReplay (Season 15, 19 compositions, tiers S/A/B)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [117, 'Pool > Comps: thinner colour bar on the compositions (the tier column is unchanged)'],
   [116, 'Pool > Comps: a small gap between the tier letter and the composition colour bar, rounded and clipped corners'],
   [116, 'Pool > Comps: the coloured edge of the comps no longer touches the tier column'],
-  [115, 'Pool > Comps: Tavern halo ON/OFF button'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
