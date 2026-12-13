@@ -91,6 +91,7 @@ const FRX = {
   'Counters: its opacity slider goes down to 0 - frame and title bar disappear (title bar shows on hover), only the boosts stay visible (issue #45)': 'Compteurs : le curseur d\'opacité descend jusqu\'à 0 - le cadre et la barre de titre disparaissent (la barre réapparaît au survol), seuls les boosts restent visibles (issue #45)',
   'Updates: issue numbers are no longer shown': 'Mises à jour : les numéros d\'issues ne sont plus affichés',
   'Pool: m warp and M warp are one joined two-sided button (left = minor, right = major)': 'Pool : m warp et M warp forment un seul bouton à deux côtés (gauche = mineur, droite = majeur)',
+  'Pool: m warp and M warp cannot be selected together anymore, and they have more different icons': 'Pool : m warp et M warp ne peuvent plus être sélectionnés ensemble et leurs icônes sont plus différentes',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

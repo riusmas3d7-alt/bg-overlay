@@ -68,7 +68,7 @@ function poolBody() {
   const inGame = !!(S && S.isBG && !S.over), known = inGame && tr.length === 5, absent = r => known && r !== 'ALL' && r !== 'NONE' && !tr.includes(r); // tribes absent from the lobby are always hidden during a game
   const cats = [['MINIONS', 'Minions'], ['SPELLS', 'Spells'], ...races.filter(r => r !== 'NAGA' && !absent(r)).map(r => [r, rn(r)]), ['TWMIN', 'm warp'], ['TWMAJ', 'M warp']];
   const ICO = new Set(['MINIONS', 'SPELLS', 'BEAST', 'DEMON', 'DRAGON', 'ELEMENTAL', 'MECHANICAL', 'MURLOC', 'PIRATE', 'QUILBOAR', 'UNDEAD', 'ABERRATION', 'ALL', 'NONE']); // icons in renderer/ico (the other tribes still use emojis)
-  const TI = { MINIONS: '🃏', SPELLS: '✨', BEAST: '🐺', DEMON: '😈', DRAGON: '🐉', ELEMENTAL: '🔥', MECHANICAL: '⚙️', MURLOC: '🐟', NAGA: '🐍', PIRATE: '🏴‍☠️', QUILBOAR: '🐗', UNDEAD: '💀', ABERRATION: '👁️', TWMIN: '⏳', TWMAJ: '⌛' };
+  const TI = { MINIONS: '🃏', SPELLS: '✨', BEAST: '🐺', DEMON: '😈', DRAGON: '🐉', ELEMENTAL: '🔥', MECHANICAL: '⚙️', MURLOC: '🐟', NAGA: '🐍', PIRATE: '🏴‍☠️', QUILBOAR: '🐗', UNDEAD: '💀', ABERRATION: '👁️', TWMIN: '🕐', TWMAJ: '⏳' };
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${rc ? 'rcc' : ''} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
   const tiers = tierSel(), active = ui.cats.size || ui.tiers.size || cfg.myTier;
   const PAIR = { ALL: 'NONE', TWMIN: 'TWMAJ' }; // chip pairs that never wrap onto two lines
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [108, 'Pool: m warp and M warp cannot be selected together anymore, and they have more different icons'],
   [107, 'Pool: m warp and M warp are one joined two-sided button (left = minor, right = major)'],
   [106, 'Updates: issue numbers are no longer shown'],
   [105, 'Counters: its opacity slider goes down to 0 - frame and title bar disappear (title bar shows on hover), only the boosts stay visible (issue #45)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [102, 'Counters button hidden outside a game; Notes: Update button removed, Enter sends the note (Shift+Enter for a new line) (issues #39, #40, #41)'],
   [101, 'Notes: a ? button asks Claude a question instead of requesting an update; the answer appears in Notes and the Notes button lights up (issue #37)'],
   [100, 'History: the rating change is read straight from the end-of-game screen (macOS) instead of waiting for the leaderboard; filters layout back to normal (issue #38)'],
-  [99, 'Pool: tribe filters are centred row by row (symmetric layout); the lobby tribes are read faster at the start of a game (issues #35, #36)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -385,7 +385,7 @@ document.addEventListener('click', e => {
   else if (q('data-quit')) return api.quit();
   else if ((x = q('data-ptab'))) { cfg.poolTab = x.dataset.ptab; save(); layout(); }
   else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? !x.dataset.cx.startsWith('c:')); }
-  else if ((x = q('data-m'))) { const v = x.dataset.m; ui.cats.has(v) ? ui.cats.delete(v) : ui.cats.add(v); }
+  else if ((x = q('data-m'))) { const v = x.dataset.m; if (ui.cats.has(v)) ui.cats.delete(v); else { ui.cats.add(v); if (v === 'TWMIN') ui.cats.delete('TWMAJ'); else if (v === 'TWMAJ') ui.cats.delete('TWMIN'); } }
   else if ((x = q('data-t2'))) { const v = +x.dataset.t2; if (myTier()) { cfg.myTier = false; save(); ui.tiers.clear(); } ui.tiers.has(v) ? ui.tiers.delete(v) : ui.tiers.add(v); }
   else if (q('data-mytier')) { cfg.myTier = !cfg.myTier; save(); }
   else if (q('data-clear')) { ui.cats.clear(); ui.tiers.clear(); cfg.myTier = false; save(); }
