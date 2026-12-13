@@ -88,6 +88,7 @@ const FRX = {
   'Counters button hidden outside a game; Notes: Update button removed, Enter sends the note (Shift+Enter for a new line) (issues #39, #40, #41)': 'Bouton Compteurs masqué hors partie ; Notes : bouton Update retiré, Entrée envoie la note (Maj+Entrée pour un retour à la ligne) (issues #39, #40, #41)',
   'Notes: the up to date (v..) text is removed (issue #43)': 'Notes : le texte « à jour (v..) » est retiré (issue #43)',
   'Counters: Automaton boost (Ancestral Automaton icon) added; unverified in a real game (issue #44)': 'Compteurs : boost Automate (icône Automate ancestral) ajouté ; non vérifié en vrai jeu (issue #44)',
+  'Counters: its opacity slider goes down to 0 - frame and title bar disappear (title bar shows on hover), only the boosts stay visible (issue #45)': 'Compteurs : le curseur d\'opacité descend jusqu\'à 0 - le cadre et la barre de titre disparaissent (la barre réapparaît au survol), seuls les boosts restent visibles (issue #45)',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
