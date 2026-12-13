@@ -101,6 +101,7 @@ const FRX = {
   '🗑 Clear all answers': '🗑 Effacer toutes les reponses',
   'Pool > Comps: the coloured edge of the comps no longer touches the tier column': 'Pool > Comps : le bord coloré des compos ne déborde plus sur la colonne des tiers',
   'Pool > Comps: Tavern halo ON/OFF button': 'Pool > Comps : bouton Halo taverne ON/OFF',
+  'Counters window and its button now disappear when the game is over, and come back when a game starts': 'La fenêtre Counters et son bouton disparaissent maintenant à la fin de la partie, et reviennent au début d\'une partie',
   '✨ Tavern halo: ON': '✨ Halo taverne : ON',
   '✨ Tavern halo: OFF': '✨ Halo taverne : OFF',
   'Pool > Comps: a small gap between the tier letter and the composition colour bar, rounded and clipped corners': 'Pool > Comps : petit espace entre la lettre du tier et la barre de couleur de la compo, coins arrondis et rognes',

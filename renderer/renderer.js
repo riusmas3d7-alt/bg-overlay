@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [124, 'Counters window and its button now disappear when the game is over, and come back when a game starts'],
   [123, 'Spell boost icon now uses the art of the Shining Ring card (gold ring kept as fallback)'],
   [122, 'Spell boost icon: the shiny ring now sits on a round gold background like the Ballers; comps colour tint no longer covers the main card icon'],
   [121, 'The overlay reopens with the same windows as when you closed it (Counters, Opponents, Fight and Calendar are no longer hidden outside a game)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [118, 'History shows only the games played today; Comps colour bar is one continuous bar aligned with the composition frame'],
   [117, 'Pool > Comps: thinner colour bar on the compositions (the tier column is unchanged)'],
   [116, 'Pool > Comps: a small gap between the tier letter and the composition colour bar, rounded and clipped corners'],
-  [116, 'Pool > Comps: the coloured edge of the comps no longer touches the tier column'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -252,12 +252,12 @@ function layout() {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
     if (id !== 'dock') { m.style.width = g.w + 'px'; const fit = id === 'pool' && cfg.poolTab === 'comps'; m.style.height = g.col || fit ? 'auto' : g.h + 'px'; m.style.maxHeight = fit && !g.col ? g.h + 'px' : ''; }
-    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : id === 'diag' || !g.vis || (id === 'games' && !isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
+    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : id === 'diag' || !g.vis || (id === 'games' && !isIdle()) || (id === 'ctr' && isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
   }
 }
 function dockHtml() {
-  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle() || geom('ctr').vis) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>`).join('') +
+  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle()) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>`).join('') +
     `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
