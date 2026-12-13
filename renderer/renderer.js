@@ -145,7 +145,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   const kept = [...g.values()].filter(o => !(/OLD_GOD/i.test(o.tag) && (o.a || 0) <= 1 && (o.h || 0) <= 1 && o.v == null) && !(GEM.test(o.tag) && (o.a || 0) <= 0 && (o.h || 0) <= 0 && o.v == null));
   let ta = 0, th_ = 0, tn = 0;
   for (const o of kept) if (o.v == null) { const gem = GEM.test(o.tag) ? 1 : 0; ta += (o.a || 0) + gem; th_ += (o.h || 0) + gem; tn++; }
-  const total = tn > 1 && (ta > 0 || th_ > 0) ? `<div class="ct tot" data-name="Tavern total" data-tip="Sum of all the attack/health bonuses above (Blood gem, Elemental, ...)"><span class="ic">🍺</span><span>Tavern total</span><b>+${ta}/+${th_}</b></div>` : '';
+  const total = false && tn > 1 && (ta > 0 || th_ > 0) ? `<div class="ct tot" data-name="Tavern total" data-tip="Sum of all the attack/health bonuses above (Blood gem, Elemental, ...)"><span class="ic">🍺</span><span>Tavern total</span><b>+${ta}/+${th_}</b></div>` : '';
   const rows = kept.map(o => {
     const gem = GEM.test(o.tag) && o.v == null ? 1 : 0, val = o.v != null ? '+' + o.v : `+${(o.a || 0) + gem}/+${(o.h || 0) + gem}`;
     return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
@@ -160,7 +160,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   }
   const ef = [...em.values()].filter(o => (o.hasN === 2 || o.n > 0) && !(/ooze/i.test(o.nm) && o.hasN === 2 && o.a <= 1 && o.b <= 1)).map(({ ic, nm, n, a, b, hasN, tip }) => `<div class="ct" ${ic && ic.id ? `data-card="${esc(ic.id)}" data-cn="${esc(ic.cname || '')}"` : ''} data-name="${esc(nm)}" data-tip="${esc(tip)}">${ic && ic.id ? th(ic.id, { name: nm, cname: ic.cname }) : `<span class="ic">${(EMO.find(x => x[0].test(nm)) || [0, '✦'])[1]}</span>`}<span>${esc(nm)}</span><b>${hasN === 2 ? '+' + a + (b ? '/+' + b : '') : '×' + n}</b></div>`);
   const tg = sh.filter(i => i.tag && S.nums && (S.nums[i.tag] || 0) >= 1).map(i => `<div class="ct" ${i.id ? `data-card="${esc(i.id)}" data-cn="${esc(i.cname || '')}"` : ''} data-name="${esc(i.label)}">${i.id ? th(i.id, { name: i.label, cname: i.cname }) : '<span class="ic">💀</span>'}<span>${esc(i.label)}</span><b>+${S.nums[i.tag]}</b></div>`);
-  return (total ? [total] : []).concat(rows, ef, tg).join('');
+  return [].concat(rows, ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [111, 'Counters: removed the Tavern total line'],
   [110, 'New Dusk theme (slate blue-violet, taken from the Hearthstone texture)'],
   [109, 'Pool: new ouroboros clock icon for m warp, and a golden version for M warp'],
   [108, 'Pool: m warp and M warp cannot be selected together anymore, and they have more different icons'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [105, 'Counters: its opacity slider goes down to 0 - frame and title bar disappear (title bar shows on hover), only the boosts stay visible (issue #45)'],
   [104, 'Counters: Automaton boost (Ancestral Automaton icon) added; unverified in a real game (issue #44)'],
   [103, 'Notes: the up to date (v..) text is removed (issue #43)'],
-  [102, 'Counters button hidden outside a game; Notes: Update button removed, Enter sends the note (Shift+Enter for a new line) (issues #39, #40, #41)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();

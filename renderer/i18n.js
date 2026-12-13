@@ -94,6 +94,7 @@ const FRX = {
   'Pool: m warp and M warp cannot be selected together anymore, and they have more different icons': 'Pool : m warp et M warp ne peuvent plus être sélectionnés ensemble et leurs icônes sont plus différentes',
   'Pool: new ouroboros clock icon for m warp, and a golden version for M warp': 'Pool : nouvelle icone horloge ouroboros pour m warp, et version doree pour M warp',
   'New Dusk theme (slate blue-violet, taken from the Hearthstone texture)': 'Nouveau theme Dusk (bleu-violet ardoise, tire de la texture Hearthstone)',
+  'Counters: removed the Tavern total line': 'Compteurs : ligne Total taverne retiree',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
