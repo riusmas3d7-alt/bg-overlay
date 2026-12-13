@@ -155,6 +155,15 @@ class Tracker {
     }
     return [...out];
   }
+  shopSlots() { // same cards as shop() but in the tavern's left-to-right order (ZONE_POSITION)
+    if (this.phase === 'combat') return [];
+    const out = [];
+    for (const e of this.ents.values()) {
+      const ct = e.tags.CARDTYPE || ''; if (!(ct === 'MINION' || /SPELL/.test(ct)) || e.tags.ZONE !== 'PLAY' || +e.tags.CONTROLLER === this.lp || e.born === 'combat' || !e.cardId) continue;
+      const b = this.cards.base(e.cardId); if (b) out.push({ id: b.id, pos: +e.tags.ZONE_POSITION || 0 });
+    }
+    return out.sort((a, b) => a.pos - b.pos);
+  }
   heroes() {
     const m = new Map();
     for (const e of this.ents.values()) if (e.tags.CARDTYPE === 'HERO' && +e.tags.PLAYER_LEADERBOARD_PLACE > 0) m.set(+e.tags.PLAYER_ID || e.id, e);
@@ -188,7 +197,7 @@ class Tracker {
       nextOpp: this.nextOpp, combatNo: this.combatNo, nums: Object.fromEntries(Object.entries(pe ? pe.tags : {}).filter(([k]) => /^\d+$/.test(k)).map(([k, v]) => [k, +v || 0])), heroes, boosts, enchants: [...grp.values()].map(g => ({ ...g, count: g.count - ((this.enchBase || {})[g.id] || 0) })).filter(g => g.count > 0 || /REFRESH/i.test(g.id)), seen: [...this.seen], tribes: [...this.tribes], shop: this.shop(), fightRaw: this.fight, myBoard: this.phase === 'combat' ? null : this.myBoard(),
       diag: { lines: this.lines, entities: this.ents.size, isBG: this.isBG, localPid: lp, step: this.step, turn: this.turn,
         phase: this.phase, nextOpp: this.nextOpp, boardsStored: this.boards.size,
-        enchAll: this.enchAll, enchBase: this.enchBase, enchSample: this.enchSample, shopCount: this.shop().length,
+        enchAll: this.enchAll, enchBase: this.enchBase, enchSample: this.enchSample, shopCount: this.shop().length, shopSlots: this.shopSlots(),
         phaseLog: this.phaseLog, fightDiag: this.fight ? { no: this.fight.no, counts: this.fight.d } : null, gameTags: (this.ents.get(this.gameId) || {}).tags || null,
         heroSubsets: (() => { const o = {}; for (const e of this.ents.values()) if (e.tags.CARDTYPE === 'HERO') for (const k in e.tags) if (/^BACON_SUBSET_/.test(k)) o[k] = (o[k] || 0) + 1; return o; })(),
         offeredHeroes: [...this.ents.values()].filter(e => e.tags.CARDTYPE === 'HERO' && e.tags.BACON_HERO_CAN_BE_DRAFTED).slice(-12).map(e => ({ id: e.cardId, zone: e.tags.ZONE, subsets: Object.keys(e.tags).filter(k => /^BACON_SUBSET_/.test(k)) })),

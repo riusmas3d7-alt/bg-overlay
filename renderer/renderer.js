@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [113, 'Tavern halo: cards of a composition opened in the Comps tab glow in the game tavern (position is an estimate, to be checked in game)'],
   [112, 'The overlay reopens on the screen you used last time (it always started on the main screen before)'],
   [111, 'Counters: removed the Tavern total line'],
   [110, 'New Dusk theme (slate blue-violet, taken from the Hearthstone texture)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [107, 'Pool: m warp and M warp are one joined two-sided button (left = minor, right = major)'],
   [106, 'Updates: issue numbers are no longer shown'],
   [105, 'Counters: its opacity slider goes down to 0 - frame and title bar disappear (title bar shows on hover), only the boosts stay visible (issue #45)'],
-  [104, 'Counters: Automaton boost (Ancestral Automaton icon) added; unverified in a real game (issue #44)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -279,7 +279,7 @@ function render() {
     c.innerHTML = R[id](); c.scrollTop = y;
   }
   for (const [id] of MODS) { const m = $('#m-' + id); setOp(m, id, geom(id).a ?? cfg.a); m.dataset.theme = geom(id).theme || cfg.theme || 'tavern'; }
-  drawLabels();
+  drawLabels(); drawHalos();
   const st = $('#st'); if (st) st.textContent = S && S.isBG && !S.over ? `T${Math.ceil(S.turn / 2)}` : 'no BG game';
 }
 const refresh = () => { if ($('#pv').hidden) render(); else pend = true; };
@@ -331,6 +331,15 @@ document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 
 
 // ---- Zones over the game's leaderboard: hovering a portrait shows that opponent (no clicks needed).
 // Small permanent labels left of each opponent on the game's leaderboard: pseudo, + rating when above 10,000.
+// Halo on the tavern cards that belong to a composition opened in the Comps tab (core = gold, add-on = soft blue). Position is an estimate (centred row), tune with cfg.shop.
+function drawHalos() {
+  let box = $('#ohalo'); if (!box) { box = document.createElement('div'); box.id = 'ohalo'; $('#stage').append(box); }
+  const sl = (S && S.isBG && !S.over && S.phase !== 'combat' && S.shopSlots) || [], core = new Set(), add = new Set(), g = id => String(id).replace(/_G$/, '');
+  for (const c of COMPS || []) if (ui.open['c:' + c.name]) { (c.core || []).forEach(x => core.add(g(x))); (c.addon || []).forEach(x => add.add(g(x))); }
+  const z = { cx: .5, y: .4, step: .105, w: .092, h: .25, ...(cfg.shop || {}) }, n = sl.length;
+  const html = !(core.size || add.size) ? '' : sl.map((m, i) => { const b = g(m.id), k = core.has(b) ? 'c' : add.has(b) ? 'a' : ''; if (!k) return ''; return `<div class="hl2 ${k}" style="left:${(z.cx + (i - (n - 1) / 2) * z.step) * W()}px;top:${z.y * H()}px;width:${z.w * W()}px;height:${z.h * H()}px"></div>`; }).join('');
+  if (box.dataset.k !== html) { box.dataset.k = html; box.innerHTML = html; }
+}
 function drawLabels() {
   let box = $('#olab'); if (!box) { box = document.createElement('div'); box.id = 'olab'; $('#stage').append(box); }
   const hs = (S && S.isBG && !S.over && S.heroes) || [], z = cfg.zone, sz = z.size * H(), right = 0;
