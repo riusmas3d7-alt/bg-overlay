@@ -105,6 +105,7 @@ const FRX = {
   '✨ Tavern halo: OFF': '✨ Halo taverne : OFF',
   'Pool > Comps: a small gap between the tier letter and the composition colour bar, rounded and clipped corners': 'Pool > Comps : petit espace entre la lettre du tier et la barre de couleur de la compo, coins arrondis et rognes',
   'Pool > Comps: thinner colour bar on the compositions (the tier column is unchanged)': 'Pool > Comps : barre de couleur des compos plus fine (la colonne des tiers ne change pas)',
+  'History shows only the games played today; Comps colour bar is one continuous bar aligned with the composition frame': 'History affiche seulement les parties du jour ; la barre de couleur des Comps est une seule barre alignee sur le cadre de la compo',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

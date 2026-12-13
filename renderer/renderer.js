@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [118, 'History shows only the games played today; Comps colour bar is one continuous bar aligned with the composition frame'],
   [117, 'Pool > Comps: thinner colour bar on the compositions (the tier column is unchanged)'],
   [116, 'Pool > Comps: a small gap between the tier letter and the composition colour bar, rounded and clipped corners'],
   [116, 'Pool > Comps: the coloured edge of the comps no longer touches the tier column'],
@@ -183,11 +184,10 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [113, 'Tavern halo: cards of a composition opened in the Comps tab glow in the game tavern (position is an estimate, to be checked in game)'],
   [112, 'The overlay reopens on the screen you used last time (it always started on the main screen before)'],
   [111, 'Counters: removed the Tavern total line'],
-  [110, 'New Dusk theme (slate blue-violet, taken from the Hearthstone texture)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
-const gamesBody = () => { const g = cfg.games || [], fr = isFr();
-  if (!g.length) return `${''}<p class="dim">${fr ? 'Aucune partie enregistrée. Elles apparaissent ici à la fin de chaque partie.' : 'No game recorded yet. They appear here when a game ends.'}</p>`;
+const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
+  if (!g.length) return `${''}<p class="dim">${fr ? 'Aucune partie aujourd\'hui. Elles apparaissent ici à la fin de chaque partie.' : 'No game today. They appear here when a game ends.'}</p>`;
   const avg = g.reduce((s, x) => s + (x.place || 0), 0) / g.filter(x => x.place).length || 0, t4 = g.filter(x => x.place && x.place <= 4).length, tot = g.reduce((s, x) => s + (+x.delta || 0), 0), hasD = g.some(x => x.delta !== '' && x.delta != null);
   return `${cfg.my && cfg.my.rating ? `<div class="gsum">${fr ? 'Cote actuelle' : 'Current rating'} <b>${cfg.my.rating}</b> · #${cfg.my.rank} (${esc(cfg.my.name)})</div>` : cfg.my && cfg.my.none ? `<div class="gsum">${fr ? 'Pseudo introuvable au classement (' : 'Not in the leaderboard ('}${esc(cfg.my.name)}${fr ? ') : cote à saisir à la main.' : '): enter the rating change by hand.'}</div>` : ''}<div class="gsum">${g.length} ${fr ? 'parties' : 'games'} · ${fr ? 'placement moyen' : 'avg placement'} <b>${avg.toFixed(1)}</b> · top 4 <b>${Math.round(t4 / g.filter(x => x.place).length * 100 || 0)}%</b>${hasD ? ` · ${fr ? 'cote' : 'rating'} <b class="${tot >= 0 ? 'gp' : 'gm'}">${tot > 0 ? '+' : ''}${tot}</b>` : ''}</div>` +
     g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.inc && (x.delta === '' || x.delta == null) ? (fr ? 'inclus ↑' : 'incl. ↑') : x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 6 * 36e5 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
