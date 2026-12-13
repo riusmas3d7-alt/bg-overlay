@@ -290,7 +290,10 @@ function tick() {
 app.whenReady().then(async () => {
   if (app.setActivationPolicy) app.setActivationPolicy('accessory'); // no Dock icon, never steals activation
   if (app.dock) app.dock.hide();
-  win = new BrowserWindow({ ...screen.getPrimaryDisplay().bounds, show: false, ...(MAC ? { type: 'panel' } : {}), focusable: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true,
+  const dispFile = path.join(app.getPath('userData'), 'display.json');
+  let startDisp = screen.getPrimaryDisplay();
+  try { const sid = JSON.parse(fs.readFileSync(dispFile, 'utf8')).id; const f = screen.getAllDisplays().find(d => d.id === sid); if (f) startDisp = f; } catch {}
+  win = new BrowserWindow({ ...startDisp.bounds, show: false, ...(MAC ? { type: 'panel' } : {}), focusable: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true,
     skipTaskbar: true, resizable: false, movable: false, fullscreenable: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, webviewTag: true } });
   win.setIgnoreMouseEvents(true, { forward: true }); // click-through except over modules
@@ -420,8 +423,8 @@ app.whenReady().then(async () => {
   ipcMain.on('update-run', runUpdate);
   setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 15 * 60 * 1000);
   ipcMain.on('quit', () => app.quit());
-  let di = 0;
-  globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); });
+  let di = Math.max(0, screen.getAllDisplays().findIndex(d => d.id === startDisp.id));
+  globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); try { fs.writeFileSync(dispFile, JSON.stringify({ id: ds[di].id })); } catch {} }); // the chosen screen is remembered for the next launch
   globalShortcut.register('CommandOrControl+Shift+F', () => { win.setFocusable(!win.isFocusable()); note('Focusable: ' + win.isFocusable()); schedule(); });
   globalShortcut.register('CommandOrControl+Shift+H', () => { if (win.isVisible()) { win.hide(); userHidden = true; } else { win.showInactive(); send('mini', false); userHidden = false; autoHidden = false; } });
   globalShortcut.register('CommandOrControl+Shift+D', () => send('cmd', 'dock'));
