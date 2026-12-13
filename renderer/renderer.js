@@ -15,7 +15,7 @@ const TRIBE_TAG = [['MURLOC', 'MURLOC'], ['BEAST', 'BEAST'], ['MECH', 'MECHANICA
 const HOST = 'https://art.hearthstonejson.com/v1/', art = id => `${HOST}256x/${id}.jpg`;
 const renderUrls = id => { const f = x => `${HOST}render/latest/${isFr() ? 'frFR' : 'enUS'}/256x/${x}.png`; return /_G$/.test(id) ? [f(id), f(id.slice(0, -2))] : [f(id)]; };
 const WAIT = '<p class="dim">Waiting for a Battlegrounds game…</p>';
-const THEMES = [["tavern", "Tavern", "linear-gradient(90deg,#43301f,#8c6a47)"], ["arcane", "Arcane", "linear-gradient(90deg,#33194f,#b06cf0)"], ["slate", "Slate", "linear-gradient(90deg,#252d38,#566579)"], ["forest", "Forest", "linear-gradient(90deg,#243324,#5d7a48)"], ["ember", "Ember", "linear-gradient(90deg,#34201f,#c0583e)"], ["frost", "Frost", "linear-gradient(90deg,#1f3140,#4f8aa8)"], ["void", "Void", "linear-gradient(90deg,#000,#7fd0ff)"]];
+const THEMES = [["tavern", "Tavern", "linear-gradient(90deg,#43301f,#8c6a47)"], ["arcane", "Arcane", "linear-gradient(90deg,#33194f,#b06cf0)"], ["slate", "Slate", "linear-gradient(90deg,#252d38,#566579)"], ["forest", "Forest", "linear-gradient(90deg,#243324,#5d7a48)"], ["ember", "Ember", "linear-gradient(90deg,#34201f,#c0583e)"], ["frost", "Frost", "linear-gradient(90deg,#1f3140,#4f8aa8)"], ["void", "Void", "linear-gradient(90deg,#000,#7fd0ff)"], ["dusk", "Dusk", "linear-gradient(90deg,#22223b,#5e6091)"]];
 const DEF = { presets: {}, notes: '', theme: 'tavern', keep: false, zone: { x: .162, y: .19, step: .0872, size: .085 }, th: 46, cap: false, dead: false, lock: false, a: .92, mods: {} };
 let upd = {};
 let cfg = { ...DEF, mods: {} }, pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, icons = [], S = null;
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [110, 'New Dusk theme (slate blue-violet, taken from the Hearthstone texture)'],
   [109, 'Pool: new ouroboros clock icon for m warp, and a golden version for M warp'],
   [108, 'Pool: m warp and M warp cannot be selected together anymore, and they have more different icons'],
   [107, 'Pool: m warp and M warp are one joined two-sided button (left = minor, right = major)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [104, 'Counters: Automaton boost (Ancestral Automaton icon) added; unverified in a real game (issue #44)'],
   [103, 'Notes: the up to date (v..) text is removed (issue #43)'],
   [102, 'Counters button hidden outside a game; Notes: Update button removed, Enter sends the note (Shift+Enter for a new line) (issues #39, #40, #41)'],
-  [101, 'Notes: a ? button asks Claude a question instead of requesting an update; the answer appears in Notes and the Notes button lights up (issue #37)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
