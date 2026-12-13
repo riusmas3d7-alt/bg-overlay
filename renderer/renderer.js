@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [117, 'Pool > Comps: thinner colour bar on the compositions (the tier column is unchanged)'],
   [116, 'Pool > Comps: a small gap between the tier letter and the composition colour bar, rounded and clipped corners'],
   [116, 'Pool > Comps: the coloured edge of the comps no longer touches the tier column'],
   [115, 'Pool > Comps: Tavern halo ON/OFF button'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [112, 'The overlay reopens on the screen you used last time (it always started on the main screen before)'],
   [111, 'Counters: removed the Tavern total line'],
   [110, 'New Dusk theme (slate blue-violet, taken from the Hearthstone texture)'],
-  [109, 'Pool: new ouroboros clock icon for m warp, and a golden version for M warp'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
