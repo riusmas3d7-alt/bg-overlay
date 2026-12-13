@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [115, 'Pool > Comps: Tavern halo ON/OFF button'],
   [114, 'Notes: answers to questions can be removed with a clear ✕ button, and a Clear all answers link'],
   [113, 'Tavern halo: cards of a composition opened in the Comps tab glow in the game tavern (position is an estimate, to be checked in game)'],
   [112, 'The overlay reopens on the screen you used last time (it always started on the main screen before)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [109, 'Pool: new ouroboros clock icon for m warp, and a golden version for M warp'],
   [108, 'Pool: m warp and M warp cannot be selected together anymore, and they have more different icons'],
   [107, 'Pool: m warp and M warp are one joined two-sided button (left = minor, right = major)'],
-  [106, 'Updates: issue numbers are no longer shown'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const g = cfg.games || [], fr = isFr();
@@ -212,7 +212,7 @@ function compsBody() { // compositions copied from Firestone (comps.json): core 
     groups.set(rt, (groups.get(rt) || '') + s);
   }
   for (const [rt, s] of groups) h += `<div class="tg"><div class="tl t${esc(rt)}">${esc(rt)}</div><div class="tb">${s}</div></div>`;
-  return h || '<p class="dim">Nothing found.</p>';
+  return `<div class="chalo"><span class="chip ${cfg.noHalo ? '' : 'on'}" data-halo title="Glow the tavern cards of the comps you opened below">✨ Tavern halo: ${cfg.noHalo ? 'OFF' : 'ON'}</span></div>` + (h || '<p class="dim">Nothing found.</p>');
 }
 const poolTabs = () => `<div class="ptabs"><span class="ptab ${cfg.poolTab === 'comps' ? '' : 'on'}" data-ptab="pool">Pool</span><span class="ptab ${cfg.poolTab === 'comps' ? 'on' : ''}" data-ptab="comps">Comps</span></div>`;
 const R = { updates: histBody, games: gamesBody, pool: () => poolTabs() + (cfg.poolTab === 'comps' ? compsBody() : poolBody()), notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
@@ -334,7 +334,7 @@ document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 
 // Halo on the tavern cards that belong to a composition opened in the Comps tab (core = gold, add-on = soft blue). Position is an estimate (centred row), tune with cfg.shop.
 function drawHalos() {
   let box = $('#ohalo'); if (!box) { box = document.createElement('div'); box.id = 'ohalo'; $('#stage').append(box); }
-  const sl = (S && S.isBG && !S.over && S.phase !== 'combat' && S.shopSlots) || [], core = new Set(), add = new Set(), g = id => String(id).replace(/_G$/, '');
+  const sl = (!cfg.noHalo && S && S.isBG && !S.over && S.phase !== 'combat' && S.shopSlots) || [], core = new Set(), add = new Set(), g = id => String(id).replace(/_G$/, '');
   for (const c of COMPS || []) if (ui.open['c:' + c.name]) { (c.core || []).forEach(x => core.add(g(x))); (c.addon || []).forEach(x => add.add(g(x))); }
   const z = { cx: .5, y: .4, step: .105, w: .092, h: .25, ...(cfg.shop || {}) }, n = sl.length;
   const html = !(core.size || add.size) ? '' : sl.map((m, i) => { const b = g(m.id), k = core.has(b) ? 'c' : add.has(b) ? 'a' : ''; if (!k) return ''; return `<div class="hl2 ${k}" style="left:${(z.cx + (i - (n - 1) / 2) * z.step) * W()}px;top:${z.y * H()}px;width:${z.w * W()}px;height:${z.h * H()}px"></div>`; }).join('');
@@ -394,6 +394,7 @@ document.addEventListener('click', e => {
   else if (q('data-reset')) { cfg.mods = {}; save(); layout(); dockHtml(); }
   else if (q('data-quit')) return api.quit();
   else if ((x = q('data-ptab'))) { cfg.poolTab = x.dataset.ptab; save(); layout(); }
+  else if (q('data-halo')) { cfg.noHalo = !cfg.noHalo; save(); drawHalos(); }
   else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? !x.dataset.cx.startsWith('c:')); }
   else if ((x = q('data-m'))) { const v = x.dataset.m; if (ui.cats.has(v)) ui.cats.delete(v); else { ui.cats.add(v); if (v === 'TWMIN') ui.cats.delete('TWMAJ'); else if (v === 'TWMAJ') ui.cats.delete('TWMIN'); } }
   else if ((x = q('data-t2'))) { const v = +x.dataset.t2; if (myTier()) { cfg.myTier = false; save(); ui.tiers.clear(); } ui.tiers.has(v) ? ui.tiers.delete(v) : ui.tiers.add(v); }
