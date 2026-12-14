@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [133, 'Counters: choose the text colour of the boosts (🖌), and block hovering on the window with 👻 in the main bar'],
   [132, 'Timer fixed: a typo from the last builds froze its detection of the game window; it also handles Hearthstone on another desktop now'],
   [131, 'Notes and questions sent to Claude now carry the overlay build number they were written on'],
   [130, 'Timer window: a saved position outside the screen is detected and reset, and every display of the timer is logged in the diagnostics'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [127, 'History: the placement keeps updating for a few minutes after the game ends and the end screen value wins (was off by one); transparent corner of Counters'],
   [126, 'New Counters boost: Extra gold for next turn, with the Careful Investment icon (tag name unverified in a real game)'],
   [125, 'Removed the Tavern halo option (Pool > Comps) and the glow on tavern cards'],
-  [124, 'Counters window and its button now disappear when the game is over, and come back when a game starts'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -231,6 +231,9 @@ const MODS = [
   ['updates', 'Updates', () => ({ x: W() / 2 - 180, y: 140, w: 360, h: 260, vis: false })],
   ['diag', 'Diagnostics', () => ({ x: W() / 2 - 200, y: 120, w: 400, h: 380, vis: false })]];
 const FRAMEONLY = new Set(['ctr']);
+const CTRCOLORS = [['', 'Default', '#888'], ['#ffffff', 'White', '#fff'], ['#111111', 'Black', '#111'], ['#ffd84a', 'Yellow', '#ffd84a'], ['#ff9a3c', 'Orange', '#ff9a3c'], ['#ff5a5a', 'Red', '#ff5a5a'], ['#ff7ad9', 'Pink', '#ff7ad9'], ['#c58cff', 'Purple', '#c58cff'], ['#5ab4ff', 'Blue', '#5ab4ff'], ['#4ff0e0', 'Cyan', '#4ff0e0'], ['#6dff7a', 'Green', '#6dff7a']];
+// Boost text colour, and the Counters "ignore the mouse" mode (no hover at all, the game underneath gets the mouse)
+const ctrStyle = m => { const c = cfg.ctrColor || ''; m.classList.toggle('tc', !!c); if (c) m.style.setProperty('--ctrc', c); else m.style.removeProperty('--ctrc'); m.classList.toggle('pt', !!cfg.ctrPass); };
 const setOp = (m, id, v) => { if (FRAMEONLY.has(id)) { m.classList.add('fa'); m.classList.toggle('ghost', v <= .04); m.style.opacity = 1; m.style.setProperty('--fo', v); } else m.style.opacity = v; };
 const geom = id => ({ vis: true, ...MODS.find(m => m[0] === id)[2](), ...(cfg.mods[id] || {}) });
 const setG = (id, p) => { cfg.mods[id] = { ...(cfg.mods[id] || {}), ...p }; save(); };
@@ -239,7 +242,7 @@ function build() {
   for (const [id, title] of MODS) {
     const m = document.createElement('div'); m.className = 'mod ' + id; m.id = 'm-' + id;
     m.innerHTML = id === 'dock' ? '<div class="mh dockbar"></div>' :
-      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
+      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
     st.append(m);
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (' + MODK + 'D)'; dk.textContent = '☰'; st.append(dk);
@@ -252,12 +255,12 @@ function layout() {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
     if (id !== 'dock') { m.style.width = g.w + 'px'; const fit = id === 'pool' && cfg.poolTab === 'comps'; m.style.height = g.col || fit ? 'auto' : g.h + 'px'; m.style.maxHeight = fit && !g.col ? g.h + 'px' : ''; }
-    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : id === 'diag' || !g.vis || (id === 'games' && !isIdle()) || (id === 'ctr' && isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a);
+    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : id === 'diag' || !g.vis || (id === 'games' && !isIdle()) || (id === 'ctr' && isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a); if (id === 'ctr') ctrStyle(m);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
   }
 }
 function dockHtml() {
-  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle()) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>`).join('') +
+  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle()) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>` + (m[0] === 'ctr' ? `<button data-ctrpt class="${cfg.ctrPass ? 'on' : ''}" title="Counters: block hovering (the mouse goes through to the game)">👻</button>` : '')).join('') +
     `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
@@ -373,6 +376,9 @@ document.addEventListener('click', e => {
   else if ((x = q('data-pre-ash'))) { const pz = SHARED[x.dataset.preAsh]; if (pz) { const o = JSON.parse(JSON.stringify(pz)); delete o.notes; Object.assign(cfg, o); save(); layout(); dockHtml(); render(); } $('#pm') && $('#pm').remove(); re = false; }
   else if ((x = q('data-pre-apply'))) { const pz = (cfg.presets || {})[x.dataset.preApply]; if (pz) { Object.assign(cfg, JSON.parse(JSON.stringify(pz))); save(); layout(); dockHtml(); render(); } $('#pm') && $('#pm').remove(); re = false; }
   else if ((x = q('data-theme-btn'))) { $('#pm') && $('#pm').remove(); themeMenu(x, ''); }
+  else if ((x = q('data-ctrc'))) { colorMenu(x); re = false; }
+  else if ((x = q('data-set-ctrc'))) { cfg.ctrColor = x.dataset.setCtrc; save(); themeMenu(null); layout(); }
+  else if (q('data-ctrpt')) { cfg.ctrPass = !cfg.ctrPass; save(); hidePv(); layout(); dockHtml(); }
   else if ((x = q('data-mt'))) { themeMenu(x, x.dataset.mt); }
   else if ((x = q('data-set-theme'))) { const f = $('#tm').dataset.for; if (f) setG(f, { theme: x.dataset.setTheme || null }); else { cfg.theme = x.dataset.setTheme; save(); } themeMenu(null); layout(); }
   else if (q('data-upd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
@@ -489,7 +495,7 @@ function tintRows(root = document) {
 }
 new MutationObserver(() => tintRows()).observe(document.body, { childList: true, subtree: true });
 
-const PRESET_KEYS = ['theme', 'a', 'th', 'mods', 'zone', 'dockHide', 'hideDmg', 'notes'];
+const PRESET_KEYS = ['theme', 'a', 'th', 'mods', 'zone', 'dockHide', 'hideDmg', 'notes', 'ctrColor', 'ctrPass'];
 const snapCfg = () => JSON.parse(JSON.stringify(Object.fromEntries(PRESET_KEYS.filter(k => cfg[k] !== undefined).map(k => [k, cfg[k]]))));
 function presetMenu(btn) { // btn = dock button to open under; null = refresh the open menu
   const old = $('#pm'); let left, top;
@@ -511,6 +517,14 @@ function themeMenu(btn, target) {
   t.innerHTML = (target ? `<button data-set-theme="" class="${cur ? '' : 'on'}"><i style="background:#888"></i>Default (global)</button>` : '') + THEMES.map(([id, n, g]) => `<button data-set-theme="${id}" class="${cur === id ? 'on' : ''}"><i style="background:${g}"></i>${n}</button>`).join('');
   const r = btn.getBoundingClientRect(); t.style.left = Math.min(r.left, W() - 170) + 'px'; t.style.top = r.bottom + 6 + 'px'; t.style.opacity = 1;
   $('#stage').append(t);
+}
+
+function colorMenu(btn) { // same look as the theme menu
+  const open = $('#tm') && $('#tm').dataset.for === 'ctrc'; themeMenu(null); if (open) return;
+  const t = document.createElement('div'); t.id = 'tm'; t.className = 'mod'; t.dataset.for = 'ctrc'; t.dataset.theme = cfg.theme || 'tavern';
+  t.innerHTML = CTRCOLORS.map(([v, n, sw]) => `<button data-set-ctrc="${v}" class="${(cfg.ctrColor || '') === v ? 'on' : ''}"><i style="background:${sw}"></i>${n}</button>`).join('');
+  const r = btn.getBoundingClientRect(); t.style.left = Math.max(4, Math.min(r.left, W() - 170)) + 'px'; t.style.opacity = 1;
+  $('#stage').append(t); t.style.top = Math.max(4, Math.min(r.bottom + 6, H() - t.offsetHeight - 4)) + 'px';
 }
 
 // ---- Language: interface strings are translated in the DOM (i18n.js); card names/texts/images come from the game's French data.
@@ -549,6 +563,8 @@ const BTNTIP = { // dock / header buttons (by attribute)
   'data-lock': ['Lock or unlock the position and size of the windows.', 'Verrouiller ou déverrouiller la position et la taille des fenêtres.'],
   'data-reset': ['Reset the position and size of all windows.', 'Réinitialiser la position et la taille de toutes les fenêtres.'],
   'data-quit': ['Quit the overlay.', 'Quitter l\'overlay.'],
+  'data-ctrc': ['Text colour of the boosts.', 'Couleur de l\'écriture des boosts.'],
+  'data-ctrpt': ['Block hovering on the Counters window: the mouse goes through to the game. Click again to move or close the window.', 'Bloquer le survol de la fenêtre Compteurs : la souris passe au jeu. Re-cliquer pour déplacer ou fermer la fenêtre.'],
   'data-fdm': ['Show or hide the damage dealt / taken odds.', 'Afficher ou masquer les probabilités de dégâts infligés / subis.'],
   'data-mt': ['Change the theme of this window only.', 'Changer le thème de cette fenêtre uniquement.'],
   'data-nh': ['Hide or show the title bar of this window.', 'Masquer ou afficher la barre de titre de cette fenêtre.'],
