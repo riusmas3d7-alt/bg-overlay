@@ -113,6 +113,7 @@ const FRX = {
   'Spell boost icon now uses the art of the Shining Ring card (gold ring kept as fallback)': 'Icône du boost des sorts : utilise maintenant l\'illustration de la carte Shining Ring (anneau doré en secours)',
   'New Counters boost: Extra gold for next turn, with the Careful Investment icon (tag name unverified in a real game)': 'Nouveau boost dans Counters : or supplémentaire au prochain tour, avec l\'icône de Careful Investment (nom du tag non vérifié en vrai jeu)',
   'Extra gold': 'Or supplémentaire',
+  'History: the placement keeps updating for a few minutes after the game ends and the end screen value wins (was off by one); transparent corner of Counters': 'Historique : le placement continue de se mettre a jour quelques minutes apres la fin de partie et la valeur de l\'ecran de fin prime (il etait decale de 1) ; coin de Counters transparent',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

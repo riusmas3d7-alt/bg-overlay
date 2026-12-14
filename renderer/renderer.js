@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [127, 'History: the placement keeps updating for a few minutes after the game ends and the end screen value wins (was off by one); transparent corner of Counters'],
   [126, 'New Counters boost: Extra gold for next turn, with the Careful Investment icon (tag name unverified in a real game)'],
   [125, 'Removed the Tavern halo option (Pool > Comps) and the glow on tavern cards'],
   [124, 'Counters window and its button now disappear when the game is over, and come back when a game starts'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [121, 'The overlay reopens with the same windows as when you closed it (Counters, Opponents, Fight and Calendar are no longer hidden outside a game)'],
   [120, 'Comps list updated from HSReplay (Season 15, 19 compositions, tiers S/A/B)'],
   [119, 'Pool > Comps: the colour bar now sits inside each composition frame (the separator lines run under it)'],
-  [118, 'History shows only the games played today; Comps colour bar is one continuous bar aligned with the composition frame'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -419,7 +419,14 @@ function trackGame(s) {
     api.fastRating(); cfg.games = [{ t: Date.now(), cardId: lh.cardId, hero: lh.name, place: lh.place || 0, turn: Math.ceil(s.turn / 2), delta: '', r0: cfg.lastRating || null, auto: false, tg: ratingTags(s) }, ...(cfg.games || [])].slice(0, 30); save(); if (endPend && Date.now() - endPend.t < 12e4) applyEnd(endPend, true);
   }
 }
-api.onState(s => { trackGame(s); if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
+// The placement can still change right after the game is flagged as over: keep the newest game in step with the local hero for a few minutes
+let lateT = 0;
+function lateRank(s) {
+  const g = (cfg.games || [])[0]; if (!g || !s || !s.isBG || !s.over || Date.now() - g.t > 3 * 6e4 || g.pFix) return;
+  const lh = (s.heroes || []).find(h => h.local); if (!lh || !lh.place || lh.place === g.place || Date.now() - lateT < 500) return;
+  lateT = Date.now(); g.place = lh.place; save(); render();
+}
+api.onState(s => { trackGame(s); lateRank(s); if (S && s && s.turn < S.turn) ui.banned.clear(); S = s; refresh(); });
 // Text boxes: ask for keyboard focus on every click (focusin alone is missed when the box still counts as focused after the window lost focus), then put the caret back.
 const isTyping = el => el && el.id && (el.id === 'notes' || el.id === 'pn' || el.id === 'pi' || el.id === 'ghtok') || (el && el.classList && el.classList.contains('gd'));
 document.addEventListener('mousedown', e => { const el = e.target; if (isTyping(el)) { api.focusable(true); setTimeout(() => { try { el.focus(); } catch {} }, 120); } });
@@ -446,7 +453,7 @@ let endPend = null;
 function applyEnd(d, quiet) {
   const g = (cfg.games || [])[0];
   if (!d || d.delta == null || !g || Date.now() - g.t > 10 * 6e4 || (g.delta !== '' && g.delta != null && !g.auto)) { if (!quiet) endPend = d; return false; }
-  g.delta = d.delta; g.r1 = d.rating; g.r0 = d.rating - d.delta; g.auto = true; delete g.inc; if (!g.place && d.place) g.place = d.place;
+  g.delta = d.delta; g.r1 = d.rating; g.r0 = d.rating - d.delta; g.auto = true; delete g.inc; if (d.place) { g.place = d.place; g.pFix = true; }
   cfg.lastRating = d.rating; endPend = null; save(); render(); return true;
 }
 api.onEndScreen(d => { applyEnd(d); });
