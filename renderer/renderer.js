@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [139, 'Pool filters: the near-black chips are replaced by translucent ones tinted with each tribe colour'],
   [138, 'Colour palette button back in the main bar (themes of the other windows); Counters title bar keeps its buttons visible on narrow windows'],
   [137, 'Arcane Knowledge is no longer listed with the boosts in Counters'],
   [136, 'Main bar and Pool always use the Void theme (no colour picker there); the Texture slider is now in each window theme menu'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [133, 'Counters: choose the text colour of the boosts (🖌), and block hovering on the window with 👻 in the main bar'],
   [132, 'Timer fixed: a typo from the last builds froze its detection of the game window; it also handles Hearthstone on another desktop now'],
   [131, 'Notes and questions sent to Claude now carry the overlay build number they were written on'],
-  [130, 'Timer window: a saved position outside the screen is detected and reset, and every display of the timer is logged in the diagnostics'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
