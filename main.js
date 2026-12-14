@@ -169,6 +169,8 @@ function ensureTimer() {
   if (timerWin && !timerWin.isDestroyed()) return timerWin;
   let pos = {}; try { pos = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); } catch {}
   const wa = screen.getPrimaryDisplay().workArea;
+  const onScreen = (x, y) => typeof x === 'number' && typeof y === 'number' && screen.getAllDisplays().some(d => x + 40 >= d.workArea.x && x + 40 <= d.workArea.x + d.workArea.width && y >= d.workArea.y - 5 && y + 30 <= d.workArea.y + d.workArea.height);
+  if (!onScreen(pos.x, pos.y)) pos = {}; // a saved position outside every screen would hide the timer for good
   timerWin = new BrowserWindow({ width: 190, height: 64, x: pos.x ?? wa.x + wa.width - 210, y: pos.y ?? wa.y + 20, show: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, focusable: false, fullscreenable: false,
     webPreferences: { preload: path.join(__dirname, 'timer-preload.js'), contextIsolation: true } });
   timerWin.setAlwaysOnTop(true, 'screen-saver'); if (MAC) timerWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -194,7 +196,11 @@ async function pollGameTimer() {
 function updateTimer() {
   const s = state, live = !!(s && s.isBG && !s.over && !gameFront);
   if (!live) { if (timerWin && !timerWin.isDestroyed() && timerWin.isVisible()) timerWin.hide(); return; }
-  const w = ensureTimer(); if (!w.isVisible()) w.showInactive();
+  const w = ensureTimer();
+  if (!w.isVisible()) {
+    try { const bb = w.getBounds(), ok = screen.getAllDisplays().some(dd => bb.x + 40 >= dd.workArea.x && bb.x + 40 <= dd.workArea.x + dd.workArea.width && bb.y >= dd.workArea.y - 5 && bb.y + 30 <= dd.workArea.y + dd.workArea.height); if (!ok) { const wa2 = screen.getPrimaryDisplay().workArea; w.setPosition(wa2.x + wa2.width - 210, wa2.y + 20); note('Timer was off screen: moved back'); } } catch {}
+    w.showInactive(); w.moveTop && w.moveTop(); note('Timer shown');
+  }
   const round = Math.ceil((s.turn || 1) / 2);
   if (!w.webContents.isLoading()) w.webContents.send('tick', s.phase === 'recruit' ? { mode: 'recruit', remaining: phaseEnd ? (phaseEnd - Date.now()) / 1000 : timerSecs - (Date.now() - phaseStart) / 1000, round, secs: timerSecs, src: phaseEnd ? 'game' : 'est' } : { mode: 'combat', round });
 }
@@ -365,7 +371,7 @@ app.whenReady().then(async () => {
   // Remember which app is in front (so the overlay only hands focus back if Hearthstone really was the active app).
   const { execFile } = require('child_process');
   const onFront = name => {
-    const own = /Electron|BG Overlay/i.test(name); if (!own) front = name;
+    const own = /Electron|BG Overlay/i.test(name); if (!own) front = name; note('Front app seen: ' + name);
     const timerUp = !!(timerWin && !timerWin.isDestroyed() && timerWin.isVisible()), onGame = (own && !timerUp) || /Hearthstone/i.test(name); // our own app in front while the timer shows = a click on the timer, not a return to the game gameFront = onGame; updateTimer();
     if (autoHide && !onGame && win.isVisible() && !userHidden) { if (!autoHidden) { send('mini', true); autoHidden = true; } }
     else if (autoHidden && (onGame || !autoHide) && !userHidden) { send('mini', false); autoHidden = false; }
