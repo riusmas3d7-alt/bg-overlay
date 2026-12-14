@@ -161,6 +161,7 @@ function sendMy() {
 }
 // Turn timer: a small always-on-top window shown while a Battlegrounds game is running and Hearthstone is NOT the front app.
 // The game does not expose its timer in the log, so the length is a setting (+5 / -5 buttons on the timer), counted from the start of the recruit phase.
+let frontIsGame = true, hsOnScreen = null; // hsOnScreen: is a Hearthstone window on the desktop (Space) being shown right now? null = unknown
 let timerWin = null, gameFront = true, phaseKey = '', phaseStart = Date.now(), timerSecs = 60;
 const timerFile = () => path.join(app.getPath('userData'), 'timer.json');
 try { const j = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); if (j.secs) timerSecs = j.secs; } catch {}
@@ -322,7 +323,7 @@ app.whenReady().then(async () => {
   let lastSend = { t: '', at: 0 };
   const tokFile = () => path.join(app.getPath('userData'), 'gh-token.txt');
   const getTok = () => { try { return fs.readFileSync(tokFile(), 'utf8').trim(); } catch { return ''; } };
-  const stamp = () => { try { const b = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).build; return `\n\n---\n_Sent from overlay build ${b} (${process.platform} ${process.arch})_`; } catch { return ''; } }; // tells Claude which version the note was written on
+  const stamp = () => { try { const b = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).build; return `\n\n---\n_Sent from overlay build ${b} (${process.platform} ${process.arch}) · timer: bg=${state && state.isBG ? 1 : 0} over=${state && state.over ? 1 : 0} gameFront=${gameFront ? 1 : 0} hsOnScreen=${hsOnScreen} up=${timerWin && !timerWin.isDestroyed() && timerWin.isVisible() ? 1 : 0}_`; } catch { return ''; } }; // tells Claude which version the note was written on
   ipcMain.handle('has-token', () => !!getTok());
   ipcMain.handle('set-token', (_, t) => { try { t = String(t || '').trim(); if (t) fs.writeFileSync(tokFile(), t, { mode: 0o600 }); else fs.unlinkSync(tokFile()); return true; } catch { return false; } });
   ipcMain.handle('send-notes', async (_, text) => {
@@ -373,10 +374,21 @@ app.whenReady().then(async () => {
   const { execFile } = require('child_process');
   const onFront = name => {
     const own = /Electron|BG Overlay/i.test(name); if (!own) front = name; note('Front app seen: ' + name);
-    const timerUp = !!(timerWin && !timerWin.isDestroyed() && timerWin.isVisible()), onGame = (own && !timerUp) || /Hearthstone/i.test(name); // our own app in front while the timer shows = a click on the timer, not a return to the game gameFront = onGame; updateTimer();
+    const timerUp = !!(timerWin && !timerWin.isDestroyed() && timerWin.isVisible()), onGame = (own && !timerUp) || /Hearthstone/i.test(name); // our own app in front while the timer shows = a click on the timer, not a return to the game
+    frontIsGame = onGame; gameFront = onGame && hsOnScreen !== false; updateTimer();
     if (autoHide && !onGame && win.isVisible() && !userHidden) { if (!autoHidden) { send('mini', true); autoHidden = true; } }
     else if (autoHidden && (onGame || !autoHide) && !userHidden) { send('mini', false); autoHidden = false; }
   };
+  // Hearthstone on another desktop (Space): the app in front may still read as Hearthstone, so also ask whether one of its windows is on the screen now.
+  if (MAC) { let busy = false, hsSeen = false; const JXA = "ObjC.import('CoreGraphics'); var l = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements, 0))); String(l.filter(function (w) { return w.kCGWindowOwnerName === 'Hearthstone' && w.kCGWindowLayer === 0; }).length)";
+    setInterval(() => {
+      if (busy || !state || !state.isBG || state.over) return; busy = true;
+      execFile('/usr/bin/osascript', ['-l', 'JavaScript', '-e', JXA], { timeout: 4000 }, (e, out) => {
+        busy = false; const n = parseInt(String(out || '').trim(), 10);
+        if (e || isNaN(n)) { note('Screen probe failed'); return; }
+        const v = n > 0; if (v) hsSeen = true; if (!v && !hsSeen) return; /* never trust 'absent' before the game window was seen once (window name mismatch) */ if (v !== hsOnScreen) { hsOnScreen = v; gameFront = frontIsGame && hsOnScreen !== false; updateTimer(); note('Hearthstone window on screen: ' + v); }
+      });
+    }, 1500); }
   if (MAC) setInterval(() => execFile('/usr/bin/lsappinfo', ['front'], (e, out) => {
     const asn = (out || '').trim(); if (e || !asn) return;
     execFile('/usr/bin/lsappinfo', ['info', '-only', 'name', asn], (e2, o2) => { const x = /"LSDisplayName"="([^"]*)"/.exec(o2 || ''); if (x) onFront(x[1]); });
