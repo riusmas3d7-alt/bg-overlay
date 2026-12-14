@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [131, 'Notes and questions sent to Claude now carry the overlay build number they were written on'],
   [130, 'Timer window: a saved position outside the screen is detected and reset, and every display of the timer is logged in the diagnostics'],
   [129, 'Timer window is a normal floating window again (it had vanished in the previous build); clicking it still keeps it and the hidden overlay as they are'],
   [128, 'Timer window (shown when you are in another app): clicking or dragging it no longer hides it nor brings the overlay back'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [125, 'Removed the Tavern halo option (Pool > Comps) and the glow on tavern cards'],
   [124, 'Counters window and its button now disappear when the game is over, and come back when a game starts'],
   [123, 'Spell boost icon now uses the art of the Shining Ring card (gold ring kept as fallback)'],
-  [122, 'Spell boost icon: the shiny ring now sits on a round gold background like the Ballers; comps colour tint no longer covers the main card icon'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)

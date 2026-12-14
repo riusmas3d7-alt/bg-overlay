@@ -322,13 +322,14 @@ app.whenReady().then(async () => {
   let lastSend = { t: '', at: 0 };
   const tokFile = () => path.join(app.getPath('userData'), 'gh-token.txt');
   const getTok = () => { try { return fs.readFileSync(tokFile(), 'utf8').trim(); } catch { return ''; } };
+  const stamp = () => { try { const b = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).build; return `\n\n---\n_Sent from overlay build ${b} (${process.platform} ${process.arch})_`; } catch { return ''; } }; // tells Claude which version the note was written on
   ipcMain.handle('has-token', () => !!getTok());
   ipcMain.handle('set-token', (_, t) => { try { t = String(t || '').trim(); if (t) fs.writeFileSync(tokFile(), t, { mode: 0o600 }); else fs.unlinkSync(tokFile()); return true; } catch { return false; } });
   ipcMain.handle('send-notes', async (_, text) => {
     const tok = getTok(); if (!tok) return { ok: false, why: 'no-token' };
     if (lastSend.t === text && Date.now() - lastSend.at < 20000) return { ok: true, dup: true }; lastSend = { t: text, at: Date.now() };
     try {
-      const t = String(text || '').slice(0, 20000), r = await net.fetch('https://api.github.com/repos/riusmas3d7-alt/bg-overlay/issues', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'bg-overlay' }, body: JSON.stringify({ title: '[overlay-notes] ' + t.split('\n')[0].slice(0, 60), body: t }) });
+      const t = String(text || '').slice(0, 20000), r = await net.fetch('https://api.github.com/repos/riusmas3d7-alt/bg-overlay/issues', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'bg-overlay' }, body: JSON.stringify({ title: '[overlay-notes] ' + t.split('\n')[0].slice(0, 60), body: t + stamp() }) });
       return { ok: r.ok, status: r.status, why: r.ok ? '' : r.status === 401 || r.status === 403 || r.status === 404 ? 'bad-token' : 'http-' + r.status };
     } catch (e) { return { ok: false, why: 'network' }; }
   });
@@ -337,7 +338,7 @@ app.whenReady().then(async () => {
     const tok = getTok(); if (!tok) return { ok: false, why: 'no-token' };
     text = String(text || '').slice(0, 20000); if (lastAsk.t === text && Date.now() - lastAsk.at < 20000) return { ok: false, why: 'dup' }; lastAsk = { t: text, at: Date.now() };
     try {
-      const r = await net.fetch('https://api.github.com/repos/riusmas3d7-alt/bg-overlay/issues', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'bg-overlay' }, body: JSON.stringify({ title: '[overlay-question] ' + text.split('\n')[0].slice(0, 60), body: text }) });
+      const r = await net.fetch('https://api.github.com/repos/riusmas3d7-alt/bg-overlay/issues', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'bg-overlay' }, body: JSON.stringify({ title: '[overlay-question] ' + text.split('\n')[0].slice(0, 60), body: text + stamp() }) });
       const j = r.ok ? await r.json() : {};
       return { ok: r.ok, n: j.number || 0, why: r.ok ? '' : r.status === 401 || r.status === 403 || r.status === 404 ? 'bad-token' : 'http-' + r.status };
     } catch (e) { return { ok: false, why: 'network' }; }
