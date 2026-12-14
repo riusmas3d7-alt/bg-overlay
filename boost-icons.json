@@ -88,5 +88,13 @@
     },
     "label": "Undead atk",
     "show": true
+  },
+  {
+    "match": "EXTRA_GOLD|GOLD_NEXT|NEXT_TURN_GOLD",
+    "names": [
+      "Careful Investment"
+    ],
+    "label": "Extra gold",
+    "show": true
   }
 ]

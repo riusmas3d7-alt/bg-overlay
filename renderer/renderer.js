@@ -23,7 +23,7 @@ let hov = null, hovTimer = 0, seq = 0, pend = false, drag = null, inter = false,
 const ui = { banned: new Set(), cats: new Set(), tiers: new Set(), open: {} };
 const nice = t => String(t || '').replace(/_/g, ' ').replace(/\(?\bDNT\b\)?/gi, '').replace(/\s+/g, ' ').trim().replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 const MODK = /Mac/i.test(navigator.platform) ? '⌘⇧' : 'Ctrl+Shift+';
-const EMO = [[/beast|goldrinn/i, '🐺'], [/gem/i, '🩸'], [/spell/i, '💍'], [/refresh|reroll/i, '🔄'], [/baller/i, '⚽'], [/deity/i, '👁️'], [/gooze|ooze/i, '🟢'], [/automaton/i, '⚙️']];
+const EMO = [[/beast|goldrinn/i, '🐺'], [/gem/i, '🩸'], [/spell/i, '💍'], [/refresh|reroll/i, '🔄'], [/baller/i, '⚽'], [/deity/i, '👁️'], [/gooze|ooze/i, '🟢'], [/automaton/i, '⚙️'], [/extra gold/i, '💰']];
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('bgo3'))); } catch {}
 if (cfg.mods && cfg.mods.hist && !cfg.mods.updates) { cfg.mods.updates = cfg.mods.hist; delete cfg.mods.hist; } // old 'History' (changelog) is now 'Updates'
 const save = () => { try { localStorage.setItem('bgo3', JSON.stringify(cfg)); } catch {} };
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [126, 'New Counters boost: Extra gold for next turn, with the Careful Investment icon (tag name unverified in a real game)'],
   [125, 'Removed the Tavern halo option (Pool > Comps) and the glow on tavern cards'],
   [124, 'Counters window and its button now disappear when the game is over, and come back when a game starts'],
   [123, 'Spell boost icon now uses the art of the Shining Ring card (gold ring kept as fallback)'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [120, 'Comps list updated from HSReplay (Season 15, 19 compositions, tiers S/A/B)'],
   [119, 'Pool > Comps: the colour bar now sits inside each composition frame (the separator lines run under it)'],
   [118, 'History shows only the games played today; Comps colour bar is one continuous bar aligned with the composition frame'],
-  [117, 'Pool > Comps: thinner colour bar on the compositions (the tier column is unchanged)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
