@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [128, 'Timer window (shown when you are in another app): clicking or dragging it no longer hides it nor brings the overlay back'],
   [127, 'History: the placement keeps updating for a few minutes after the game ends and the end screen value wins (was off by one); transparent corner of Counters'],
   [126, 'New Counters boost: Extra gold for next turn, with the Careful Investment icon (tag name unverified in a real game)'],
   [125, 'Removed the Tavern halo option (Pool > Comps) and the glow on tavern cards'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [122, 'Spell boost icon: the shiny ring now sits on a round gold background like the Ballers; comps colour tint no longer covers the main card icon'],
   [121, 'The overlay reopens with the same windows as when you closed it (Counters, Opponents, Fight and Calendar are no longer hidden outside a game)'],
   [120, 'Comps list updated from HSReplay (Season 15, 19 compositions, tiers S/A/B)'],
-  [119, 'Pool > Comps: the colour bar now sits inside each composition frame (the separator lines run under it)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
