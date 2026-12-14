@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [135, 'Subtler themes: soft gradient fill, gradient border, grain and a faint pattern per theme, gold-only accent, Texture slider in the theme menu'],
   [134, 'Spell discount boost (Ominous Seer icon), Pool filters renamed Warp T6 / Warp T9, ghost button moved into the Counters title bar'],
   [133, 'Counters: choose the text colour of the boosts (🖌), and block hovering on the window with 👻 in the main bar'],
   [132, 'Timer fixed: a typo from the last builds froze its detection of the game window; it also handles Hearthstone on another desktop now'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [129, 'Timer window is a normal floating window again (it had vanished in the previous build); clicking it still keeps it and the hidden overlay as they are'],
   [128, 'Timer window (shown when you are in another app): clicking or dragging it no longer hides it nor brings the overlay back'],
   [127, 'History: the placement keeps updating for a few minutes after the game ends and the end screen value wins (was off by one); transparent corner of Counters'],
-  [126, 'New Counters boost: Extra gold for next turn, with the Careful Investment icon (tag name unverified in a real game)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -250,6 +250,7 @@ function build() {
 const isIdle = () => !(S && S.isBG && !S.over);
 let lastIdle = null;
 function layout() {
+  document.documentElement.style.setProperty('--gr', String((cfg.tex ?? 100) / 100));
   const dk = $('#dk'), dg = geom('dock'); dk.hidden = !cfg.dockHide; dk.style.left = dg.x + 'px'; dk.style.top = dg.y + 'px'; dk.dataset.theme = cfg.theme || 'tavern';
   for (const [id] of MODS) {
     const m = $('#m-' + id), g = geom(id);
@@ -411,6 +412,7 @@ document.addEventListener('input', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'notes') { cfg.notes = t.value; save(); }
+  else if (t.id === 'tex') { cfg.tex = +t.value; save(); document.documentElement.style.setProperty('--gr', String(cfg.tex / 100)); }
   else if (t.dataset.mo) { setG(t.dataset.mo, { a: t.value / 100 }); setOp($('#m-' + t.dataset.mo), t.dataset.mo, t.value / 100); }
 });
 addEventListener('resize', () => layout());
@@ -495,7 +497,7 @@ function tintRows(root = document) {
 }
 new MutationObserver(() => tintRows()).observe(document.body, { childList: true, subtree: true });
 
-const PRESET_KEYS = ['theme', 'a', 'th', 'mods', 'zone', 'dockHide', 'hideDmg', 'notes', 'ctrColor', 'ctrPass'];
+const PRESET_KEYS = ['theme', 'a', 'th', 'mods', 'zone', 'dockHide', 'hideDmg', 'notes', 'ctrColor', 'ctrPass', 'tex'];
 const snapCfg = () => JSON.parse(JSON.stringify(Object.fromEntries(PRESET_KEYS.filter(k => cfg[k] !== undefined).map(k => [k, cfg[k]]))));
 function presetMenu(btn) { // btn = dock button to open under; null = refresh the open menu
   const old = $('#pm'); let left, top;
@@ -514,7 +516,7 @@ function themeMenu(btn, target) {
   let t = $('#tm'); if (t) t.remove(); if (!btn) return;
   t = document.createElement('div'); t.id = 'tm'; t.className = 'mod'; t.dataset.for = target || ''; t.dataset.theme = cfg.theme || 'tavern';
   const cur = target ? geom(target).theme || '' : cfg.theme || 'tavern';
-  t.innerHTML = (target ? `<button data-set-theme="" class="${cur ? '' : 'on'}"><i style="background:#888"></i>Default (global)</button>` : '') + THEMES.map(([id, n, g]) => `<button data-set-theme="${id}" class="${cur === id ? 'on' : ''}"><i style="background:${g}"></i>${n}</button>`).join('');
+  t.innerHTML = (target ? `<button data-set-theme="" class="${cur ? '' : 'on'}"><i style="background:#888"></i>Default (global)</button>` : '') + THEMES.map(([id, n, g]) => `<button data-set-theme="${id}" class="${cur === id ? 'on' : ''}"><i style="background:${g}"></i>${n}</button>`).join('') + (target ? '' : `<span class="texl">Texture</span><input type="range" id="tex" min="0" max="100" value="${cfg.tex ?? 100}" title="Texture intensity (grain and pattern)">`);
   const r = btn.getBoundingClientRect(); t.style.left = Math.min(r.left, W() - 170) + 'px'; t.style.top = r.bottom + 6 + 'px'; t.style.opacity = 1;
   $('#stage').append(t);
 }
