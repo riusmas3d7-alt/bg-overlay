@@ -165,16 +165,8 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
-const pct = x => Math.round(x * 100);
-function fightBody() {
-  const f = S && S.fight; if (S && S.phase === 'combat' && (!f || !f.res)) return '<div class="dim">Combat: waiting for the first attack…</div>';
-  if (!f || !f.res) return '';
-  const r = f.res, fmt = l => l.length ? l.map(([d, p]) => `<span><b>${d}</b> <i>${pct(p)}%</i></span>`).join('') : '<span class="dim">—</span>';
-  return `<div class="fbar"><i class="fw" style="width:${pct(r.win)}%">${r.win >= .08 ? 'Win ' + pct(r.win) + '%' : ''}</i><i class="ft" style="width:${pct(r.tie)}%">${r.tie >= .12 ? 'Draw ' + pct(r.tie) + '%' : ''}</i><i class="fl" style="width:${pct(r.loss)}%">${r.loss >= .08 ? 'Loss ' + pct(r.loss) + '%' : ''}</i></div>` +
-    `<div class="fleg"><span class="w">Win <b>${pct(r.win)}%</b></span><span class="t">Draw <b>${pct(r.tie)}%</b></span><span class="l">Loss <b>${pct(r.loss)}%</b></span></div>` +
-    (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
-}
 const HIST = [ // keep only the 9 latest builds, newest first
+  [140, 'The Fight window (combat odds) has been removed'],
   [139, 'Pool filters: the near-black chips are replaced by translucent ones tinted with each tribe colour'],
   [138, 'Colour palette button back in the main bar (themes of the other windows); Counters title bar keeps its buttons visible on narrow windows'],
   [137, 'Arcane Knowledge is no longer listed with the boosts in Counters'],
@@ -183,7 +175,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [134, 'Spell discount boost (Ominous Seer icon), Pool filters renamed Warp T6 / Warp T9, ghost button moved into the Counters title bar'],
   [133, 'Counters: choose the text colour of the boosts (🖌), and block hovering on the window with 👻 in the main bar'],
   [132, 'Timer fixed: a typo from the last builds froze its detection of the game window; it also handles Hearthstone on another desktop now'],
-  [131, 'Notes and questions sent to Claude now carry the overlay build number they were written on'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -216,7 +207,7 @@ function compsBody() { // compositions copied from Firestone (comps.json): core 
   return h || '<p class="dim">Nothing found.</p>';
 }
 const poolTabs = () => `<div class="ptabs"><span class="ptab ${cfg.poolTab === 'comps' ? '' : 'on'}" data-ptab="pool">Pool</span><span class="ptab ${cfg.poolTab === 'comps' ? 'on' : ''}" data-ptab="comps">Comps</span></div>`;
-const R = { updates: histBody, games: gamesBody, pool: () => poolTabs() + (cfg.poolTab === 'comps' ? compsBody() : poolBody()), notes: notesBody, fight: fightBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
+const R = { updates: histBody, games: gamesBody, pool: () => poolTabs() + (cfg.poolTab === 'comps' ? compsBody() : poolBody()), notes: notesBody, ctr: ctrBody, opp: oppBody, diag: diagBody };
 
 // ---- Modules: draggable, resizable, collapsible; positions are saved.
 const W = () => innerWidth, H = () => innerHeight;
@@ -224,7 +215,6 @@ const MODS = [
   ['dock', '', () => ({ x: W() / 2 - 230, y: 6 })],
   ['pool', 'Pool', () => ({ x: W() - 390, y: 60, w: 370, h: Math.min(H() - 120, 660) })],
   ['ctr', 'Counters', () => ({ x: W() - 650, y: 60, w: 250, h: 160 })],
-  ['fight', 'Fight', () => ({ x: W() - 650, y: Math.max(60, H() - 190), w: 250, h: 150 })],
   ['opp', 'Opponents', () => ({ x: 10, y: 110, w: 290, h: Math.min(H() - 170, 560), vis: false })],
   ['notes', 'Notes', () => ({ x: W() / 2 - 170, y: 160, w: 340, h: 290, vis: false })],
   ['games', 'History', () => ({ x: W() / 2 - 190, y: 130, w: 380, h: 320, vis: false })],
@@ -244,7 +234,7 @@ function build() {
   for (const [id, title] of MODS) {
     const m = document.createElement('div'); m.className = 'mod ' + id; m.id = 'm-' + id;
     m.innerHTML = id === 'dock' ? '<div class="mh dockbar"></div>' :
-      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button><button data-ctrpt title="Counters: block hovering (the mouse goes through to the game)">👻</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}${id === 'pool' ? '' : `<button data-mt="${id}" title="Theme of this module">🎨</button>`}<button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
+      `<div class="mh"><span>${title}</span><span class="mb">${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button><button data-ctrpt title="Counters: block hovering (the mouse goes through to the game)">👻</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}${id === 'pool' ? '' : `<button data-mt="${id}" title="Theme of this module">🎨</button>`}<button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
     st.append(m);
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (' + MODK + 'D)'; dk.textContent = '☰'; st.append(dk);
@@ -387,7 +377,6 @@ document.addEventListener('click', e => {
   else if (q('data-upd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
   else if (q('data-lang')) { cfg.lang = isFr() ? 'en' : 'fr'; save(); applyLang(); }
   else if (q('data-auto')) { cfg.autoHide = !cfg.autoHide; save(); api.autohide(cfg.autoHide); dockHtml(); }
-  else if (q('data-fdm')) { cfg.hideDmg = !cfg.hideDmg; save(); }
   else if (q('data-dockhide')) { cfg.dockHide = true; save(); layout(); }
   else if (q('data-dk')) { cfg.dockHide = false; save(); layout(); }
   else if (q('data-keep')) { cfg.keep = !cfg.keep; save(); api.keep(cfg.keep); dockHtml(); }
@@ -549,7 +538,6 @@ function copyFlash(el, text) {
 const TABTIP = {
   pool: ['Browse the tavern pool by tribe and tier (filters stack), or switch to Comps for compositions.', 'Parcourir le pool de la taverne par tribu et par tier (filtres cumulables), ou passer sur Comps pour les compositions.'],
   ctr: ['Tracks your boosts during the game (Deity, Ooze, Blood gem, free refreshes…).', 'Suit tes bonus pendant la partie (Divinité, Limon, gemme de sang, actualisations gratuites…).'],
-  fight: ['Win / draw / loss odds of your current fight, simulated from both boards.', 'Probabilités de victoire / égalité / défaite du combat en cours, simulées à partir des deux plateaux.'],
   opp: ['Each opponent: tavern tier, health, rating and the board of their last fight.', 'Chaque adversaire : niveau de taverne, vie, cote et plateau de son dernier combat.'],
   notes: ['Write down changes you want; copy them or press Update.', 'Note les modifications souhaitées ; copie-les ou appuie sur Mettre à jour.'],
   games: ['Your last games: placement and rating gained.', 'Tes dernières parties : placement et cote gagnée.'],
@@ -569,7 +557,6 @@ const BTNTIP = { // dock / header buttons (by attribute)
   'data-theme-btn': ['Choose the visual theme of the overlay.', 'Choisir le thème visuel de l\'overlay.'],
   'data-ctrc': ['Text colour of the boosts.', 'Couleur de l\'écriture des boosts.'],
   'data-ctrpt': ['Block hovering on the Counters window: the mouse goes through to the game. Click again to move or close the window.', 'Bloquer le survol de la fenêtre Compteurs : la souris passe au jeu. Re-cliquer pour déplacer ou fermer la fenêtre.'],
-  'data-fdm': ['Show or hide the damage dealt / taken odds.', 'Afficher ou masquer les probabilités de dégâts infligés / subis.'],
   'data-mt': ['Change the theme of this window only.', 'Changer le thème de cette fenêtre uniquement.'],
   'data-nh': ['Hide or show the title bar of this window.', 'Masquer ou afficher la barre de titre de cette fenêtre.'],
   'data-col': ['Collapse or expand this window.', 'Replier ou déplier cette fenêtre.'],

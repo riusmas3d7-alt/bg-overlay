@@ -4,7 +4,7 @@ const { Tracker, buildCards } = require('./parser');
 const { buildHsbg } = require('./hsbg');
 
 const fightHist = {};
-let autoHide = false, userHidden = false, autoHidden = false, fightKey = '', fightRes = null, keep = false, front = '', win, tracker, icons = [], pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, state = null, logsDir = null, curLog = null, off = 0, carry = '', timer;
+let autoHide = false, userHidden = false, autoHidden = false, keep = false, front = '', win, tracker, icons = [], pool = [], spells = [], tw = [], imgs = {}, imgsByName = {}, state = null, logsDir = null, curLog = null, off = 0, carry = '', timer;
 const alive = () => win && !win.isDestroyed() && !win.webContents.isDestroyed();
 const send = (...a) => { try { if (alive()) win.webContents.send(...a); } catch {} };
 const WIN = process.platform === 'win32', MAC = process.platform === 'darwin';
@@ -214,17 +214,11 @@ function schedule() {
     const lhr = s.heroes.find(h => h.local); if (lhr && lhr.pname) setMe(lhr.pname.replace(/#\d+$/, ''));
     for (const h of s.heroes) if (!h.local && h.pname) { const n = h.pname.replace(/#\d+$/, ''); lookup(n); h.mmr = ratings.get(n.toLowerCase()); }
     try {
-      const f = s.fightRaw; s.fight = null;
+      const f = s.fightRaw; // the Fight window was removed: no simulation, only the diagnostics
       if (s.phase === 'combat') { fightHist[s.combatNo] = { raw: f ? { no: f.no, mine: f.mine.length, theirs: f.theirs.length } : null }; }
       s.diag.fightHist = fightHist;
       s.diag.fightWhy = { phase: s.phase, combatNo: s.combatNo, raw: f ? { no: f.no, mine: f.mine.length, theirs: f.theirs.length } : null };
-      if (s.phase === 'combat' && f && f.no === s.combatNo && f.mine.length && f.theirs.length) {
-        const h = s.heroes.find(x => x.pid === f.pid), hp = { mine: s.tavernTier || 0, theirs: h ? h.tier || 0 : 0 };
-        const key = f.no + '|' + f.pid + JSON.stringify([f.mine, f.theirs]) + JSON.stringify(hp);
-        if (key !== fightKey) { fightKey = key; fightRes = require('./sim').simulate(f.mine, f.theirs, hp); }
-        s.fight = { res: fightRes }; if (fightHist[s.combatNo]) fightHist[s.combatNo].sim = true;
-      }
-    } catch (e) { s.fight = null; note('Fight sim error: ' + e.message); }
+    } catch (e) { note('Fight diagnostics error: ' + e.message); }
     delete s.fightRaw;
     if (s.isBG && !s.over) { endq.tries = 0; endq.done = false; }
     if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; } lobby.prevBG = !!s.isBG;
