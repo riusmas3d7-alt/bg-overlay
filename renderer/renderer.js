@@ -151,7 +151,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
     return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic${/spell/i.test(o.label) ? ' ring' : ''}">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
   });
   const em = new Map();
-  for (const e of S.enchants.filter(e => WANT.test(e.id + ' ' + e.name + ' ' + e.text) && !/deity|old god|blood ?gem/i.test(e.name + ' ' + e.text))) {
+  for (const e of S.enchants.filter(e => WANT.test(e.id + ' ' + e.name + ' ' + e.text) && !/arcane.?knowledge/i.test(e.id + ' ' + e.name) && !/deity|old god|blood ?gem/i.test(e.name + ' ' + e.text))) {
     const ic = icons.find(x => x.re.test(e.id + ' ' + e.name + ' ' + e.text)), nm = nice((ic && ic.label) || e.name), o = em.get(nm) || { ic, nm, n: 0, a: 0, b: 0, hasN: false, tip: e.text }, k = e.nums || {};
     if (/refresh/i.test(e.id + e.name)) { o.n += k.BACON_FREE_REFRESH_COUNT || 0; o.hasN = true; }
     else if (k.TAG_SCRIPT_DATA_NUM_1) { o.a += k.TAG_SCRIPT_DATA_NUM_1; o.b += k.TAG_SCRIPT_DATA_NUM_2 || 0; o.hasN = 2; }
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [137, 'Arcane Knowledge is no longer listed with the boosts in Counters'],
   [136, 'Main bar and Pool always use the Void theme (no colour picker there); the Texture slider is now in each window theme menu'],
   [135, 'Subtler themes: soft gradient fill, gradient border, grain and a faint pattern per theme, gold-only accent, Texture slider in the theme menu'],
   [134, 'Spell discount boost (Ominous Seer icon), Pool filters renamed Warp T6 / Warp T9, ghost button moved into the Counters title bar'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [131, 'Notes and questions sent to Claude now carry the overlay build number they were written on'],
   [130, 'Timer window: a saved position outside the screen is detected and reset, and every display of the timer is logged in the diagnostics'],
   [129, 'Timer window is a normal floating window again (it had vanished in the previous build); clicking it still keeps it and the hidden overlay as they are'],
-  [128, 'Timer window (shown when you are in another app): clicking or dragging it no longer hides it nor brings the overlay back'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
