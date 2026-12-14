@@ -169,7 +169,7 @@ function ensureTimer() {
   if (timerWin && !timerWin.isDestroyed()) return timerWin;
   let pos = {}; try { pos = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); } catch {}
   const wa = screen.getPrimaryDisplay().workArea;
-  timerWin = new BrowserWindow({ width: 190, height: 64, x: pos.x ?? wa.x + wa.width - 210, y: pos.y ?? wa.y + 20, show: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, focusable: false, fullscreenable: false, ...(MAC ? { type: 'panel' } : {}),
+  timerWin = new BrowserWindow({ width: 190, height: 64, x: pos.x ?? wa.x + wa.width - 210, y: pos.y ?? wa.y + 20, show: false, frame: false, transparent: true, hasShadow: false, alwaysOnTop: true, skipTaskbar: true, resizable: false, focusable: false, fullscreenable: false,
     webPreferences: { preload: path.join(__dirname, 'timer-preload.js'), contextIsolation: true } });
   timerWin.setAlwaysOnTop(true, 'screen-saver'); if (MAC) timerWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   timerWin.loadFile(path.join(__dirname, 'timer.html')); timerWin.on('moved', saveTimer);
