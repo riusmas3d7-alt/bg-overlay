@@ -69,6 +69,14 @@
     "show": true
   },
   {
+    "match": "SPELL.?DISCOUNT",
+    "names": [
+      "Ominous Seer"
+    ],
+    "label": "Spell discount",
+    "show": true
+  },
+  {
     "match": "TAVERN_SPELL|SPELL.*(ATTACK|ATK|HEALTH|HP)",
     "names": [
       "Shining Ring",

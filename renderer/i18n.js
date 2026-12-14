@@ -133,6 +133,8 @@ const FRX = {
   'Timer window: a saved position outside the screen is detected and reset, and every display of the timer is logged in the diagnostics': 'Fenetre du timer : une position enregistree hors ecran est detectee et reinitialisee, et chaque affichage du timer est note dans les diagnostics',
   'Notes and questions sent to Claude now carry the overlay build number they were written on': 'Les notes et questions envoyees a Claude indiquent maintenant le numero de version de l\'overlay sur laquelle elles ont ete ecrites',
   'Timer fixed: a typo from the last builds froze its detection of the game window; it also handles Hearthstone on another desktop now': 'Timer repare : une faute dans les dernieres versions bloquait la detection de la fenetre du jeu ; il gere aussi Hearthstone sur un autre bureau',
+  'Spell discount boost (Ominous Seer icon), Pool filters renamed Warp T6 / Warp T9, ghost button moved into the Counters title bar': 'Boost Spell discount (icone Ominous Seer), filtres du pool renommes Warp T6 / Warp T9, bouton fantome deplace dans la barre de titre de Counters',
+  'Spell discount': 'Reduction des sorts',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

@@ -66,7 +66,7 @@ function poolBody() {
   pool.forEach(m => (m.races.length ? m.races : ['NONE']).forEach(r => (by[r] = by[r] || []).push(m)));
   const races = [...ORDER.filter(r => by[r]), ...Object.keys(by).filter(r => !ORDER.includes(r))], tr = S ? S.tribes : [];
   const inGame = !!(S && S.isBG && !S.over), known = inGame && tr.length === 5, absent = r => known && r !== 'ALL' && r !== 'NONE' && !tr.includes(r); // tribes absent from the lobby are always hidden during a game
-  const cats = [['MINIONS', 'Minions'], ['SPELLS', 'Spells'], ...races.filter(r => r !== 'NAGA' && !absent(r)).map(r => [r, rn(r)]), ['TWMIN', 'm warp'], ['TWMAJ', 'M warp']];
+  const cats = [['MINIONS', 'Minions'], ['SPELLS', 'Spells'], ...races.filter(r => r !== 'NAGA' && !absent(r)).map(r => [r, rn(r)]), ['TWMIN', 'Warp T6'], ['TWMAJ', 'Warp T9']];
   const ICO = new Set(['MINIONS', 'SPELLS', 'BEAST', 'DEMON', 'DRAGON', 'ELEMENTAL', 'MECHANICAL', 'MURLOC', 'PIRATE', 'QUILBOAR', 'UNDEAD', 'ABERRATION', 'ALL', 'NONE', 'TWMIN', 'TWMAJ']); // icons in renderer/ico (the other tribes still use emojis)
   const TI = { MINIONS: '🃏', SPELLS: '✨', BEAST: '🐺', DEMON: '😈', DRAGON: '🐉', ELEMENTAL: '🔥', MECHANICAL: '⚙️', MURLOC: '🐟', NAGA: '🐍', PIRATE: '🏴‍☠️', QUILBOAR: '🐗', UNDEAD: '💀', ABERRATION: '👁️', TWMIN: '🕐', TWMAJ: '⏳' };
   const chip = (attr, v, l, on, x = '', rc = '') => `<span class="chip ${x} ${rc ? 'rcc' : ''} ${on ? 'on' : ''}" style="--rc:${rc}" ${attr}="${v}">${l}</span>`;
@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [134, 'Spell discount boost (Ominous Seer icon), Pool filters renamed Warp T6 / Warp T9, ghost button moved into the Counters title bar'],
   [133, 'Counters: choose the text colour of the boosts (🖌), and block hovering on the window with 👻 in the main bar'],
   [132, 'Timer fixed: a typo from the last builds froze its detection of the game window; it also handles Hearthstone on another desktop now'],
   [131, 'Notes and questions sent to Claude now carry the overlay build number they were written on'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [128, 'Timer window (shown when you are in another app): clicking or dragging it no longer hides it nor brings the overlay back'],
   [127, 'History: the placement keeps updating for a few minutes after the game ends and the end screen value wins (was off by one); transparent corner of Counters'],
   [126, 'New Counters boost: Extra gold for next turn, with the Careful Investment icon (tag name unverified in a real game)'],
-  [125, 'Removed the Tavern halo option (Pool > Comps) and the glow on tavern cards'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -233,7 +233,7 @@ const MODS = [
 const FRAMEONLY = new Set(['ctr']);
 const CTRCOLORS = [['', 'Default', '#888'], ['#ffffff', 'White', '#fff'], ['#111111', 'Black', '#111'], ['#ffd84a', 'Yellow', '#ffd84a'], ['#ff9a3c', 'Orange', '#ff9a3c'], ['#ff5a5a', 'Red', '#ff5a5a'], ['#ff7ad9', 'Pink', '#ff7ad9'], ['#c58cff', 'Purple', '#c58cff'], ['#5ab4ff', 'Blue', '#5ab4ff'], ['#4ff0e0', 'Cyan', '#4ff0e0'], ['#6dff7a', 'Green', '#6dff7a']];
 // Boost text colour, and the Counters "ignore the mouse" mode (no hover at all, the game underneath gets the mouse)
-const ctrStyle = m => { const c = cfg.ctrColor || ''; m.classList.toggle('tc', !!c); if (c) m.style.setProperty('--ctrc', c); else m.style.removeProperty('--ctrc'); m.classList.toggle('pt', !!cfg.ctrPass); };
+const ctrStyle = m => { const c = cfg.ctrColor || ''; m.classList.toggle('tc', !!c); if (c) m.style.setProperty('--ctrc', c); else m.style.removeProperty('--ctrc'); m.classList.toggle('pt', !!cfg.ctrPass); const gb = m.querySelector('[data-ctrpt]'); if (gb) gb.classList.toggle('on', !!cfg.ctrPass); };
 const setOp = (m, id, v) => { if (FRAMEONLY.has(id)) { m.classList.add('fa'); m.classList.toggle('ghost', v <= .04); m.style.opacity = 1; m.style.setProperty('--fo', v); } else m.style.opacity = v; };
 const geom = id => ({ vis: true, ...MODS.find(m => m[0] === id)[2](), ...(cfg.mods[id] || {}) });
 const setG = (id, p) => { cfg.mods[id] = { ...(cfg.mods[id] || {}), ...p }; save(); };
@@ -242,7 +242,7 @@ function build() {
   for (const [id, title] of MODS) {
     const m = document.createElement('div'); m.className = 'mod ' + id; m.id = 'm-' + id;
     m.innerHTML = id === 'dock' ? '<div class="mh dockbar"></div>' :
-      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
+      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button><button data-ctrpt title="Counters: block hovering (the mouse goes through to the game)">👻</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
     st.append(m);
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (' + MODK + 'D)'; dk.textContent = '☰'; st.append(dk);
@@ -260,7 +260,7 @@ function layout() {
   }
 }
 function dockHtml() {
-  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle()) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>` + (m[0] === 'ctr' ? `<button data-ctrpt class="${cfg.ctrPass ? 'on' : ''}" title="Counters: block hovering (the mouse goes through to the game)">👻</button>` : '')).join('') +
+  $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle()) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>`).join('') +
     `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
