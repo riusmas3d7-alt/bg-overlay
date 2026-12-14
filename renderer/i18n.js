@@ -140,7 +140,7 @@ const FRX = {
   'Subtler themes: soft gradient fill, gradient border, grain and a faint pattern per theme, gold-only accent, Texture slider in the theme menu': 'Themes plus subtils : fond en degrade doux, bordure en degrade, grain et motif discret par theme, accent dore seulement, curseur Texture dans le menu des themes',
   'Texture': 'Texture',
   'Texture intensity (grain and pattern)': 'Intensite de la texture (grain et motif)',
-  'Counters title bar: the title shrinks first so the colour palette and other buttons always stay visible': 'Barre de titre de Counters : le titre se reduit en premier pour que la palette de couleurs et les autres boutons restent visibles',
+  'Colour palette button back in the main bar (themes of the other windows); Counters title bar keeps its buttons visible on narrow windows': 'Bouton palette de couleurs de retour dans la barre principale (themes des autres fenetres) ; la barre de titre de Counters garde ses boutons visibles sur les fenetres etroites',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',

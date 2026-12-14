@@ -175,7 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
-  [136, 'Counters title bar: the title shrinks first so the colour palette and other buttons always stay visible'],
+  [138, 'Colour palette button back in the main bar (themes of the other windows); Counters title bar keeps its buttons visible on narrow windows'],
   [137, 'Arcane Knowledge is no longer listed with the boosts in Counters'],
   [136, 'Main bar and Pool always use the Void theme (no colour picker there); the Texture slider is now in each window theme menu'],
   [135, 'Subtler themes: soft gradient fill, gradient border, grain and a faint pattern per theme, gold-only accent, Texture slider in the theme menu'],
@@ -264,7 +264,7 @@ function layout() {
 }
 function dockHtml() {
   $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle()) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>`).join('') +
-    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
+    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
 function persist() {
@@ -382,6 +382,7 @@ document.addEventListener('click', e => {
   else if ((x = q('data-set-ctrc'))) { cfg.ctrColor = x.dataset.setCtrc; save(); themeMenu(null); layout(); }
   else if (q('data-ctrpt')) { cfg.ctrPass = !cfg.ctrPass; save(); hidePv(); layout(); dockHtml(); }
   else if ((x = q('data-mt'))) { themeMenu(x, x.dataset.mt); }
+  else if ((x = q('data-theme-btn'))) { $('#pm') && $('#pm').remove(); themeMenu(x, ''); }
   else if ((x = q('data-set-theme'))) { const f = $('#tm').dataset.for; if (f) setG(f, { theme: x.dataset.setTheme || null }); else { cfg.theme = x.dataset.setTheme; save(); } themeMenu(null); layout(); }
   else if (q('data-upd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
   else if (q('data-lang')) { cfg.lang = isFr() ? 'en' : 'fr'; save(); applyLang(); }
@@ -565,6 +566,7 @@ const BTNTIP = { // dock / header buttons (by attribute)
   'data-lock': ['Lock or unlock the position and size of the windows.', 'Verrouiller ou déverrouiller la position et la taille des fenêtres.'],
   'data-reset': ['Reset the position and size of all windows.', 'Réinitialiser la position et la taille de toutes les fenêtres.'],
   'data-quit': ['Quit the overlay.', 'Quitter l\'overlay.'],
+  'data-theme-btn': ['Choose the visual theme of the overlay.', 'Choisir le thème visuel de l\'overlay.'],
   'data-ctrc': ['Text colour of the boosts.', 'Couleur de l\'écriture des boosts.'],
   'data-ctrpt': ['Block hovering on the Counters window: the mouse goes through to the game. Click again to move or close the window.', 'Bloquer le survol de la fenêtre Compteurs : la souris passe au jeu. Re-cliquer pour déplacer ou fermer la fenêtre.'],
   'data-fdm': ['Show or hide the damage dealt / taken odds.', 'Afficher ou masquer les probabilités de dégâts infligés / subis.'],
