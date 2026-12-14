@@ -175,6 +175,7 @@ function fightBody() {
     (cfg.hideDmg ? '' : `<div class="fdm"><div><u>You deal</u>${fmt(r.dealt)}</div><div><u>You take</u>${fmt(r.taken)}</div></div>`);
 }
 const HIST = [ // keep only the 9 latest builds, newest first
+  [136, 'Main bar and Pool always use the Void theme (no colour picker there); the Texture slider is now in each window theme menu'],
   [135, 'Subtler themes: soft gradient fill, gradient border, grain and a faint pattern per theme, gold-only accent, Texture slider in the theme menu'],
   [134, 'Spell discount boost (Ominous Seer icon), Pool filters renamed Warp T6 / Warp T9, ghost button moved into the Counters title bar'],
   [133, 'Counters: choose the text colour of the boosts (🖌), and block hovering on the window with 👻 in the main bar'],
@@ -183,7 +184,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [130, 'Timer window: a saved position outside the screen is detected and reset, and every display of the timer is logged in the diagnostics'],
   [129, 'Timer window is a normal floating window again (it had vanished in the previous build); clicking it still keeps it and the hidden overlay as they are'],
   [128, 'Timer window (shown when you are in another app): clicking or dragging it no longer hides it nor brings the overlay back'],
-  [127, 'History: the placement keeps updating for a few minutes after the game ends and the end screen value wins (was off by one); transparent corner of Counters'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -232,6 +232,8 @@ const MODS = [
   ['diag', 'Diagnostics', () => ({ x: W() / 2 - 200, y: 120, w: 400, h: 380, vis: false })]];
 const FRAMEONLY = new Set(['ctr']);
 const CTRCOLORS = [['', 'Default', '#888'], ['#ffffff', 'White', '#fff'], ['#111111', 'Black', '#111'], ['#ffd84a', 'Yellow', '#ffd84a'], ['#ff9a3c', 'Orange', '#ff9a3c'], ['#ff5a5a', 'Red', '#ff5a5a'], ['#ff7ad9', 'Pink', '#ff7ad9'], ['#c58cff', 'Purple', '#c58cff'], ['#5ab4ff', 'Blue', '#5ab4ff'], ['#4ff0e0', 'Cyan', '#4ff0e0'], ['#6dff7a', 'Green', '#6dff7a']];
+// The main bar and the Pool always use the Void theme; the other windows keep their own or the global one.
+const themeOf = id => id === 'dock' || id === 'pool' ? 'void' : geom(id).theme || cfg.theme || 'tavern';
 // Boost text colour, and the Counters "ignore the mouse" mode (no hover at all, the game underneath gets the mouse)
 const ctrStyle = m => { const c = cfg.ctrColor || ''; m.classList.toggle('tc', !!c); if (c) m.style.setProperty('--ctrc', c); else m.style.removeProperty('--ctrc'); m.classList.toggle('pt', !!cfg.ctrPass); const gb = m.querySelector('[data-ctrpt]'); if (gb) gb.classList.toggle('on', !!cfg.ctrPass); };
 const setOp = (m, id, v) => { if (FRAMEONLY.has(id)) { m.classList.add('fa'); m.classList.toggle('ghost', v <= .04); m.style.opacity = 1; m.style.setProperty('--fo', v); } else m.style.opacity = v; };
@@ -242,7 +244,7 @@ function build() {
   for (const [id, title] of MODS) {
     const m = document.createElement('div'); m.className = 'mod ' + id; m.id = 'm-' + id;
     m.innerHTML = id === 'dock' ? '<div class="mh dockbar"></div>' :
-      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button><button data-ctrpt title="Counters: block hovering (the mouse goes through to the game)">👻</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}<button data-mt="${id}" title="Theme of this module">🎨</button><button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
+      `<div class="mh"><span>${title}</span><span class="mb">${id === 'fight' ? '<button data-fdm title="Show / hide the damage dealt / taken odds">📊</button>' : ''}${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button><button data-ctrpt title="Counters: block hovering (the mouse goes through to the game)">👻</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}${id === 'pool' ? '' : `<button data-mt="${id}" title="Theme of this module">🎨</button>`}<button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
     st.append(m);
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (' + MODK + 'D)'; dk.textContent = '☰'; st.append(dk);
@@ -251,18 +253,18 @@ const isIdle = () => !(S && S.isBG && !S.over);
 let lastIdle = null;
 function layout() {
   document.documentElement.style.setProperty('--gr', String((cfg.tex ?? 100) / 100));
-  const dk = $('#dk'), dg = geom('dock'); dk.hidden = !cfg.dockHide; dk.style.left = dg.x + 'px'; dk.style.top = dg.y + 'px'; dk.dataset.theme = cfg.theme || 'tavern';
+  const dk = $('#dk'), dg = geom('dock'); dk.hidden = !cfg.dockHide; dk.style.left = dg.x + 'px'; dk.style.top = dg.y + 'px'; dk.dataset.theme = 'void';
   for (const [id] of MODS) {
     const m = $('#m-' + id), g = geom(id);
     m.style.left = Math.max(0, Math.min(g.x, W() - 80)) + 'px'; m.style.top = Math.max(0, Math.min(g.y, H() - 34)) + 'px';
     if (id !== 'dock') { m.style.width = g.w + 'px'; const fit = id === 'pool' && cfg.poolTab === 'comps'; m.style.height = g.col || fit ? 'auto' : g.h + 'px'; m.style.maxHeight = fit && !g.col ? g.h + 'px' : ''; }
-    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : id === 'diag' || !g.vis || (id === 'games' && !isIdle()) || (id === 'ctr' && isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = g.theme || cfg.theme || 'tavern'; setOp(m, id, g.a ?? cfg.a); if (id === 'ctr') ctrStyle(m);
+    m.classList.toggle('col', !!g.col); m.hidden = id === 'dock' ? !!cfg.dockHide || !g.vis : id === 'diag' || !g.vis || (id === 'games' && !isIdle()) || (id === 'ctr' && isIdle()); m.classList.toggle('nh', !!g.nh && id !== 'dock'); m.dataset.theme = themeOf(id); setOp(m, id, g.a ?? cfg.a); if (id === 'ctr') ctrStyle(m);
     const mo = m.querySelector('.mo'); if (mo) mo.value = Math.round((g.a ?? cfg.a) * 100);
   }
 }
 function dockHtml() {
   $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle()) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>`).join('') +
-    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
+    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
 function persist() {
@@ -283,7 +285,7 @@ function render() {
     if (id === 'games' && c.contains(document.activeElement) && document.activeElement.classList.contains('gd')) continue;
     c.innerHTML = R[id](); c.scrollTop = y;
   }
-  for (const [id] of MODS) { const m = $('#m-' + id); setOp(m, id, geom(id).a ?? cfg.a); m.dataset.theme = geom(id).theme || cfg.theme || 'tavern'; }
+  for (const [id] of MODS) { const m = $('#m-' + id); setOp(m, id, geom(id).a ?? cfg.a); m.dataset.theme = themeOf(id); }
   drawLabels();
   const st = $('#st'); if (st) st.textContent = S && S.isBG && !S.over ? `T${Math.ceil(S.turn / 2)}` : 'no BG game';
 }
@@ -376,7 +378,6 @@ document.addEventListener('click', e => {
   else if ((x = q('data-pre-take'))) { const pz = SHARED[x.dataset.preTake]; if (pz) { cfg.presets = { ...(cfg.presets || {}), [x.dataset.preTake]: JSON.parse(JSON.stringify(pz)) }; save(); presetMenu(null); } re = false; }
   else if ((x = q('data-pre-ash'))) { const pz = SHARED[x.dataset.preAsh]; if (pz) { const o = JSON.parse(JSON.stringify(pz)); delete o.notes; Object.assign(cfg, o); save(); layout(); dockHtml(); render(); } $('#pm') && $('#pm').remove(); re = false; }
   else if ((x = q('data-pre-apply'))) { const pz = (cfg.presets || {})[x.dataset.preApply]; if (pz) { Object.assign(cfg, JSON.parse(JSON.stringify(pz))); save(); layout(); dockHtml(); render(); } $('#pm') && $('#pm').remove(); re = false; }
-  else if ((x = q('data-theme-btn'))) { $('#pm') && $('#pm').remove(); themeMenu(x, ''); }
   else if ((x = q('data-ctrc'))) { colorMenu(x); re = false; }
   else if ((x = q('data-set-ctrc'))) { cfg.ctrColor = x.dataset.setCtrc; save(); themeMenu(null); layout(); }
   else if (q('data-ctrpt')) { cfg.ctrPass = !cfg.ctrPass; save(); hidePv(); layout(); dockHtml(); }
@@ -503,7 +504,7 @@ function presetMenu(btn) { // btn = dock button to open under; null = refresh th
   const old = $('#pm'); let left, top;
   if (btn) { const r = btn.getBoundingClientRect(); left = r.left; top = r.bottom + 6; } else if (old) { left = parseFloat(old.style.left); top = parseFloat(old.style.top); } else return;
   if (old) old.remove();
-  const t = document.createElement('div'); t.id = 'pm'; t.className = 'mod'; t.dataset.theme = cfg.theme || 'tavern';
+  const t = document.createElement('div'); t.id = 'pm'; t.className = 'mod'; t.dataset.theme = 'void'; // opens from the main bar
   const names = Object.keys(cfg.presets || {});
   t.innerHTML = (lastDel ? `<div class="pr"><button class="new" data-pre-undo title="Restore the preset you just deleted">↩ ${esc(lastDel.n)}</button></div>` : '') + names.map(n => `<div class="pr"><button data-pre-apply="${esc(n)}" title="Apply this layout">${esc(n)}</button><button data-pre-save="${esc(n)}" title="Overwrite with the current layout">💾</button><button data-pre-share="${esc(n)}" title="Copy a share code for this preset">📤</button><button data-pre-del="${esc(n)}" title="Delete">🗑</button></div>`).join('') +
     `<div class="pr"><input id="pn" maxlength="24" spellcheck="false" placeholder="Preset name"><button class="new" data-pre-new title="Save the current layout under this name">💾 Save</button></div>` + (names.length ? '' : '<p class="dim">No preset yet.</p>') +
@@ -516,7 +517,7 @@ function themeMenu(btn, target) {
   let t = $('#tm'); if (t) t.remove(); if (!btn) return;
   t = document.createElement('div'); t.id = 'tm'; t.className = 'mod'; t.dataset.for = target || ''; t.dataset.theme = cfg.theme || 'tavern';
   const cur = target ? geom(target).theme || '' : cfg.theme || 'tavern';
-  t.innerHTML = (target ? `<button data-set-theme="" class="${cur ? '' : 'on'}"><i style="background:#888"></i>Default (global)</button>` : '') + THEMES.map(([id, n, g]) => `<button data-set-theme="${id}" class="${cur === id ? 'on' : ''}"><i style="background:${g}"></i>${n}</button>`).join('') + (target ? '' : `<span class="texl">Texture</span><input type="range" id="tex" min="0" max="100" value="${cfg.tex ?? 100}" title="Texture intensity (grain and pattern)">`);
+  t.innerHTML = (target ? `<button data-set-theme="" class="${cur ? '' : 'on'}"><i style="background:#888"></i>Default (global)</button>` : '') + THEMES.map(([id, n, g]) => `<button data-set-theme="${id}" class="${cur === id ? 'on' : ''}"><i style="background:${g}"></i>${n}</button>`).join('') + `<span class="texl">Texture</span><input type="range" id="tex" min="0" max="100" value="${cfg.tex ?? 100}" title="Texture intensity (grain and pattern)">`;
   const r = btn.getBoundingClientRect(); t.style.left = Math.min(r.left, W() - 170) + 'px'; t.style.top = r.bottom + 6 + 'px'; t.style.opacity = 1;
   $('#stage').append(t);
 }
@@ -556,7 +557,6 @@ const TABTIP = {
 };
 const BTNTIP = { // dock / header buttons (by attribute)
   'data-lang': ['Switch the overlay language (English / Français).', 'Changer la langue de l\'overlay (English / Français).'],
-  'data-theme-btn': ['Choose the visual theme of the overlay.', 'Choisir le thème visuel de l\'overlay.'],
   'data-pre-btn': ['Save, load and share layout presets (window positions, opacity, themes).', 'Enregistrer, charger et partager des préréglages (position des fenêtres, opacité, thèmes).'],
   'data-upd': ['Check for or install a new version of the overlay.', 'Chercher ou installer une nouvelle version de l\'overlay.'],
   'data-auto': ['Hide the overlay automatically when Hearthstone is not the active app.', 'Masquer l\'overlay automatiquement quand Hearthstone n\'est pas l\'application active.'],

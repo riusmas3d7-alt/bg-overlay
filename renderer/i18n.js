@@ -134,6 +134,7 @@ const FRX = {
   'Notes and questions sent to Claude now carry the overlay build number they were written on': 'Les notes et questions envoyees a Claude indiquent maintenant le numero de version de l\'overlay sur laquelle elles ont ete ecrites',
   'Timer fixed: a typo from the last builds froze its detection of the game window; it also handles Hearthstone on another desktop now': 'Timer repare : une faute dans les dernieres versions bloquait la detection de la fenetre du jeu ; il gere aussi Hearthstone sur un autre bureau',
   'Spell discount boost (Ominous Seer icon), Pool filters renamed Warp T6 / Warp T9, ghost button moved into the Counters title bar': 'Boost Spell discount (icone Ominous Seer), filtres du pool renommes Warp T6 / Warp T9, bouton fantome deplace dans la barre de titre de Counters',
+  'Main bar and Pool always use the Void theme (no colour picker there); the Texture slider is now in each window theme menu': 'Barre principale et Pool toujours en thème Vide (plus de palette sur ces fenêtres) ; le curseur Texture est maintenant dans le menu thème de chaque fenêtre',
   'Spell discount': 'Reduction des sorts',
   'Subtler themes: soft gradient fill, gradient border, grain and a faint pattern per theme, gold-only accent, Texture slider in the theme menu': 'Themes plus subtils : fond en degrade doux, bordure en degrade, grain et motif discret par theme, accent dore seulement, curseur Texture dans le menu des themes',
   'Texture': 'Texture',
