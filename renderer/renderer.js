@@ -168,6 +168,7 @@ const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button>
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const HIST = [ // keep only the 9 latest builds, newest first
+  [144, 'History: an arrow on each game opens the final board you had when it ended (attack and health under each minion); only for games played from this build on'],
   [143, 'Counters: 📋 button copies the raw tag names and values of the boosts shown'],
   [142, 'Counters: keep the mouse still on a boost line for a moment to see its raw game values (a small text box appears), to track down the wrong Ooze number'],
   [141, 'Counters: hovering the Ooze (and other enchant) boosts now shows the raw game values, to track down the wrong Ooze number'],
@@ -176,14 +177,13 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [138, 'Colour palette button back in the main bar (themes of the other windows); Counters title bar keeps its buttons visible on narrow windows'],
   [137, 'Arcane Knowledge is no longer listed with the boosts in Counters'],
   [136, 'Main bar and Pool always use the Void theme (no colour picker there); the Texture slider is now in each window theme menu'],
-  [135, 'Subtler themes: soft gradient fill, gradient border, grain and a faint pattern per theme, gold-only accent, Texture slider in the theme menu'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
   if (!g.length) return `${''}<p class="dim">${fr ? 'Aucune partie aujourd\'hui. Elles apparaissent ici à la fin de chaque partie.' : 'No game today. They appear here when a game ends.'}</p>`;
   const avg = g.reduce((s, x) => s + (x.place || 0), 0) / g.filter(x => x.place).length || 0, t4 = g.filter(x => x.place && x.place <= 4).length, tot = g.reduce((s, x) => s + (+x.delta || 0), 0), hasD = g.some(x => x.delta !== '' && x.delta != null);
   return `${cfg.my && cfg.my.rating ? `<div class="gsum">${fr ? 'Cote actuelle' : 'Current rating'} <b>${cfg.my.rating}</b> · #${cfg.my.rank} (${esc(cfg.my.name)})</div>` : cfg.my && cfg.my.none ? `<div class="gsum">${fr ? 'Pseudo introuvable au classement (' : 'Not in the leaderboard ('}${esc(cfg.my.name)}${fr ? ') : cote à saisir à la main.' : '): enter the rating change by hand.'}</div>` : ''}<div class="gsum">${g.length} ${fr ? 'parties' : 'games'} · ${fr ? 'placement moyen' : 'avg placement'} <b>${avg.toFixed(1)}</b> · top 4 <b>${Math.round(t4 / g.filter(x => x.place).length * 100 || 0)}%</b>${hasD ? ` · ${fr ? 'cote' : 'rating'} <b class="${tot >= 0 ? 'gp' : 'gm'}">${tot > 0 ? '+' : ''}${tot}</b>` : ''}</div>` +
-    g.map(x => `<div class="gr"><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.inc && (x.delta === '' || x.delta == null) ? (fr ? 'inclus ↑' : 'incl. ↑') : x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 6 * 36e5 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>`).join(''); };
+    g.map(x => `<div class="gg"><div class="gr"><span class="gar" ${x.board && x.board.length ? `data-gex="${x.t}" title="${fr ? 'Composition finale' : 'Final board'}"` : ''}>${x.board && x.board.length ? ((ui.gopen || {})[x.t] ? '▾' : '▸') : ''}</span><span class="dim gdt">${new Date(x.t).toLocaleString(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span><span class="gh">${esc(LN(x.cardId, x.hero))}</span><b class="gpl ${x.place && x.place <= 4 ? 'top' : 'low'}">#${x.place || '?'}</b><input class="gd" type="number" data-gi="${x.t}" value="${x.delta ?? ''}" placeholder="${x.inc && (x.delta === '' || x.delta == null) ? (fr ? 'inclus ↑' : 'incl. ↑') : x.r0 && (x.delta === '' || x.delta == null) && Date.now() - x.t < 6 * 36e5 ? '⏳' : fr ? 'cote ±' : 'rating ±'}" title="${fr ? 'Cote gagnée / perdue (à saisir)' : 'Rating gained / lost (type it in)'}"><button class="gx" data-gdel="${x.t}" title="Delete">✕</button></div>${(ui.gopen || {})[x.t] && x.board && x.board.length ? `<div class="gbd">${x.board.map(m => `<span class="gmn">${th(m.id, { name: m.name, gold: m.g, tier: m.t })}<span class="gst"><b class="ga">${m.a}</b><b class="gh2">${m.h}</b></span></span>`).join('')}</div>` : ''}</div>`).join(''); };
 const normN = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 let _pp = null, _pi = null; // comps list cards by id (core) or by English name (add-ons, as read from the HSReplay detail pages)
 const cardOf = e => { if (_pp !== pool) { _pp = pool; const id = new Map(), nm = new Map(); pool.forEach(m => { id.set(m.id, m); id.set(String(m.id).replace(/_G$/, ''), m); const k = normN(m.name); if (!nm.has(k) || !/_G$/.test(m.id)) nm.set(k, m); }); _pi = { id, nm }; } return _pi.id.get(e) || _pi.nm.get(normN(e)); };
@@ -358,6 +358,7 @@ document.addEventListener('click', e => {
   else if (q('data-ntok')) { const b = $('#tokbox'); if (b) b.hidden = !b.hidden; re = false; }
   else if (q('data-ntoksave')) { const v = ($('#ghtok').value || '').trim(); api.setToken(v).then(() => { hasTok = !!v; $('#ghtok').value = ''; const b = $('#tokbox'); if (b) b.hidden = true; const k = $('[data-ntok]'); if (k) k.classList.toggle('on', hasTok); }); re = false; }
   else if (q('data-nclear')) { cfg.notes = ''; save(); const ta = $('#notes'); if (ta) ta.value = ''; re = false; }
+  else if ((x = q('data-gex'))) { ui.gopen = ui.gopen || {}; ui.gopen[x.dataset.gex] = !ui.gopen[x.dataset.gex]; }
   else if ((x = q('data-gdel'))) { cfg.games = (cfg.games || []).filter(g => String(g.t) !== x.dataset.gdel); save(); }
   else if (q('data-pre-new')) { const n = ($('#pn').value || '').trim() || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }
   else if (q('data-nupd')) { if (upd.avail) api.updRun(); else api.updCheck(); re = false; }
@@ -412,13 +413,18 @@ document.addEventListener('input', e => {
 addEventListener('resize', () => layout());
 
 const ratingTags = s => { try { const o = {}; for (const src of [s.diag && s.diag.playerTags, s.diag && s.diag.heroTags, s.diag && s.diag.gameTags]) for (const k in (src || {})) if (/RATING|MMR|SCORE/i.test(k)) o[k] = src[k]; return Object.keys(o).length ? o : undefined; } catch {} };
-let gLive = false, gRec = false;
+let gLive = false, gRec = false, gBoard = null; // gBoard: the last board seen during the game (the final composition)
 function trackGame(s) {
   if (!s) return;
-  if (s.isBG && !s.over) { gLive = true; gRec = false; return; }
+  if (s.isBG && !s.over) {
+    gLive = true; gRec = false;
+    const bd = s.myBoard && s.myBoard.length ? s.myBoard : s.fightRaw && s.fightRaw.mine && s.fightRaw.mine.length ? s.fightRaw.mine : null;
+    if (bd) gBoard = bd.map(m => ({ id: m.id, name: m.name, a: m.atk, h: m.health, g: m.golden ? 1 : 0, t: m.tier || 0 }));
+    return;
+  }
   if (s.isBG && s.over && gLive && !gRec) {
-    const lh = (s.heroes || []).find(h => h.local); gRec = true; gLive = false; if (!lh) return;
-    api.fastRating(); cfg.games = [{ t: Date.now(), cardId: lh.cardId, hero: lh.name, place: lh.place || 0, turn: Math.ceil(s.turn / 2), delta: '', r0: cfg.lastRating || null, auto: false, tg: ratingTags(s) }, ...(cfg.games || [])].slice(0, 30); save(); if (endPend && Date.now() - endPend.t < 12e4) applyEnd(endPend, true);
+    const lh = (s.heroes || []).find(h => h.local); gRec = true; gLive = false; if (!lh) { gBoard = null; return; }
+    api.fastRating(); cfg.games = [{ t: Date.now(), cardId: lh.cardId, hero: lh.name, place: lh.place || 0, turn: Math.ceil(s.turn / 2), delta: '', r0: cfg.lastRating || null, auto: false, tg: ratingTags(s), board: gBoard }, ...(cfg.games || [])].slice(0, 30); gBoard = null; save(); if (endPend && Date.now() - endPend.t < 12e4) applyEnd(endPend, true);
   }
 }
 // The placement can still change right after the game is flagged as over: keep the newest game in step with the local hero for a few minutes
