@@ -47,7 +47,7 @@ class Tracker {
     const n = this.pending.names;
     Object.assign(this, { ents: new Map(), cur: null, gameId: 1, playerEnt: {}, names: { ...n },
       isBG: /BATTLEGROUNDS/.test(this.pending.type), step: '', turn: 0, phase: 'idle', sawCombat: false,
-      combatNo: 0, snap: true, nextOpp: 0, boards: new Map(), base: {}, enchBase: null, combatFlag: false, over: false, fight: null, tagLog: [], seen: new Set(), tribes: new Set() });
+      combatNo: 0, snap: true, nextOpp: 0, boards: new Map(), base: {}, enchBase: null, combatFlag: false, over: false, fight: null, tagLog: [], seen: new Set(), tribes: new Set(), tribeSrc: {} });
     const loc = Object.keys(n).find(k => /#/.test(n[k]));
     this.lp = loc ? +loc : 1; // local player id
   }
@@ -124,7 +124,10 @@ class Tracker {
     if (this.phase === 'combat' || !(ct === 'MINION' || /SPELL/.test(ct)) || e.tags.ZONE !== 'PLAY' || !e.cardId) return;
     const b = this.cards.base(e.cardId); if (!b) return;
     this.seen.add(b.id);
-    if (ct === 'MINION' && b.races.length === 1 && b.races[0] !== 'ALL') this.tribes.add(b.races[0]);
+    // the lobby tribes are learned from the tavern only (minions the local player does not control): minions on our own board can come from effects outside the lobby
+    if (ct === 'MINION' && b.races.length === 1 && b.races[0] !== 'ALL' && +e.tags.CONTROLLER !== this.lp) {
+      if (!this.tribes.has(b.races[0])) { this.tribes.add(b.races[0]); this.tribeSrc[b.races[0]] = b.name + ' (' + this.phase + ')'; }
+    }
   }
   onAttack() { this.lg('attack in ' + this.phase + (this.snap ? ' (already snapped)' : '')); if (this.phase === 'combat' && !this.snap) this.snapBoard(); }
   view(e) {
@@ -196,7 +199,7 @@ class Tracker {
     return { isBG: this.isBG, over: this.over, phase: this.phase, turn: this.turn, tavernTier: lh ? +lh.tags.PLAYER_TECH_LEVEL || 0 : 0,
       nextOpp: this.nextOpp, combatNo: this.combatNo, nums: Object.fromEntries(Object.entries(pe ? pe.tags : {}).filter(([k]) => /^\d+$/.test(k)).map(([k, v]) => [k, +v || 0])), heroes, boosts, enchants: [...grp.values()].map(g => ({ ...g, count: g.count - ((this.enchBase || {})[g.id] || 0) })).filter(g => g.count > 0 || /REFRESH/i.test(g.id)), seen: [...this.seen], tribes: [...this.tribes], shop: this.shop(), fightRaw: this.fight, myBoard: this.phase === 'combat' ? null : this.myBoard(),
       diag: { lines: this.lines, entities: this.ents.size, isBG: this.isBG, localPid: lp, step: this.step, turn: this.turn,
-        phase: this.phase, nextOpp: this.nextOpp, boardsStored: this.boards.size,
+        phase: this.phase, tribeSrc: this.tribeSrc, nextOpp: this.nextOpp, boardsStored: this.boards.size,
         enchAll: this.enchAll, enchBase: this.enchBase, enchSample: this.enchSample, shopCount: this.shop().length, shopSlots: this.shopSlots(),
         phaseLog: this.phaseLog, fightDiag: this.fight ? { no: this.fight.no, counts: this.fight.d } : null, gameTags: (this.ents.get(this.gameId) || {}).tags || null,
         heroSubsets: (() => { const o = {}; for (const e of this.ents.values()) if (e.tags.CARDTYPE === 'HERO') for (const k in e.tags) if (/^BACON_SUBSET_/.test(k)) o[k] = (o[k] || 0) + 1; return o; })(),
