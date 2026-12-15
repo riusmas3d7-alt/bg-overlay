@@ -1,5 +1,6 @@
 // UI translations (English -> French). Cards use the game's own French data (see renderer.js); this file only covers interface text.
 const FRX = {
+  'Timer: the +5 / -5 buttons are removed': 'Minuteur : les boutons +5 / -5 sont retirés',
   'The Fight window (combat odds) has been removed': 'La fenêtre Combat (probabilités du combat) a été retirée',
   'Pool filters: the near-black chips are replaced by translucent ones tinted with each tribe colour': 'Filtres du Pool : les boutons presque noirs sont remplacés par des boutons translucides teintés à la couleur de chaque tribu',
   'Rating change: games that piled up while the leaderboard lagged are now filled (total on the newest game), and a missing start rating is recovered': 'Cote : les parties accumulées pendant le retard du classement sont maintenant remplies (total sur la plus récente), et une cote de départ manquante est retrouvée',
