@@ -131,6 +131,7 @@ function oppBody() {
   }).join('') || '<p class="dim">No opponents to show.</p>';
 }
 const WANT = /free refresh|baller|gooze|ooze|automaton|blood gem|tavern spell|beast|goldrinn|BG25_011|undead.*(attack|atk)/i;
+let ctrRaw = '';
 function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and only once changed during the game
   if (!S) return WAIT;
   const sh = icons.filter(i => i.show), g = new Map();
@@ -160,12 +161,14 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   }
   const ef = [...em.values()].filter(o => (o.hasN === 2 || o.n > 0) && !(/ooze/i.test(o.nm) && o.hasN === 2 && o.a <= 1 && o.b <= 1)).map(({ ic, nm, n, a, b, hasN, tip, raw }) => `<div class="ct" ${ic && ic.id ? `data-card="${esc(ic.id)}" data-cn="${esc(ic.cname || '')}"` : ''} data-name="${esc(nm)}" data-tip="${esc(tip)}" title="${esc('Raw: ' + JSON.stringify(raw).slice(0, 400))}">${ic && ic.id ? th(ic.id, { name: nm, cname: ic.cname }) : `<span class="ic">${(EMO.find(x => x[0].test(nm)) || [0, '✦'])[1]}</span>`}<span>${esc(nm)}</span><b>${hasN === 2 ? '+' + a + (b ? '/+' + b : '') : '×' + n}</b></div>`);
   const tg = sh.filter(i => i.tag && S.nums && (S.nums[i.tag] || 0) >= 1).map(i => `<div class="ct" ${i.id ? `data-card="${esc(i.id)}" data-cn="${esc(i.cname || '')}"` : ''} data-name="${esc(i.label)}">${i.id ? th(i.id, { name: i.label, cname: i.cname }) : '<span class="ic">💀</span>'}<span>${esc(i.label)}</span><b>+${S.nums[i.tag]}</b></div>`);
+  ctrRaw = [].concat(kept.map(o => `${o.label} | tag=${o.tag} | atk=${o.a} hp=${o.h} value=${o.v}`), [...em.values()].map(o => `${o.nm} | enchant raw=${JSON.stringify(o.raw)}`)).join('\n');
   return [].concat(rows, ef, tg).join('');
 }
 const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button><pre>${esc(JSON.stringify(S && S.diag, null, 2))}</pre>`;
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const HIST = [ // keep only the 9 latest builds, newest first
+  [143, 'Counters: 📋 button copies the raw tag names and values of the boosts shown'],
   [142, 'Counters: keep the mouse still on a boost line for a moment to see its raw game values (a small text box appears), to track down the wrong Ooze number'],
   [141, 'Counters: hovering the Ooze (and other enchant) boosts now shows the raw game values, to track down the wrong Ooze number'],
   [140, 'The Fight window (combat odds) has been removed'],
@@ -174,7 +177,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [137, 'Arcane Knowledge is no longer listed with the boosts in Counters'],
   [136, 'Main bar and Pool always use the Void theme (no colour picker there); the Texture slider is now in each window theme menu'],
   [135, 'Subtler themes: soft gradient fill, gradient border, grain and a faint pattern per theme, gold-only accent, Texture slider in the theme menu'],
-  [134, 'Spell discount boost (Ominous Seer icon), Pool filters renamed Warp T6 / Warp T9, ghost button moved into the Counters title bar'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -234,7 +236,7 @@ function build() {
   for (const [id, title] of MODS) {
     const m = document.createElement('div'); m.className = 'mod ' + id; m.id = 'm-' + id;
     m.innerHTML = id === 'dock' ? '<div class="mh dockbar"></div>' :
-      `<div class="mh"><span>${title}</span><span class="mb">${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button><button data-ctrpt title="Counters: block hovering (the mouse goes through to the game)">👻</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}${id === 'pool' ? '' : `<button data-mt="${id}" title="Theme of this module">🎨</button>`}<button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
+      `<div class="mh"><span>${title}</span><span class="mb">${id === 'ctr' ? '<button data-ctrc title="Text colour of the boosts">🖌</button><button data-ctrcp title="Copy the raw tag names and values shown here">📋</button><button data-ctrpt title="Counters: block hovering (the mouse goes through to the game)">👻</button>' : ''}${id === 'cal' ? '' : `<input type="range" class="mo" data-mo="${id}" min="${id === 'ctr' ? 0 : 25}" max="100" title="Opacity of this module">`}${id === 'pool' ? '' : `<button data-mt="${id}" title="Theme of this module">🎨</button>`}<button data-nh="${id}" title="Hide / show the title bar">⌃</button><button data-col="${id}">▾</button><button data-vis="${id}">✕</button></span></div><div class="mc"></div><i class="rz"></i>`;
     st.append(m);
   }
   const dk = document.createElement('div'); dk.id = 'dk'; dk.className = 'mod'; dk.dataset.dk = '1'; dk.hidden = true; dk.title = 'Show the main bar (' + MODK + 'D)'; dk.textContent = '☰'; st.append(dk);
@@ -370,6 +372,7 @@ document.addEventListener('click', e => {
   else if ((x = q('data-pre-apply'))) { const pz = (cfg.presets || {})[x.dataset.preApply]; if (pz) { Object.assign(cfg, JSON.parse(JSON.stringify(pz))); save(); layout(); dockHtml(); render(); } $('#pm') && $('#pm').remove(); re = false; }
   else if ((x = q('data-ctrc'))) { colorMenu(x); re = false; }
   else if ((x = q('data-set-ctrc'))) { cfg.ctrColor = x.dataset.setCtrc; save(); themeMenu(null); layout(); }
+  else if ((x = q('data-ctrcp'))) { copyFlash(x, ctrRaw || 'No boost to copy yet'); re = false; }
   else if (q('data-ctrpt')) { cfg.ctrPass = !cfg.ctrPass; save(); hidePv(); layout(); dockHtml(); }
   else if ((x = q('data-mt'))) { themeMenu(x, x.dataset.mt); }
   else if ((x = q('data-theme-btn'))) { $('#pm') && $('#pm').remove(); themeMenu(x, ''); }
@@ -555,6 +558,7 @@ const BTNTIP = { // dock / header buttons (by attribute)
   'data-reset': ['Reset the position and size of all windows.', 'Réinitialiser la position et la taille de toutes les fenêtres.'],
   'data-quit': ['Quit the overlay.', 'Quitter l\'overlay.'],
   'data-theme-btn': ['Choose the visual theme of the overlay.', 'Choisir le thème visuel de l\'overlay.'],
+  'data-ctrcp': ['Copy the raw tag names and values of the boosts shown here (to send in a note).', 'Copier les noms de tag et valeurs brutes des boosts affichés (pour les envoyer dans une note).'],
   'data-ctrc': ['Text colour of the boosts.', 'Couleur de l\'écriture des boosts.'],
   'data-ctrpt': ['Block hovering on the Counters window: the mouse goes through to the game. Click again to move or close the window.', 'Bloquer le survol de la fenêtre Compteurs : la souris passe au jeu. Re-cliquer pour déplacer ou fermer la fenêtre.'],
   'data-mt': ['Change the theme of this window only.', 'Changer le thème de cette fenêtre uniquement.'],
