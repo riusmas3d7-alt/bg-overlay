@@ -38,7 +38,7 @@ const FRX = {
   'Auto-hide the overlay when Hearthstone is not the active app': 'Masquer l\'overlay quand Hearthstone n\'est pas l\'application active',
   'Give focus back to Hearthstone after a click (can switch apps)': 'Rendre le focus à Hearthstone après un clic (peut changer d\'application)',
   'Hide / show the title bar': 'Masquer / afficher la barre de titre', 'Image size': 'Taille des images', 'Lock / unlock layout': 'Verrouiller / déverrouiller la disposition',
-  'Opacity of this module': 'Opacité de ce module', 'Panel opacity': 'Opacité des panneaux', 'Quit': 'Quitter', 'Reset layout': 'Réinitialiser la disposition',
+  'Opacity of this module': 'Opacité de ce module', 'Panel opacity': 'Opacité des panneaux', 'Quit': 'Quitter', 'Reset layout': 'Réinitialiser la disposition', 'Restart the overlay': "Redémarrer l'overlay", 'The ↺ button now restarts the overlay (it no longer resets the window layout)': "Le bouton ↺ redémarre maintenant l'overlay (il ne réinitialise plus la disposition des fenêtres)",
   'Show / hide the damage dealt / taken odds': 'Afficher / masquer les dégâts infligés / subis', 'Theme of this module': 'Thème de ce module', 'Apply this layout': 'Appliquer cette disposition',
   'Overwrite with the current layout': 'Écraser avec la disposition actuelle', 'Delete': 'Supprimer', 'Copy the notes to the clipboard': 'Copier les notes dans le presse-papiers',
   'Write the changes you want here…': 'Écris ici les modifications souhaitées…', 'Language / Langue': 'Langue / Language',

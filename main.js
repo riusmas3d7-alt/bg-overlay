@@ -436,6 +436,7 @@ app.whenReady().then(async () => {
   ipcMain.on('update-run', runUpdate);
   setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 15 * 60 * 1000);
   ipcMain.on('quit', () => app.quit());
+  ipcMain.on('restart', () => { setTimeout(() => { app.relaunch(); app.exit(0); }, 300); });
   let di = Math.max(0, screen.getAllDisplays().findIndex(d => d.id === startDisp.id));
   globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); try { fs.writeFileSync(dispFile, JSON.stringify({ id: ds[di].id })); } catch {} }); // the chosen screen is remembered for the next launch
   globalShortcut.register('CommandOrControl+Shift+F', () => { win.setFocusable(!win.isFocusable()); note('Focusable: ' + win.isFocusable()); schedule(); });

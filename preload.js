@@ -26,4 +26,5 @@ contextBridge.exposeInMainWorld('api', {
   checkAsks: n => ipcRenderer.invoke('check-asks', n),
   copy: t => ipcRenderer.invoke('copy', t),
   quit: () => ipcRenderer.send('quit'),
+  restart: () => ipcRenderer.send('restart'),
 });

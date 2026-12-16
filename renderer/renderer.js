@@ -168,6 +168,7 @@ const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button>
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const HIST = [ // keep only the 9 latest builds, newest first
+  [148, 'The ↺ button now restarts the overlay (it no longer resets the window layout)'],
   [147, 'Lobby tribes are now learned from the tavern only (a minion created by an effect could add a wrong tribe and hide Mech); the Diagnostics list which minion revealed each tribe'],
   [146, 'History: the final board fits on one line, and the window grows to show it when you open a game (and goes back when closed)'],
   [145, 'Timer: the +5 / -5 buttons are removed'],
@@ -176,7 +177,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [142, 'Counters: keep the mouse still on a boost line for a moment to see its raw game values (a small text box appears), to track down the wrong Ooze number'],
   [141, 'Counters: hovering the Ooze (and other enchant) boosts now shows the raw game values, to track down the wrong Ooze number'],
   [140, 'The Fight window (combat odds) has been removed'],
-  [139, 'Pool filters: the near-black chips are replaced by translucent ones tinted with each tribe colour'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + '</div>';
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -263,7 +263,7 @@ function layout() {
 }
 function dockHtml() {
   $('#m-dock .mh').innerHTML = '<b>BG</b>' + MODS.slice(1).filter(m => m[0] !== 'diag' && (m[0] !== 'ctr' || !isIdle()) && (m[0] !== 'games' || isIdle())).map(m => `<button data-vis="${m[0]}" class="${geom(m[0]).vis ? 'on' : ''}${m[0] === 'notes' && (cfg.asks || []).some(a => a.ans && !a.seen) ? ' hl' : ''}">${m[1]}</button>`).join('') +
-    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Reset layout">↺</button>` +
+    `<button data-lang title="Language / Langue">${isFr() ? '🇫🇷' : '🇬🇧'}</button><button data-theme-btn title="Visual theme">🎨</button><button data-pre-btn title="Layout presets: save / load window layout, opacity, themes">💾</button><button data-upd class="upd ${upd.avail ? 'avail' : ''}" title="${esc(upd.error || 'Check for / install updates from GitHub')}">${upd.busy ? esc(upd.busy) : upd.avail ? '⬆ Update v' + upd.remote : upd.error ? '⚠ v' + (upd.local || '?') : 'v' + (upd.local || '?')}</button><button data-auto title="Auto-hide the overlay when Hearthstone is not the active app">${cfg.autoHide ? '🙈' : '👁'}</button><button data-dockhide title="Hide this bar (${MODK}D or the ☰ handle to bring it back)">⌃</button><button data-lock title="Lock / unlock layout">${cfg.lock ? '🔒' : '🔓'}</button><button data-reset title="Restart the overlay">↺</button>` +
     `<input type="range" id="op" min="30" max="100" value="${cfg.a * 100}" title="Panel opacity"><input type="range" id="sz" min="30" max="72" value="${cfg.th}" title="Image size"><button data-quit title="Quit">⏻</button><span id="st"></span>`;
 }
 function persist() {
@@ -392,7 +392,7 @@ document.addEventListener('click', e => {
   else if (q('data-dk')) { cfg.dockHide = false; save(); layout(); }
   else if (q('data-keep')) { cfg.keep = !cfg.keep; save(); api.keep(cfg.keep); dockHtml(); }
   else if (q('data-lock')) { cfg.lock = !cfg.lock; save(); dockHtml(); }
-  else if (q('data-reset')) { cfg.mods = {}; save(); layout(); dockHtml(); }
+  else if (q('data-reset')) { save(); return api.restart(); }
   else if (q('data-quit')) return api.quit();
   else if ((x = q('data-ptab'))) { cfg.poolTab = x.dataset.ptab; save(); layout(); }
   else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? !x.dataset.cx.startsWith('c:')); }
@@ -569,7 +569,7 @@ const BTNTIP = { // dock / header buttons (by attribute)
   'data-dockhide': ['Hide this bar; the ☰ handle or the shortcut brings it back.', 'Masquer cette barre ; la poignée ☰ ou le raccourci la ramène.'],
   'data-keep': ['Give focus back to Hearthstone after each click.', 'Rendre le focus à Hearthstone après chaque clic.'],
   'data-lock': ['Lock or unlock the position and size of the windows.', 'Verrouiller ou déverrouiller la position et la taille des fenêtres.'],
-  'data-reset': ['Reset the position and size of all windows.', 'Réinitialiser la position et la taille de toutes les fenêtres.'],
+  'data-reset': ['Restart the overlay.', 'Redémarrer l\'overlay.'],
   'data-quit': ['Quit the overlay.', 'Quitter l\'overlay.'],
   'data-theme-btn': ['Choose the visual theme of the overlay.', 'Choisir le thème visuel de l\'overlay.'],
   'data-ctrcp': ['Copy the raw tag names and values of the boosts shown here (to send in a note).', 'Copier les noms de tag et valeurs brutes des boosts affichés (pour les envoyer dans une note).'],
