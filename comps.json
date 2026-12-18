@@ -1,395 +1,438 @@
 {
- "source": "HSReplay.net Battlegrounds comps (Season 15, tiers by JeefHS), copied 2026-12-13",
- "comps": [
-  {
-   "name": "Murlocs - APM",
-   "fr": "Murlocs - APM",
-   "rating": "S",
-   "diff": "Hard",
-   "tribe": "MURLOC",
-   "core": [
-    "BG37_022",
-    "BG_LOE_077",
-    "BG22_403",
-    "BG37_864",
-    "BG26_354"
-   ],
-   "addon": [
-    "Diremuck Forager",
-    "Costume Enthusiast",
-    "Bubble Gunner",
-    "Shamanic Tidecaller",
-    "Greymist Infiltrator",
-    "Drakkari Enchanter",
-    "Primitive Painter"
-   ],
-   "desc": "Cast tavern 3 spells to scale Murlocs",
-   "url": "https://hsreplay.net/battlegrounds/comps/110/murlocs-apm"
-  },
-  {
-   "name": "Undead - APM Undead",
-   "fr": "Morts-vivants - APM Undead",
-   "rating": "A",
-   "diff": "Hard",
-   "tribe": "UNDEAD",
-   "core": [
-    "BG25_010",
-    "BG34_692",
-    "BG33_825",
-    "BG33_823"
-   ],
-   "addon": [
-    "Brann Bronzebeard",
-    "Gorloc Gardener"
-   ],
-   "desc": "Scale undead attack with infinite gold",
-   "url": "https://hsreplay.net/battlegrounds/comps/3/undead-apm-undead"
-  },
-  {
-   "name": "Elementals - Deathrattle",
-   "fr": "Élémentaires - Râle d'agonie",
-   "rating": "A",
-   "diff": "Easy",
-   "tribe": "ELEMENTAL",
-   "core": [
-    "BG25_354",
-    "BG37_016",
-    "BG37_014",
-    "BGS_121",
-    "BGS_078"
-   ],
-   "addon": [
-    "Crafty Cookfire",
-    "Desert Duelist"
-   ],
-   "desc": "Scale elementals using deathrattles",
-   "url": "https://hsreplay.net/battlegrounds/comps/114/elementals-deathrattle"
-  },
-  {
-   "name": "Quilboar - Keywords",
-   "fr": "Hurans - Mots-clés",
-   "rating": "A",
-   "diff": "Easy",
-   "tribe": "QUILBOAR",
-   "core": [
-    "BG33_885",
-    "BG35_431",
-    "BG37_312",
-    "BG37_034",
-    "BG37_038"
-   ],
-   "addon": [
-    "Prickly Piper",
-    "Redtusk Thornraiser",
-    "Sanguine Champion",
-    "Efficient Engineer",
-    "Drakkari Enchanter"
-   ],
-   "desc": "Play gems end of turn",
-   "url": "https://hsreplay.net/battlegrounds/comps/106/quilboar-keywords"
-  },
-  {
-   "name": "Aberrations - Ooze",
-   "fr": "Aberrations - Limon",
-   "rating": "A",
-   "diff": "Medium",
-   "tribe": "ABERRATION",
-   "core": [
-    "BG37_052",
-    "BG37_512",
-    "BG37_051",
-    "BG25_354",
-    "BG37_514"
-   ],
-   "addon": [
-    "Merciless Warden",
-    "Tainted Tormentor",
-    "Sickly Ooze"
-   ],
-   "desc": "Discard oozes to buff abberation",
-   "url": "https://hsreplay.net/battlegrounds/comps/109/aberrations-ooze"
-  },
-  {
-   "name": "Demons - Spells/Shop Buff",
-   "fr": "Démons - Sorts / bonus de boutique",
-   "rating": "A",
-   "diff": "Hard",
-   "tribe": "DEMON",
-   "core": [
-    "BG37_006",
-    "BG32_892",
-    "BG31_871",
-    "BG32_873"
-   ],
-   "addon": [
-    "Twisted Wrathguard",
-    "Brann Bronzebeard",
-    "Tichondrius",
-    "Gorloc Gardener",
-    "Proud Privateer",
-    "Balinda Stonehearth",
-    "Sky Admiral Rogers",
-    "Devilish Distractor"
-   ],
-   "desc": "Cast spells to consume buffed shop.",
-   "url": "https://hsreplay.net/battlegrounds/comps/76/demons-spells-shop-buff"
-  },
-  {
-   "name": "Undead - Overflow",
-   "fr": "Morts-vivants - Débordement",
-   "rating": "A",
-   "diff": "Medium",
-   "tribe": "UNDEAD",
-   "core": [
-    "BG30_129",
-    "BG25_354",
-    "BG37_871",
-    "BG34_694",
-    "BGS_078"
-   ],
-   "addon": [
-    "Thundering Abomination",
-    "Balinda Stonehearth"
-   ],
-   "desc": "Overflow your board to scale",
-   "url": "https://hsreplay.net/battlegrounds/comps/6/undead-overflow"
-  },
-  {
-   "name": "Menagerie",
-   "fr": "Ménagerie",
-   "rating": "A",
-   "diff": "Medium",
-   "tribe": "ALL",
-   "core": [
-    "BG_LOE_077",
-    "BG35_883",
-    "BG36_640"
-   ],
-   "addon": [
-    "Felfire Conjurer",
-    "Ribbiting Magician",
-    "Flying Monkey"
-   ],
-   "desc": "Cast targetted spells to scale all tribes",
-   "url": "https://hsreplay.net/battlegrounds/comps/98/menagerie"
-  },
-  {
-   "name": "Dragons - Dragonstorm",
-   "fr": "Dragons - Tempête draconique",
-   "rating": "B",
-   "diff": "Medium",
-   "tribe": "DRAGON",
-   "core": [
-    "BG31_301",
-    "BG37_012",
-    "BG26_ICC_901",
-    "BG32_821",
-    "BG37_011"
-   ],
-   "addon": [
-    "Ignition Specialist"
-   ],
-   "desc": "Cast Dragonstorm to buff dragons end of turn",
-   "url": "https://hsreplay.net/battlegrounds/comps/108/dragons-dragonstorm"
-  },
-  {
-   "name": "Beasts - Goldrinn",
-   "fr": "Bêtes - Goldrinn",
-   "rating": "B",
-   "diff": "Medium",
-   "tribe": "BEAST",
-   "core": [
-    "BGS_018",
-    "BG25_354",
-    "BGS_078",
-    "BG26_802",
-    "BG35_604"
-   ],
-   "addon": [
-    "Headhunter Gryphon",
-    "Sewer Rat",
-    "Manasaber"
-   ],
-   "desc": "Scale summoned beasts in combat",
-   "url": "https://hsreplay.net/battlegrounds/comps/12/beasts-goldrinn"
-  },
-  {
-   "name": "Elementals - Keyword",
-   "fr": "Élémentaires - Mot-clé",
-   "rating": "B",
-   "diff": "Easy",
-   "tribe": "ELEMENTAL",
-   "core": [
-    "BG37_888",
-    "BG37_312"
-   ],
-   "addon": [
-    "Wave Watcher",
-    "Brutal Bristlethorn",
-    "Effusive Dancer",
-    "Crafty Cookfire",
-    "Leeroy the Reckless",
-    "Wildfire Elemental",
-    "Mantid Queen"
-   ],
-   "desc": "Add keywords to scale board",
-   "url": "https://hsreplay.net/battlegrounds/comps/112/elementals-keyword"
-  },
-  {
-   "name": "Beasts - Moonbeast",
-   "fr": "Bêtes - Bête lunaire",
-   "rating": "B",
-   "diff": "Medium",
-   "tribe": "BEAST",
-   "core": [
-    "BG26_802",
-    "BG35_604",
-    "BG37_328",
-    "BG37_326",
-    "BG35_883"
-   ],
-   "addon": [
-    "Manasaber",
-    "Titus Rivendare"
-   ],
-   "desc": "Target spells to scale beasts",
-   "url": "https://hsreplay.net/battlegrounds/comps/115/beasts-moonbeast"
-  },
-  {
-   "name": "Dragons - Nether Drake",
-   "fr": "Dragons - Drake du Néant",
-   "rating": "B",
-   "diff": "Easy",
-   "tribe": "DRAGON",
-   "core": [
-    "BG26_ICC_901",
-    "BG24_003",
-    "BG31_301"
-   ],
-   "addon": [
-    "Twilight Traverser",
-    "Ignition Specialist"
-   ],
-   "desc": "Scale Dragons end of turn",
-   "url": "https://hsreplay.net/battlegrounds/comps/107/dragons-nether-drake"
-  },
-  {
-   "name": "Quilboar - Quilboars - End of Turn",
-   "fr": "Hurans - Fin de tour",
-   "rating": "B",
-   "diff": "Medium",
-   "tribe": "QUILBOAR",
-   "core": [
-    "BG35_431",
-    "BG37_312",
-    "BG23_017",
-    "BG22_403",
-    "BG26_ICC_901"
-   ],
-   "addon": [
-    "Brann Bronzebeard",
-    "Efficient Engineer",
-    "Voidtouched Geopriestess"
-   ],
-   "desc": "Put gems on all minions end of turn",
-   "url": "https://hsreplay.net/battlegrounds/comps/26/quilboar-quilboars-end-of-turn"
-  },
-  {
-   "name": "Murlocs - Squirky Scholar",
-   "fr": "Murlocs - Érudit Squirky",
-   "rating": "B",
-   "diff": "Medium",
-   "tribe": "MURLOC",
-   "core": [
-    "BG35_883",
-    "BG37_862",
-    "BG37_023",
-    "BG26_ICC_901"
-   ],
-   "addon": [
-    "Deepwater Chieftain",
-    "Efficient Engineer"
-   ],
-   "desc": "Buff a spell in hand to scale murlocs",
-   "url": "https://hsreplay.net/battlegrounds/comps/113/murlocs-squirky-scholar"
-  },
-  {
-   "name": "Pirates - APM Bounties",
-   "fr": "Pirates - APM Primes",
-   "rating": "B",
-   "diff": "Hard",
-   "tribe": "PIRATE",
-   "core": [
-    "BG33_823",
-    "BG33_826",
-    "BG_LOE_077",
-    "BG33_825"
-   ],
-   "addon": [
-    "Gunpowder Courier",
-    "Freedom Fighter",
-    "Timecap'n Hooktail"
-   ],
-   "desc": "Use infinite money to scale pirates",
-   "url": "https://hsreplay.net/battlegrounds/comps/89/pirates-apm-bounties"
-  },
-  {
-   "name": "Dragons - APM Evoker",
-   "fr": "Dragons - APM Évocateur",
-   "rating": "B",
-   "diff": "Hard",
-   "tribe": "DRAGON",
-   "core": [
-    "BG29_813",
-    "BG32_822",
-    "BG33_823",
-    "BG33_825"
-   ],
-   "addon": [
-    "Brann Bronzebeard",
-    "Amber Guardian"
-   ],
-   "desc": "Cast spells to scale dragons",
-   "url": "https://hsreplay.net/battlegrounds/comps/73/dragons-apm-evoker"
-  },
-  {
-   "name": "Eclectic Lightfang",
-   "fr": "Éclectique Lightfang",
-   "rating": "B",
-   "diff": "Easy",
-   "tribe": "ALL",
-   "core": [
-    "BG26_ICC_901",
-    "BG31_301",
-    "BG37_318"
-   ],
-   "addon": [
-    "Blade Collector",
-    "Defense Mechanism"
-   ],
-   "desc": "Scale all tribes end of turn",
-   "url": "https://hsreplay.net/battlegrounds/comps/111/eclectic-lightfang"
-  },
-  {
-   "name": "Mechs - Divine Shield",
-   "fr": "Méchas - Bouclier divin",
-   "rating": "B",
-   "diff": "Medium",
-   "tribe": "MECHANICAL",
-   "core": [
-    "BG37_173",
-    "BG35_883",
-    "BG37_182",
-    "BGS_071",
-    "BG37_178"
-   ],
-   "addon": [
-    "Hammer Hero",
-    "Divine Sparkbot",
-    "Rescue Bot"
-   ],
-   "desc": "Play spells to buff Divine Shields",
-   "url": "https://hsreplay.net/battlegrounds/comps/21/mechs-divine-shield"
-  }
- ]
+  "source": "HSReplay.net Battlegrounds comps (Season 15, tiers by JeefHS), copied 2026-12-18",
+  "comps": [
+    {
+      "name": "Quilboar - Keywords",
+      "fr": "Hurans - Mots-clés",
+      "rating": "S",
+      "diff": "Easy",
+      "tribe": "QUILBOAR",
+      "core": [
+        "BG33_885",
+        "BG37_312",
+        "BG37_034",
+        "BG37_038"
+      ],
+      "addon": [
+        "Prickly Piper",
+        "Redtusk Thornraiser",
+        "Sanguine Champion",
+        "Efficient Engineer",
+        "Drakkari Enchanter",
+        "Earthsong Shaman"
+      ],
+      "desc": "Play gems end of turn",
+      "url": "https://hsreplay.net/battlegrounds/comps/106/quilboar-keywords"
+    },
+    {
+      "name": "Demons - Spells/Shop Buff",
+      "fr": "Démons - Sorts / bonus de boutique",
+      "rating": "S",
+      "diff": "Hard",
+      "tribe": "DEMON",
+      "core": [
+        "BG37_006",
+        "BG35_883",
+        "BG36_762",
+        "BG31_871"
+      ],
+      "addon": [
+        "Twisted Wrathguard",
+        "Brann Bronzebeard",
+        "Tichondrius",
+        "Gorloc Gardener",
+        "Proud Privateer",
+        "Sky Admiral Rogers",
+        "Dream Inquisitor",
+        "Ashen Corruptor"
+      ],
+      "desc": "Cast spells to consume buffed shop.",
+      "url": "https://hsreplay.net/battlegrounds/comps/76/demons-spells-shop-buff"
+    },
+    {
+      "name": "Murlocs - APM",
+      "fr": "Murlocs - APM",
+      "rating": "S",
+      "diff": "Hard",
+      "tribe": "MURLOC",
+      "core": [
+        "BG37_022",
+        "BG_LOE_077",
+        "BG22_403",
+        "BG37_864",
+        "BG26_354"
+      ],
+      "addon": [
+        "Diremuck Forager",
+        "Costume Enthusiast",
+        "Bubble Gunner",
+        "Shamanic Tidecaller",
+        "Greymist Infiltrator",
+        "Drakkari Enchanter",
+        "Primitive Painter"
+      ],
+      "desc": "Cast tavern 3 spells to scale Murlocs",
+      "url": "https://hsreplay.net/battlegrounds/comps/110/murlocs-apm"
+    },
+    {
+      "name": "Demons - Self Damage",
+      "fr": "Demons - Self Damage",
+      "rating": "A",
+      "diff": "Hard",
+      "tribe": "DEMON",
+      "core": [
+        "BG32_873",
+        "BG26_523",
+        "BG37_006",
+        "BG32_892"
+      ],
+      "addon": [
+        "Malchezaar, Prince of Dance",
+        "Wrath Weaver",
+        "Efficient Engineer",
+        "Drakkari Enchanter",
+        "Batty Terrorguard"
+      ],
+      "desc": "Use self-damage to scale",
+      "url": "https://hsreplay.net/battlegrounds/comps/13/demons-self-damage"
+    },
+    {
+      "name": "Undead - APM Undead",
+      "fr": "Morts-vivants - APM Undead",
+      "rating": "A",
+      "diff": "Hard",
+      "tribe": "UNDEAD",
+      "core": [
+        "BG25_010",
+        "BG34_692",
+        "BG33_825",
+        "BG33_823"
+      ],
+      "addon": [
+        "Brann Bronzebeard",
+        "Gorloc Gardener"
+      ],
+      "desc": "Scale undead attack with infinite gold",
+      "url": "https://hsreplay.net/battlegrounds/comps/3/undead-apm-undead"
+    },
+    {
+      "name": "Elementals - Deathrattle",
+      "fr": "Élémentaires - Râle d'agonie",
+      "rating": "A",
+      "diff": "Easy",
+      "tribe": "ELEMENTAL",
+      "core": [
+        "BG25_354",
+        "BG37_016",
+        "BG37_014",
+        "BGS_121",
+        "BGS_078"
+      ],
+      "addon": [
+        "Crafty Cookfire",
+        "Desert Duelist"
+      ],
+      "desc": "Scale elementals using deathrattles",
+      "url": "https://hsreplay.net/battlegrounds/comps/114/elementals-deathrattle"
+    },
+    {
+      "name": "Elementals - Living Azerite",
+      "fr": "Elementals - Living Azerite",
+      "rating": "A",
+      "diff": "Medium",
+      "tribe": "ELEMENTAL",
+      "core": [
+        "BG35_881",
+        "BG35_883",
+        "BG_LOE_077",
+        "BG28_707"
+      ],
+      "addon": [
+        "Sky Admiral Rogers",
+        "Wildfire Elemental",
+        "Proud Privateer",
+        "Titus Rivendare"
+      ],
+      "desc": "Buff Elementals in shop",
+      "url": "https://hsreplay.net/battlegrounds/comps/95/elementals-living-azerite"
+    },
+    {
+      "name": "Aberrations - Ooze",
+      "fr": "Aberrations - Limon",
+      "rating": "A",
+      "diff": "Medium",
+      "tribe": "ABERRATION",
+      "core": [
+        "BG37_052",
+        "BG37_512",
+        "BG37_051",
+        "BG25_354",
+        "BG37_514"
+      ],
+      "addon": [
+        "Merciless Warden",
+        "Tainted Tormentor",
+        "Sickly Ooze"
+      ],
+      "desc": "Discard oozes to buff abberation",
+      "url": "https://hsreplay.net/battlegrounds/comps/109/aberrations-ooze"
+    },
+    {
+      "name": "Undead - Overflow",
+      "fr": "Morts-vivants - Débordement",
+      "rating": "A",
+      "diff": "Medium",
+      "tribe": "UNDEAD",
+      "core": [
+        "BG30_129",
+        "BG25_354",
+        "BG37_871",
+        "BG34_694",
+        "BGS_078"
+      ],
+      "addon": [
+        "Thundering Abomination",
+        "Balinda Stonehearth"
+      ],
+      "desc": "Overflow your board to scale",
+      "url": "https://hsreplay.net/battlegrounds/comps/6/undead-overflow"
+    },
+    {
+      "name": "Menagerie",
+      "fr": "Ménagerie",
+      "rating": "A",
+      "diff": "Medium",
+      "tribe": "ALL",
+      "core": [
+        "BG_LOE_077",
+        "BG35_883",
+        "BG36_640"
+      ],
+      "addon": [
+        "Felfire Conjurer",
+        "Ribbiting Magician",
+        "Flying Monkey"
+      ],
+      "desc": "Cast targetted spells to scale all tribes",
+      "url": "https://hsreplay.net/battlegrounds/comps/98/menagerie"
+    },
+    {
+      "name": "Dragons - Dragonstorm",
+      "fr": "Dragons - Tempête draconique",
+      "rating": "B",
+      "diff": "Medium",
+      "tribe": "DRAGON",
+      "core": [
+        "BG31_301",
+        "BG37_012",
+        "BG26_ICC_901",
+        "BG32_821",
+        "BG37_011"
+      ],
+      "addon": [
+        "Ignition Specialist"
+      ],
+      "desc": "Cast Dragonstorm to buff dragons end of turn",
+      "url": "https://hsreplay.net/battlegrounds/comps/108/dragons-dragonstorm"
+    },
+    {
+      "name": "Beasts - Goldrinn",
+      "fr": "Bêtes - Goldrinn",
+      "rating": "B",
+      "diff": "Medium",
+      "tribe": "BEAST",
+      "core": [
+        "BGS_018",
+        "BG25_354",
+        "BGS_078",
+        "BG26_802",
+        "BG35_604"
+      ],
+      "addon": [
+        "Headhunter Gryphon",
+        "Sewer Rat",
+        "Manasaber"
+      ],
+      "desc": "Scale summoned beasts in combat",
+      "url": "https://hsreplay.net/battlegrounds/comps/12/beasts-goldrinn"
+    },
+    {
+      "name": "Elementals - Keyword",
+      "fr": "Élémentaires - Mot-clé",
+      "rating": "B",
+      "diff": "Easy",
+      "tribe": "ELEMENTAL",
+      "core": [
+        "BG37_888",
+        "BG37_312"
+      ],
+      "addon": [
+        "Wave Watcher",
+        "Brutal Bristlethorn",
+        "Effusive Dancer",
+        "Crafty Cookfire",
+        "Leeroy the Reckless",
+        "Wildfire Elemental",
+        "Mantid Queen"
+      ],
+      "desc": "Add keywords to scale board",
+      "url": "https://hsreplay.net/battlegrounds/comps/112/elementals-keyword"
+    },
+    {
+      "name": "Beasts - Moonbeast",
+      "fr": "Bêtes - Bête lunaire",
+      "rating": "B",
+      "diff": "Medium",
+      "tribe": "BEAST",
+      "core": [
+        "BG26_802",
+        "BG35_604",
+        "BG37_328",
+        "BG37_326",
+        "BG35_883"
+      ],
+      "addon": [
+        "Manasaber",
+        "Titus Rivendare"
+      ],
+      "desc": "Target spells to scale beasts",
+      "url": "https://hsreplay.net/battlegrounds/comps/115/beasts-moonbeast"
+    },
+    {
+      "name": "Dragons - Nether Drake",
+      "fr": "Dragons - Drake du Néant",
+      "rating": "B",
+      "diff": "Easy",
+      "tribe": "DRAGON",
+      "core": [
+        "BG26_ICC_901",
+        "BG24_003",
+        "BG31_301"
+      ],
+      "addon": [
+        "Twilight Traverser",
+        "Ignition Specialist"
+      ],
+      "desc": "Scale Dragons end of turn",
+      "url": "https://hsreplay.net/battlegrounds/comps/107/dragons-nether-drake"
+    },
+    {
+      "name": "Quilboar - Quilboars - End of Turn",
+      "fr": "Hurans - Fin de tour",
+      "rating": "B",
+      "diff": "Medium",
+      "tribe": "QUILBOAR",
+      "core": [
+        "BG35_431",
+        "BG37_312",
+        "BG23_017",
+        "BG22_403",
+        "BG26_ICC_901"
+      ],
+      "addon": [
+        "Brann Bronzebeard",
+        "Efficient Engineer",
+        "Voidtouched Geopriestess"
+      ],
+      "desc": "Put gems on all minions end of turn",
+      "url": "https://hsreplay.net/battlegrounds/comps/26/quilboar-quilboars-end-of-turn"
+    },
+    {
+      "name": "Murlocs - Squirky Scholar",
+      "fr": "Murlocs - Érudit Squirky",
+      "rating": "B",
+      "diff": "Medium",
+      "tribe": "MURLOC",
+      "core": [
+        "BG35_883",
+        "BG37_862",
+        "BG37_023",
+        "BG26_ICC_901"
+      ],
+      "addon": [
+        "Deepwater Chieftain",
+        "Efficient Engineer"
+      ],
+      "desc": "Buff a spell in hand to scale murlocs",
+      "url": "https://hsreplay.net/battlegrounds/comps/113/murlocs-squirky-scholar"
+    },
+    {
+      "name": "Pirates - APM Bounties",
+      "fr": "Pirates - APM Primes",
+      "rating": "B",
+      "diff": "Hard",
+      "tribe": "PIRATE",
+      "core": [
+        "BG33_823",
+        "BG33_826",
+        "BG_LOE_077",
+        "BG33_825"
+      ],
+      "addon": [
+        "Gunpowder Courier",
+        "Freedom Fighter",
+        "Timecap'n Hooktail"
+      ],
+      "desc": "Use infinite money to scale pirates",
+      "url": "https://hsreplay.net/battlegrounds/comps/89/pirates-apm-bounties"
+    },
+    {
+      "name": "Dragons - APM Evoker",
+      "fr": "Dragons - APM Évocateur",
+      "rating": "B",
+      "diff": "Hard",
+      "tribe": "DRAGON",
+      "core": [
+        "BG29_813",
+        "BG32_822",
+        "BG33_823",
+        "BG33_825"
+      ],
+      "addon": [
+        "Brann Bronzebeard",
+        "Amber Guardian"
+      ],
+      "desc": "Cast spells to scale dragons",
+      "url": "https://hsreplay.net/battlegrounds/comps/73/dragons-apm-evoker"
+    },
+    {
+      "name": "Eclectic Lightfang",
+      "fr": "Éclectique Lightfang",
+      "rating": "B",
+      "diff": "Easy",
+      "tribe": "ALL",
+      "core": [
+        "BG26_ICC_901",
+        "BG31_301",
+        "BG37_318"
+      ],
+      "addon": [
+        "Blade Collector",
+        "Defense Mechanism"
+      ],
+      "desc": "Scale all tribes end of turn",
+      "url": "https://hsreplay.net/battlegrounds/comps/111/eclectic-lightfang"
+    },
+    {
+      "name": "Mechs - Divine Shield",
+      "fr": "Méchas - Bouclier divin",
+      "rating": "B",
+      "diff": "Medium",
+      "tribe": "MECHANICAL",
+      "core": [
+        "BG37_173",
+        "BG35_883",
+        "BG37_182",
+        "BGS_071",
+        "BG37_178"
+      ],
+      "addon": [
+        "Hammer Hero",
+        "Divine Sparkbot",
+        "Rescue Bot"
+      ],
+      "desc": "Play spells to buff Divine Shields",
+      "url": "https://hsreplay.net/battlegrounds/comps/21/mechs-divine-shield"
+    }
+  ]
 }
