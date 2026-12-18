@@ -221,8 +221,8 @@ function schedule() {
     } catch (e) { note('Fight diagnostics error: ' + e.message); }
     delete s.fightRaw;
     if (s.isBG && !s.over) { endq.tries = 0; endq.done = false; }
-    if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; } lobby.prevBG = !!s.isBG;
-    if (lobby.tribes.length === 5) s.tribes = lobby.tribes;
+    if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; lobby.off = false; } lobby.prevBG = !!s.isBG;
+    if (lobby.tribes.length === 5 && !lobby.off) s.tribes = lobby.tribes;
     { const k = s.phase + '|' + s.turn; if (k !== phaseKey) { phaseKey = k; phaseStart = Date.now(); phaseEnd = 0; gtCand = 0; } }
     state = { ...s, diag: { ...s.diag, gameTimerOcr: gtDiag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last }, endOcr: { tries: endq.tries, done: endq.done, last: endq.last } } };
     send('state', state);
@@ -241,7 +241,7 @@ async function pollEnd() { // end-of-game banner: place, rating and rating chang
 }
 
 async function pollLobby() { // hero selection: read the 5 tribes from the banner on screen
-  if (!MAC || lobby.busy || !state || !state.isBG || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 120 || !alive()) return;
+  if (!MAC || lobby.busy || !state || !state.isBG || lobby.off || lobby.tribes.length === 5 || (state.turn || 0) > 2 || lobby.tries >= 120 || !alive()) return;
   lobby.busy = true; lobby.tries++;
   try {
     const r = await require('./lobby').read(screen.getDisplayMatching(win.getBounds()).bounds, __dirname);
@@ -436,6 +436,7 @@ app.whenReady().then(async () => {
   ipcMain.on('update-run', runUpdate);
   setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 15 * 60 * 1000);
   ipcMain.on('quit', () => app.quit());
+  ipcMain.on('retribes', () => { lobby.tribes = []; lobby.tries = 0; lobby.last = null; lobby.off = !!(state && (state.turn || 0) > 2); try { tracker.resetTribes(); } catch {} schedule(); }); // the banner is only readable while picking the hero: later, the tribes come from the tavern
   ipcMain.on('restart', () => { setTimeout(() => { app.relaunch(); app.exit(0); }, 300); });
   let di = Math.max(0, screen.getAllDisplays().findIndex(d => d.id === startDisp.id));
   globalShortcut.register('CommandOrControl+Shift+M', () => { const ds = screen.getAllDisplays(); di = (di + 1) % ds.length; win.setBounds(ds[di].bounds); try { fs.writeFileSync(dispFile, JSON.stringify({ id: ds[di].id })); } catch {} }); // the chosen screen is remembered for the next launch

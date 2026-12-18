@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('api', {
   clicked: () => ipcRenderer.send('clicked'),
   keep: v => ipcRenderer.send('keep', v),
   autohide: v => ipcRenderer.send('autohide', v),
+  retribes: () => ipcRenderer.send('retribes'),
   updCheck: () => ipcRenderer.send('update-check'),
   updRun: () => ipcRenderer.send('update-run'),
   onUpdate: cb => ipcRenderer.on('update', (_, u) => cb(u)),

@@ -129,6 +129,10 @@ class Tracker {
       if (!this.tribes.has(b.races[0])) { this.tribes.add(b.races[0]); this.tribeSrc[b.races[0]] = b.name + ' (' + this.phase + ')'; }
     }
   }
+  resetTribes() { // the player asks to detect the lobby tribes again: forget them, then relearn from what the tavern shows right now
+    this.tribes.clear(); this.tribeSrc = {};
+    for (const e of this.ents.values()) this.touch(e);
+  }
   onAttack() { this.lg('attack in ' + this.phase + (this.snap ? ' (already snapped)' : '')); if (this.phase === 'combat' && !this.snap) this.snapBoard(); }
   view(e) {
     const b = this.cards.base(e.cardId), t = e.tags;
