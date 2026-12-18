@@ -77,7 +77,7 @@ function poolBody() {
     chip('data-m', c[0], (ICO.has(c[0]) ? `<img class="ci cim" src="ico/${c[0]}.png" alt="">` : TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '') +
     (i && PAIR[cats[i - 1][0]] === c[0] ? '</span>' : '')).join('');
   let h = `<div class="chips">${catChips}</div>` +
-    `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${inGame ? '<span class="chip" data-retribes title="Detect the tribes of this lobby again (they are sometimes wrong)">🔄</span>' : ''}${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
+    `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${inGame ? `<span class="chip" data-retribes title="Detect the tribes of this lobby again (they are sometimes wrong). The count shows how many of the 5 tribes are found.">🔄 ${known ? '5/5' : tr.length + '/5'}</span>` : ''}${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
     '<div class="fsepbar"></div>';
   const vis = races.filter(r => !absent(r) && !(inGame && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
   const list = ui.cats.size ? [...(allM ? vis : []), ...races.filter(r => ui.cats.has(r) && !(allM && vis.includes(r))), ...['SPELLS', 'TWMIN', 'TWMAJ'].filter(c => ui.cats.has(c))] : [...vis, 'SPELLS'];
@@ -168,6 +168,7 @@ const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button>
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const HIST = [ // keep only the 9 latest builds, newest first
+  [152, 'Pool: the 🔄 button now shows how many of the 5 lobby tribes are found (it restarts at 0/5 and fills in as the tavern refreshes)'],
   [151, 'Comps updated from HSReplay (Dec 18): 21 comps, 2 new (Demons - Self Damage, Elementals - Living Azerite), tier and core minion changes'],
   [150, 'Updates window: a button copies the game diagnostics (the Diagnostics window itself stays hidden)'],
   [149, 'Pool: 🔄 button to detect the lobby tribes again during a game'],
@@ -176,7 +177,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [146, 'History: the final board fits on one line, and the window grows to show it when you open a game (and goes back when closed)'],
   [145, 'Timer: the +5 / -5 buttons are removed'],
   [144, 'History: an arrow on each game opens the final board you had when it ended (attack and health under each minion); only for games played from this build on'],
-  [143, 'Counters: 📋 button copies the raw tag names and values of the boosts shown'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + `<div class="hgh"><button class="chip" data-copy title="Copy the game diagnostics (to send in a note)">📋 ${isFr() ? 'Copier les diagnostics' : 'Copy diagnostics'}</button></div></div>`;
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -365,7 +365,7 @@ document.addEventListener('click', e => {
   else if (q('data-ntok')) { const b = $('#tokbox'); if (b) b.hidden = !b.hidden; re = false; }
   else if (q('data-ntoksave')) { const v = ($('#ghtok').value || '').trim(); api.setToken(v).then(() => { hasTok = !!v; $('#ghtok').value = ''; const b = $('#tokbox'); if (b) b.hidden = true; const k = $('[data-ntok]'); if (k) k.classList.toggle('on', hasTok); }); re = false; }
   else if (q('data-nclear')) { cfg.notes = ''; save(); const ta = $('#notes'); if (ta) ta.value = ''; re = false; }
-  else if (q('data-retribes')) { api.retribes(); re = false; }
+  else if ((x = q('data-retribes'))) { api.retribes(); x.textContent = '🔄 0/5'; re = false; }
   else if ((x = q('data-gex'))) { ui.gopen = ui.gopen || {}; ui.gopen[x.dataset.gex] = !ui.gopen[x.dataset.gex]; gFit = 1; }
   else if ((x = q('data-gdel'))) { cfg.games = (cfg.games || []).filter(g => String(g.t) !== x.dataset.gdel); save(); }
   else if (q('data-pre-new')) { const n = ($('#pn').value || '').trim() || ('Preset ' + (Object.keys(cfg.presets || {}).length + 1)); cfg.presets = { ...(cfg.presets || {}), [n]: snapCfg() }; save(); presetMenu(null); re = false; }

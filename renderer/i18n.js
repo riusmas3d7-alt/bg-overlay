@@ -153,6 +153,7 @@ const FRX = {
   'Pool: 🔄 button to detect the lobby tribes again during a game': 'Pool : bouton 🔄 pour detecter a nouveau les tribus de la partie pendant une partie',
   'Updates window: a button copies the game diagnostics (the Diagnostics window itself stays hidden)': 'Fenetre Mises a jour : un bouton copie les diagnostics de la partie (la fenetre Diagnostics reste cachee)',
   'Comps updated from HSReplay (Dec 18): 21 comps, 2 new (Demons - Self Damage, Elementals - Living Azerite), tier and core minion changes': 'Compos mises a jour depuis HSReplay (18 dec) : 21 compos, 2 nouvelles (Demons - Self Damage, Elementals - Living Azerite), changements de tier et de serviteurs cles',
+  'Pool: the 🔄 button now shows how many of the 5 lobby tribes are found (it restarts at 0/5 and fills in as the tavern refreshes)': 'Pool : le bouton 🔄 affiche maintenant combien des 5 tribus sont trouvees (il repart a 0/5 et se remplit a chaque rafraichissement de la taverne)',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
