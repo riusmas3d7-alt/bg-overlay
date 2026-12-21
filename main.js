@@ -162,10 +162,10 @@ function sendMy() {
 // Turn timer: a small always-on-top window shown while a Battlegrounds game is running and Hearthstone is NOT the front app.
 // The game does not expose its timer in the log, so the length is a setting (+5 / -5 buttons on the timer), counted from the start of the recruit phase.
 let frontIsGame = true, hsOnScreen = null; // hsOnScreen: is a Hearthstone window on the desktop (Space) being shown right now? null = unknown
-let timerWin = null, gameFront = true, phaseKey = '', phaseStart = Date.now(), timerSecs = 60;
+let timerWin = null, gameFront = true, phaseKey = '', phaseStart = Date.now(), timerSecs = 60, recStartOk = false, durs = {}; // durs: length (s) of the recruit phase of each round, learned from the games already played
 const timerFile = () => path.join(app.getPath('userData'), 'timer.json');
-try { const j = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); if (j.secs) timerSecs = j.secs; } catch {}
-const saveTimer = () => { try { const b = timerWin && !timerWin.isDestroyed() ? timerWin.getBounds() : {}; fs.writeFileSync(timerFile(), JSON.stringify({ secs: timerSecs, x: b.x, y: b.y })); } catch {} };
+try { const j = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); if (j.secs) timerSecs = j.secs; if (j.durs && typeof j.durs === 'object') durs = j.durs; } catch {}
+const saveTimer = () => { try { const b = timerWin && !timerWin.isDestroyed() ? timerWin.getBounds() : {}; fs.writeFileSync(timerFile(), JSON.stringify({ secs: timerSecs, durs, x: b.x, y: b.y })); } catch {} };
 function ensureTimer() {
   if (timerWin && !timerWin.isDestroyed()) return timerWin;
   let pos = {}; try { pos = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); } catch {}
@@ -178,6 +178,14 @@ function ensureTimer() {
   timerWin.loadFile(path.join(__dirname, 'timer.html')); timerWin.on('moved', saveTimer);
   return timerWin;
 }
+// Estimated length of the recruit phase of a round (used while the game timer cannot be read): what this round lasted before, else the previous round plus the same growth, else the default.
+function estSecs(round) {
+  const d0 = durs[round], d1 = durs[round - 1], d2 = durs[round - 2];
+  if (d0) return d0;
+  if (d1 && d2) return Math.max(20, Math.min(200, d1 + (d1 - d2)));
+  return d1 || timerSecs;
+}
+function learnDur(round, secs) { if (round >= 1 && secs >= 15 && secs <= 250) { durs[round] = Math.round(secs); saveTimer(); note('Recruit length learned: round ' + round + ' = ' + durs[round] + ' s'); } }
 ipcMain.on('timer-adjust', (_, d) => { timerSecs = Math.max(10, Math.min(300, timerSecs + (+d || 0))); saveTimer(); });
 // Game timer read from the screen (mac only): once two consistent readings agree, the end of the phase is known and the countdown keeps running even if the game window is hidden.
 let gtBusy = false, gtCand = 0, phaseEnd = 0, gtDiag = null;
@@ -203,7 +211,7 @@ function updateTimer() {
     w.showInactive(); w.moveTop && w.moveTop(); note('Timer shown');
   }
   const round = Math.ceil((s.turn || 1) / 2);
-  if (!w.webContents.isLoading()) w.webContents.send('tick', s.phase === 'recruit' ? { mode: 'recruit', remaining: phaseEnd ? (phaseEnd - Date.now()) / 1000 : timerSecs - (Date.now() - phaseStart) / 1000, round, secs: timerSecs, src: phaseEnd ? 'game' : 'est' } : { mode: 'combat', round });
+  if (!w.webContents.isLoading()) w.webContents.send('tick', s.phase === 'recruit' ? { mode: 'recruit', remaining: phaseEnd ? (phaseEnd - Date.now()) / 1000 : estSecs(round) - (Date.now() - phaseStart) / 1000, round, secs: phaseEnd ? timerSecs : estSecs(round), src: phaseEnd ? 'game' : 'est' } : { mode: 'combat', round });
 }
 let t;
 function schedule() {
@@ -223,7 +231,15 @@ function schedule() {
     if (s.isBG && !s.over) { endq.tries = 0; endq.done = false; }
     if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; lobby.off = false; } lobby.prevBG = !!s.isBG;
     if (lobby.tribes.length === 5 && !lobby.off) s.tribes = lobby.tribes;
-    { const k = s.phase + '|' + s.turn; if (k !== phaseKey) { phaseKey = k; phaseStart = Date.now(); phaseEnd = 0; gtCand = 0; } }
+    {
+      const k = s.phase + '|' + s.turn;
+      if (k !== phaseKey) {
+        const [pp, pt] = phaseKey.split('|'); // a recruit phase that we saw from its very start and that ended: its real length
+        if (pp === 'recruit' && s.phase !== 'recruit' && recStartOk) learnDur(Math.ceil((+pt || 1) / 2), phaseEnd ? (phaseEnd - phaseStart) / 1000 : (Date.now() - phaseStart) / 1000);
+        recStartOk = s.phase === 'recruit' && phaseKey !== '';
+        phaseKey = k; phaseStart = Date.now(); phaseEnd = 0; gtCand = 0;
+      }
+    }
     state = { ...s, diag: { ...s.diag, gameTimerOcr: gtDiag, logFile: curLog, logsDir, notes, lobbyOcr: { tries: lobby.tries, tribes: lobby.tribes, last: lobby.last }, endOcr: { tries: endq.tries, done: endq.done, last: endq.last } } };
     send('state', state);
   }, 150);
