@@ -162,9 +162,10 @@ function sendMy() {
 // Turn timer: a small always-on-top window shown while a Battlegrounds game is running and Hearthstone is NOT the front app.
 // The game does not expose its timer in the log, so the length is a setting (+5 / -5 buttons on the timer), counted from the start of the recruit phase.
 let frontIsGame = true, hsOnScreen = null; // hsOnScreen: is a Hearthstone window on the desktop (Space) being shown right now? null = unknown
+// durs below: values outside 30-125 s were learned wrongly by build 153 and are dropped on load
 let timerWin = null, gameFront = true, phaseKey = '', phaseStart = Date.now(), timerSecs = 60, recStartOk = false, durs = {}; // durs: length (s) of the recruit phase of each round, learned from the games already played
 const timerFile = () => path.join(app.getPath('userData'), 'timer.json');
-try { const j = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); if (j.secs) timerSecs = j.secs; if (j.durs && typeof j.durs === 'object') durs = j.durs; } catch {}
+try { const j = JSON.parse(fs.readFileSync(timerFile(), 'utf8')); if (j.secs) timerSecs = j.secs; if (j.durs && typeof j.durs === 'object') for (const [r, v] of Object.entries(j.durs)) if (v >= 30 && v <= 125) durs[r] = v; } catch {}
 const saveTimer = () => { try { const b = timerWin && !timerWin.isDestroyed() ? timerWin.getBounds() : {}; fs.writeFileSync(timerFile(), JSON.stringify({ secs: timerSecs, durs, x: b.x, y: b.y })); } catch {} };
 function ensureTimer() {
   if (timerWin && !timerWin.isDestroyed()) return timerWin;
@@ -179,7 +180,9 @@ function ensureTimer() {
   return timerWin;
 }
 // Estimated length of the recruit phase of a round (used while the game timer cannot be read): what this round lasted before, else the previous round plus the same growth, else the default.
+let gameTimeout = 0; // TIMEOUT tag of the local player: the game's own length of the current recruit phase (seen as 110 in round 11)
 function estSecs(round) {
+  if (gameTimeout >= 20 && gameTimeout <= 200 && round === Math.ceil(((state && state.turn) || 1) / 2)) return gameTimeout;
   const d0 = durs[round], d1 = durs[round - 1], d2 = durs[round - 2];
   if (d0) return d0;
   if (d1 && d2) return Math.max(20, Math.min(200, d1 + (d1 - d2)));
@@ -211,6 +214,7 @@ function updateTimer() {
     w.showInactive(); w.moveTop && w.moveTop(); note('Timer shown');
   }
   const round = Math.ceil((s.turn || 1) / 2);
+  gameTimeout = s.timeout || 0;
   if (!w.webContents.isLoading()) w.webContents.send('tick', s.phase === 'recruit' ? { mode: 'recruit', remaining: phaseEnd ? (phaseEnd - Date.now()) / 1000 : estSecs(round) - (Date.now() - phaseStart) / 1000, round, secs: phaseEnd ? timerSecs : estSecs(round), src: phaseEnd ? 'game' : 'est' } : { mode: 'combat', round });
 }
 let t;
@@ -235,7 +239,7 @@ function schedule() {
       const k = s.phase + '|' + s.turn;
       if (k !== phaseKey) {
         const [pp, pt] = phaseKey.split('|'); // a recruit phase that we saw from its very start and that ended: its real length
-        if (pp === 'recruit' && s.phase !== 'recruit' && recStartOk) learnDur(Math.ceil((+pt || 1) / 2), phaseEnd ? (phaseEnd - phaseStart) / 1000 : (Date.now() - phaseStart) / 1000);
+        if (pp === 'recruit' && s.phase !== 'recruit' && recStartOk) learnDur(Math.ceil((+pt || 1) / 2), gameTimeout >= 20 && gameTimeout <= 200 ? gameTimeout : phaseEnd ? (phaseEnd - phaseStart) / 1000 : (Date.now() - phaseStart) / 1000);
         recStartOk = s.phase === 'recruit' && phaseKey !== '';
         phaseKey = k; phaseStart = Date.now(); phaseEnd = 0; gtCand = 0;
       }
