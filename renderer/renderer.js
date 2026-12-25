@@ -148,7 +148,7 @@ function ctrBody() { // only the tracked boosts (boost-icons.json "show"), and o
   for (const o of kept) if (o.v == null) { const gem = GEM.test(o.tag) ? 1 : 0; ta += (o.a || 0) + gem; th_ += (o.h || 0) + gem; tn++; }
   const total = false && tn > 1 && (ta > 0 || th_ > 0) ? `<div class="ct tot" data-name="Tavern total" data-tip="Sum of all the attack/health bonuses above (Blood gem, Elemental, ...)"><span class="ic">🍺</span><span>Tavern total</span><b>+${ta}/+${th_}</b></div>` : '';
   const rows = kept.map(o => {
-    const gem = GEM.test(o.tag) && o.v == null ? 1 : 0, val = o.v != null ? (/automaton/i.test(o.label + o.tag) ? '+' + o.v * 4 + '/+' + o.v * 2 : '+' + o.v) : `+${(o.a || 0) + gem}/+${(o.h || 0) + gem}`;
+    const gem = GEM.test(o.tag) && o.v == null ? 1 : 0, val = o.v != null ? (/automaton/i.test(o.label + o.tag) ? '+' + (o.v + 1) * 4 + '/+' + (o.v + 1) * 2 : '+' + o.v) : `+${(o.a || 0) + gem}/+${(o.h || 0) + gem}`;
     return `<div class="ct" ${o.id ? `data-card="${esc(o.id)}" data-cn="${esc(o.cname || '')}"` : ''} data-name="${esc(o.label)}" data-tip="Raw tag: ${esc(o.tag)}" title="${esc('Raw tag: ' + o.tag + ' a=' + o.a + ' h=' + o.h + ' v=' + o.v)}">${o.id ? th(o.id, { name: o.label, cname: o.cname }) : `<span class="ic${/spell/i.test(o.label) ? ' ring' : ''}">${(EMO.find(e => e[0].test(o.label)) || [0, '✦'])[1]}</span>`}<span>${esc(o.label)}</span><b>${val}</b></div>`;
   });
   const em = new Map();
@@ -169,6 +169,7 @@ const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button>
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const HIST = [ // keep only the 9 latest builds, newest first
+  [158, 'Automaton boost fixed: counts the base +4/+2, then +4/+2 per upgrade'],
   [157, 'Ooze boost fixed: +12/+6 after 5 upgrades (it showed +5/+2)'],
   [156, 'Automaton boost now shows attack and health (+4/+2 per upgrade)'],
   [155, 'Ooze boost now shows both attack and health (+2/+1, +4/+2, +6/+3...)'],
@@ -177,7 +178,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [152, 'Pool: the 🔄 button now shows how many of the 5 lobby tribes are found (it restarts at 0/5 and fills in as the tavern refreshes)'],
   [151, 'Comps updated from HSReplay (Dec 18): 21 comps, 2 new (Demons - Self Damage, Elementals - Living Azerite), tier and core minion changes'],
   [150, 'Updates window: a button copies the game diagnostics (the Diagnostics window itself stays hidden)'],
-  [149, 'Pool: 🔄 button to detect the lobby tribes again during a game'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + `<div class="hgh"><button class="chip" data-copy title="Copy the game diagnostics (to send in a note)">📋 ${isFr() ? 'Copier les diagnostics' : 'Copy diagnostics'}</button></div></div>`;
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)

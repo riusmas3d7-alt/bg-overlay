@@ -159,6 +159,7 @@ const FRX = {
   'Ooze boost now shows both attack and health (+2/+1, +4/+2, +6/+3...)': 'Le bonus Limon affiche maintenant attaque et vie (+2/+1, +4/+2, +6/+3...)',
   'Automaton boost now shows attack and health (+4/+2 per upgrade)': 'Le bonus Automate affiche maintenant attaque et vie (+4/+2 par amelioration)',
   'Ooze boost fixed: +12/+6 after 5 upgrades (it showed +5/+2)': 'Bonus Limon corrige : +12/+6 apres 5 ameliorations (il affichait +5/+2)',
+  'Automaton boost fixed: counts the base +4/+2, then +4/+2 per upgrade': 'Bonus Automate corrige : compte le +4/+2 de base, puis +4/+2 par amelioration',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
   'Deity boost; Ooze tracks Growing Ooze; Notes tab; Pinned and Zones tabs removed; absent tribes always hidden in game; icons on Pool filters; tier-only list not split by tribe': 'Bonus Divinité ; Limon suit le Limon grandissant ; onglet Notes ; onglets Épinglés et Zones retirés ; tribus absentes toujours masquées en partie ; icônes sur les filtres du Pool ; liste par tier sans séparation par tribu',
