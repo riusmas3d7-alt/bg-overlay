@@ -77,7 +77,7 @@ function poolBody() {
     chip('data-m', c[0], (ICO.has(c[0]) ? `<img class="ci cim" src="ico/${c[0]}.png" alt="">` : TI[c[0]] ? `<span class="ci">${TI[c[0]]}</span>` : '') + c[1], ui.cats.has(c[0]), (tr.includes(c[0]) ? 'seen' : '') + (ui.banned.has(c[0]) ? ' ban' : ''), RC[c[0]] || '') +
     (i && PAIR[cats[i - 1][0]] === c[0] ? '</span>' : '')).join('');
   let h = `<div class="chips">${catChips}</div>` +
-    `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${inGame ? `<span class="chip" data-retribes title="Detect the tribes of this lobby again (they are sometimes wrong). The count shows how many of the 5 tribes are found.">🔄 ${known ? '5/5' : tr.length + '/5'}</span>` : ''}${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
+    `<div class="chips">${[1, 2, 3, 4, 5, 6, 7].map(t => chip('data-t2', t, tierLogo(t), tiers.has(t), 'tc')).join('')}<span class="chip mt ${cfg.myTier ? 'on' : ''}" data-mytier title="Show only the cards of my tavern tier">🍺</span>${inGame ? '<span class="chip" data-boardtribe title="Select the tribe that is the majority on my board">🎯</span>' : ''}${inGame ? `<span class="chip" data-retribes title="Detect the tribes of this lobby again (they are sometimes wrong). The count shows how many of the 5 tribes are found.">🔄 ${known ? '5/5' : tr.length + '/5'}</span>` : ''}${active ? '<span class="chip" data-clear>✕ Clear</span>' : ''}</div>` +
     '<div class="fsepbar"></div>';
   const vis = races.filter(r => !absent(r) && !(inGame && !known && ui.banned.has(r))), allM = ui.cats.has('MINIONS');
   const list = ui.cats.size ? [...(allM ? vis : []), ...races.filter(r => ui.cats.has(r) && !(allM && vis.includes(r))), ...['SPELLS', 'TWMIN', 'TWMAJ'].filter(c => ui.cats.has(c))] : [...vis, 'SPELLS'];
@@ -169,6 +169,7 @@ const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button>
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const HIST = [ // keep only the 9 latest builds, newest first
+  [159, 'Pool: new 🎯 button next to the beer selects the tribe that is the majority on your board'],
   [158, 'Automaton boost fixed: counts the base +4/+2, then +4/+2 per upgrade'],
   [157, 'Ooze boost fixed: +12/+6 after 5 upgrades (it showed +5/+2)'],
   [156, 'Automaton boost now shows attack and health (+4/+2 per upgrade)'],
@@ -177,7 +178,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [153, 'Timer: when the game clock cannot be read, the countdown now learns how long each round really lasts (from the previous rounds and games) instead of a fixed 60 s'],
   [152, 'Pool: the 🔄 button now shows how many of the 5 lobby tribes are found (it restarts at 0/5 and fills in as the tavern refreshes)'],
   [151, 'Comps updated from HSReplay (Dec 18): 21 comps, 2 new (Demons - Self Damage, Elementals - Living Azerite), tier and core minion changes'],
-  [150, 'Updates window: a button copies the game diagnostics (the Diagnostics window itself stays hidden)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + `<div class="hgh"><button class="chip" data-copy title="Copy the game diagnostics (to send in a note)">📋 ${isFr() ? 'Copier les diagnostics' : 'Copy diagnostics'}</button></div></div>`;
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -400,6 +400,11 @@ document.addEventListener('click', e => {
   else if ((x = q('data-cx'))) { ui.open[x.dataset.cx] = !(ui.open[x.dataset.cx] ?? !x.dataset.cx.startsWith('c:')); }
   else if ((x = q('data-m'))) { const v = x.dataset.m; if (ui.cats.has(v)) ui.cats.delete(v); else { ui.cats.add(v); if (v === 'TWMIN') ui.cats.delete('TWMAJ'); else if (v === 'TWMAJ') ui.cats.delete('TWMIN'); } }
   else if ((x = q('data-t2'))) { const v = +x.dataset.t2; if (myTier()) { cfg.myTier = false; save(); ui.tiers.clear(); } ui.tiers.has(v) ? ui.tiers.delete(v) : ui.tiers.add(v); }
+  else if (q('data-boardtribe')) { // 🎯 the tribe most present on my board becomes the only selected tribe
+    const n = {}; for (const rs of lastRaces) for (const r of rs) if (r !== 'ALL' && r !== 'NONE') n[r] = (n[r] || 0) + 1;
+    const best = Object.keys(n).sort((x, y) => n[y] - n[x])[0];
+    if (best) { ui.cats.clear(); ui.cats.add(best); }
+  }
   else if (q('data-mytier')) { cfg.myTier = !cfg.myTier; save(); }
   else if (q('data-clear')) { ui.cats.clear(); ui.tiers.clear(); cfg.myTier = false; save(); }
   else if ((x = q('data-ex'))) { const p = x.dataset.ex, cur = ui.open[p] ?? (S && +p === S.nextOpp); ui.open[p] = !cur; }
@@ -423,11 +428,13 @@ document.addEventListener('input', e => {
 addEventListener('resize', () => layout());
 
 const ratingTags = s => { try { const o = {}; for (const src of [s.diag && s.diag.playerTags, s.diag && s.diag.heroTags, s.diag && s.diag.gameTags]) for (const k in (src || {})) if (/RATING|MMR|SCORE/i.test(k)) o[k] = src[k]; return Object.keys(o).length ? o : undefined; } catch {} };
+let lastRaces = []; // tribes of each minion of my board, last time it could be read (the board is hidden during combat)
 let gLive = false, gRec = false, gBoard = null; // gBoard: the last board seen during the game (the final composition)
 function trackGame(s) {
   if (!s) return;
   if (s.isBG && !s.over) {
     gLive = true; gRec = false;
+    if (s.myBoard && s.myBoard.length) lastRaces = s.myBoard.map(m => m.races || []);
     const bd = s.myBoard && s.myBoard.length ? s.myBoard : s.fightRaw && s.fightRaw.mine && s.fightRaw.mine.length ? s.fightRaw.mine : null;
     if (bd) gBoard = bd.map(m => ({ id: m.id, name: m.name, a: m.atk, h: m.health, g: m.golden ? 1 : 0, t: m.tier || 0 }));
     return;
