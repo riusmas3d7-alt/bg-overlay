@@ -160,6 +160,7 @@ const FRX = {
   'Automaton boost now shows attack and health (+4/+2 per upgrade)': 'Le bonus Automate affiche maintenant attaque et vie (+4/+2 par amelioration)',
   'Ooze boost fixed: +12/+6 after 5 upgrades (it showed +5/+2)': 'Bonus Limon corrige : +12/+6 apres 5 ameliorations (il affichait +5/+2)',
   'Automaton boost fixed: counts the base +4/+2, then +4/+2 per upgrade': 'Bonus Automate corrige : compte le +4/+2 de base, puis +4/+2 par amelioration',
+  'Automaton counter shows attack and health (+n/+n) in every case, not only +n': 'Le compteur Automate affiche toujours attaque et vie (+n/+n), plus seulement +n',
   'Pool: new 🎯 button next to the beer selects the tribe that is the majority on your board': 'Pool : nouveau bouton 🎯 a cote de la biere, il selectionne la tribu majoritaire de ton board',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
