@@ -234,6 +234,7 @@ function schedule() {
     delete s.fightRaw;
     if (s.isBG && !s.over) { endq.tries = 0; endq.done = false; }
     if (s.isBG && !lobby.prevBG) { lobby.tribes = []; lobby.tries = 0; lobby.last = null; lobby.off = false; } lobby.prevBG = !!s.isBG;
+    if (lobby.tribes.length === 5 && !lobby.off && s.tribes.some(r => !lobby.tribes.includes(r))) { note('Lobby tribes read from the banner (' + lobby.tribes.join(',') + ') contradicted by the tavern (' + s.tribes.join(',') + '): banner ignored'); lobby.tribes = []; lobby.off = true; } // the tavern is reliable, the banner OCR is not
     if (lobby.tribes.length === 5 && !lobby.off) s.tribes = lobby.tribes;
     {
       const k = s.phase + '|' + s.turn;

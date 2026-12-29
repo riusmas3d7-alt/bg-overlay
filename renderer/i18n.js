@@ -158,6 +158,7 @@ const FRX = {
   'Timer: the countdown now uses the length the game itself announces for each recruit phase (fixes the wrong 130-158 s learned in build 153)': 'Timer : le decompte utilise maintenant la duree annoncee par le jeu pour chaque phase de recrutement (corrige les 130 a 158 s appris a tort en build 153)',
   'Ooze boost now shows both attack and health (+2/+1, +4/+2, +6/+3...)': 'Le bonus Limon affiche maintenant attaque et vie (+2/+1, +4/+2, +6/+3...)',
   'Automaton boost now shows attack and health (+4/+2 per upgrade)': 'Le bonus Automate affiche maintenant attaque et vie (+4/+2 par amelioration)',
+  'Pool: when the tavern shows a tribe that the hero-selection banner reading did not find, the banner reading is dropped and the tribes learned from the tavern are used': "Pool : quand la taverne montre une tribu que la lecture de la banniere de choix du heros n\'a pas trouvee, cette lecture est abandonnee et les tribus apprises dans la taverne sont utilisees",
   'Ooze boost fixed: +12/+6 after 5 upgrades (it showed +5/+2)': 'Bonus Limon corrige : +12/+6 apres 5 ameliorations (il affichait +5/+2)',
   'Automaton boost fixed: counts the base +4/+2, then +4/+2 per upgrade': 'Bonus Automate corrige : compte le +4/+2 de base, puis +4/+2 par amelioration',
   'Automaton counter shows attack and health (+n/+n) in every case, not only +n': 'Le compteur Automate affiche toujours attaque et vie (+n/+n), plus seulement +n',
