@@ -170,6 +170,7 @@ const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button>
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const HIST = [ // keep only the 9 latest builds, newest first
+  [163, 'Fix: tabs could open squeezed on the left of the screen; the layout is now recomputed when the window size changes'],
   [162, 'Fix: closing the overlay no longer triggers a looping "Object has been destroyed" error'],
   [161, 'Pool: when the tavern shows a tribe that the hero-selection banner reading did not find, the banner reading is dropped and the tribes learned from the tavern are used'],
   [160, 'Automaton counter shows attack and health (+n/+n) in every case, not only +n'],
@@ -178,7 +179,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [157, 'Ooze boost fixed: +12/+6 after 5 upgrades (it showed +5/+2)'],
   [156, 'Automaton boost now shows attack and health (+4/+2 per upgrade)'],
   [155, 'Ooze boost now shows both attack and health (+2/+1, +4/+2, +6/+3...)'],
-  [154, 'Timer: the countdown now uses the length the game itself announces for each recruit phase (fixes the wrong 130-158 s learned in build 153)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + `<div class="hgh"><button class="chip" data-copy title="Copy the game diagnostics (to send in a note)">📋 ${isFr() ? 'Copier les diagnostics' : 'Copy diagnostics'}</button></div></div>`;
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -252,7 +252,9 @@ function build() {
 }
 const isIdle = () => !(S && S.isBG && !S.over);
 let lastIdle = null;
+let lastWH = '';
 function layout() {
+  lastWH = W() + 'x' + H();
   document.documentElement.style.setProperty('--gr', String((cfg.tex ?? 100) / 100));
   const dk = $('#dk'), dg = geom('dock'); dk.hidden = !cfg.dockHide; dk.style.left = dg.x + 'px'; dk.style.top = dg.y + 'px'; dk.dataset.theme = 'void';
   for (const [id] of MODS) {
@@ -427,6 +429,7 @@ document.addEventListener('input', e => {
   else if (t.dataset.mo) { setG(t.dataset.mo, { a: t.value / 100 }); setOp($('#m-' + t.dataset.mo), t.dataset.mo, t.value / 100); }
 });
 addEventListener('resize', () => layout());
+setInterval(() => { if (W() + 'x' + H() !== lastWH && W() >= 300 && H() >= 200) layout(); }, 1000); // safety net: a missed resize event (window shown before it had its final size) left every tab squeezed on the left
 
 const ratingTags = s => { try { const o = {}; for (const src of [s.diag && s.diag.playerTags, s.diag && s.diag.heroTags, s.diag && s.diag.gameTags]) for (const k in (src || {})) if (/RATING|MMR|SCORE/i.test(k)) o[k] = src[k]; return Object.keys(o).length ? o : undefined; } catch {} };
 let lastRaces = []; // tribes of each minion of my board, last time it could be read (the board is hidden during combat)

@@ -163,6 +163,7 @@ const FRX = {
   'Automaton boost fixed: counts the base +4/+2, then +4/+2 per upgrade': 'Bonus Automate corrige : compte le +4/+2 de base, puis +4/+2 par amelioration',
   'Automaton counter shows attack and health (+n/+n) in every case, not only +n': 'Le compteur Automate affiche toujours attaque et vie (+n/+n), plus seulement +n',
   'Pool: new 🎯 button next to the beer selects the tribe that is the majority on your board': 'Pool : nouveau bouton 🎯 a cote de la biere, il selectionne la tribu majoritaire de ton board',
+  'Fix: tabs could open squeezed on the left of the screen; the layout is now recomputed when the window size changes': 'Correction : les onglets pouvaient s ouvrir serrés sur la gauche de l écran ; la disposition est maintenant recalculée quand la taille de la fenêtre change',
   'Fix: closing the overlay no longer triggers a looping "Object has been destroyed" error': 'Correction : fermer l overlay ne provoque plus l erreur en boucle "Object has been destroyed"',
   'Coucou Tristan': 'Coucou Tristan',
   'Pool filters: tribe colours, green dot removed, larger tier logos': 'Filtres du Pool : couleurs des tribus, point vert retiré, logos de tier plus grands',
