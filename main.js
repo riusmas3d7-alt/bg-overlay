@@ -332,6 +332,7 @@ app.whenReady().then(async () => {
     if (Date.now() - last < 400) return; last = Date.now();
     activateGame();
   };
+  win.on('closed', () => app.quit()); // without the overlay window nothing is left to show (the timer window alone kept the app alive)
   win.on('focus', giveBack); app.on('browser-window-focus', giveBack); app.on('activate', giveBack);
 
   // Notes -> GitHub issue without leaving the game: needs a fine-grained token (Issues: read/write on this repo only) that the user pastes once. It stays in this computer's app data, never in the repo.
@@ -388,6 +389,7 @@ app.whenReady().then(async () => {
   // Remember which app is in front (so the overlay only hands focus back if Hearthstone really was the active app).
   const { execFile } = require('child_process');
   const onFront = name => {
+    if (!win || win.isDestroyed()) return; // the overlay window was closed: the front-app probes can still answer after that
     const own = /Electron|BG Overlay/i.test(name); if (!own) front = name; note('Front app seen: ' + name);
     const timerUp = !!(timerWin && !timerWin.isDestroyed() && timerWin.isVisible()), onGame = (own && !timerUp) || /Hearthstone/i.test(name); // our own app in front while the timer shows = a click on the timer, not a return to the game
     frontIsGame = onGame; gameFront = onGame && hsOnScreen !== false; updateTimer();
@@ -397,7 +399,7 @@ app.whenReady().then(async () => {
   // Hearthstone on another desktop (Space): the app in front may still read as Hearthstone, so also ask whether one of its windows is on the screen now.
   if (MAC) { let busy = false, hsSeen = false; const JXA = "ObjC.import('CoreGraphics'); var l = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements, 0))); String(l.filter(function (w) { return w.kCGWindowOwnerName === 'Hearthstone' && w.kCGWindowLayer === 0; }).length)";
     setInterval(() => {
-      if (busy || !state || !state.isBG || state.over) return; busy = true;
+      if (busy || !win || win.isDestroyed() || !state || !state.isBG || state.over) return; busy = true;
       execFile('/usr/bin/osascript', ['-l', 'JavaScript', '-e', JXA], { timeout: 4000 }, (e, out) => {
         busy = false; const n = parseInt(String(out || '').trim(), 10);
         if (e || isNaN(n)) { note('Screen probe failed'); return; }
@@ -405,6 +407,7 @@ app.whenReady().then(async () => {
       });
     }, 1500); }
   if (MAC) setInterval(() => execFile('/usr/bin/lsappinfo', ['front'], (e, out) => {
+    if (!win || win.isDestroyed()) return;
     const asn = (out || '').trim(); if (e || !asn) return;
     execFile('/usr/bin/lsappinfo', ['info', '-only', 'name', asn], (e2, o2) => { const x = /"LSDisplayName"="([^"]*)"/.exec(o2 || ''); if (x) onFront(x[1]); });
   }), 700);
