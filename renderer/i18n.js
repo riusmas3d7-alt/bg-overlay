@@ -1,5 +1,6 @@
 // UI translations (English -> French). Cards use the game's own French data (see renderer.js); this file only covers interface text.
 const FRX = {
+  'Pool: Aberration now comes first in the tribe list (alphabetical order)': 'Pool : Aberration passe en premier dans la liste des tribus (ordre alphabétique)',
   'Timer: the +5 / -5 buttons are removed': 'Minuteur : les boutons +5 / -5 sont retirés',
   'The Fight window (combat odds) has been removed': 'La fenêtre Combat (probabilités du combat) a été retirée',
   'Pool filters: the near-black chips are replaced by translucent ones tinted with each tribe colour': 'Filtres du Pool : les boutons presque noirs sont remplacés par des boutons translucides teintés à la couleur de chaque tribu',
