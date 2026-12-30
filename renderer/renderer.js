@@ -170,6 +170,7 @@ const diagBody = () => `<button class="chip" data-copy>Copy diagnostics</button>
 const ansHtml = () => { const a = (cfg.asks || []).filter(x => x.ans || Date.now() - x.at < 864e5); return a.length ? '<div class="nans">' + (a.filter(x => x.ans).length > 1 ? '<div class="nclr" data-ansclr>🗑 Clear all answers</div>' : '') + a.map(x => `<div class="na ${x.ans ? 'got' : ''}"><div class="nq">❓ ${esc(x.q.slice(0, 160))}<span class="nx" data-ansdel="${x.n}" title="Remove">✕</span></div>${x.ans ? `<div class="nr">${esc(x.ans)}</div>` : '<div class="dim">Waiting for the answer…</div>'}</div>`).join('') + '</div>' : ''; };
 const notesBody = () => `<div class="nwrap">${ansHtml()}<textarea id="notes" spellcheck="false" placeholder="Write the changes you want here…">${esc(cfg.notes || '')}</textarea><div class="nbar" style="flex-wrap:wrap"><div id="tokbox" hidden style="flex-basis:100%;display:flex;gap:4px"><input id="ghtok" type="password" class="gd" style="flex:1;width:auto" placeholder="GitHub token (Issues: read/write, this repo only)"><button class="chip" data-ntoksave>Save</button></div><button class="chip" data-ncopy title="Copy the notes to the clipboard">Copy</button><button class="chip" data-nclear title="Delete all the notes">🗑 Clear</button><button class="chip" data-ntok title="Paste a GitHub token once to send notes without leaving the game">🔑</button><button class="chip" data-nask title="Ask Claude a question instead of requesting an update: the answer shows up here and Notes lights up">?</button><button class="chip" data-nsend title="Send the notes to Claude (opens a prefilled GitHub issue: press Submit)">📨 Send</button><span class="dim" id="ns"></span></div></div>`;
 const HIST = [ // keep only the 9 latest builds, newest first
+  [164, 'Opponent labels next to the leaderboard now show the rating (8,8 k) after the name; it was never displayed'],
   [163, 'Fix: tabs could open squeezed on the left of the screen; the layout is now recomputed when the window size changes'],
   [162, 'Fix: closing the overlay no longer triggers a looping "Object has been destroyed" error'],
   [161, 'Pool: when the tavern shows a tribe that the hero-selection banner reading did not find, the banner reading is dropped and the tribes learned from the tavern are used'],
@@ -178,7 +179,6 @@ const HIST = [ // keep only the 9 latest builds, newest first
   [158, 'Automaton boost fixed: counts the base +4/+2, then +4/+2 per upgrade'],
   [157, 'Ooze boost fixed: +12/+6 after 5 upgrades (it showed +5/+2)'],
   [156, 'Automaton boost now shows attack and health (+4/+2 per upgrade)'],
-  [155, 'Ooze boost now shows both attack and health (+2/+1, +4/+2, +6/+3...)'],
 ];
 const histBody = () => '<div class="hist">' + [0, 3, 6].map(i => HIST.slice(i, i + 3)).filter(g => g.length).map(g => `<div class="hg"><div class="hgh">${isFr() ? 'Mises à jour' : 'Updates'} v${g[g.length - 1][0]}${g.length > 1 ? ' – v' + g[0][0] : ''}</div><ul class="hl">` + g.map(([b, t]) => `<li>${esc(isFr() ? t : NOISS(t))}</li>`).join('') + '</ul></div>').join('') + `<div class="hgh"><button class="chip" data-copy title="Copy the game diagnostics (to send in a note)">📋 ${isFr() ? 'Copier les diagnostics' : 'Copy diagnostics'}</button></div></div>`;
 const gamesBody = () => { const td = new Date().toDateString(), g = (cfg.games || []).filter(x => new Date(x.t).toDateString() === td), fr = isFr(); // only today's games are listed (older ones stay stored)
@@ -348,7 +348,7 @@ function drawLabels() {
     if (h.local) return '';
     const nm = h.pname ? h.pname.replace(/#\d+$/, '') : '';
     if (!nm) return '';
-    const r = h.mmr > 10000 ? ` <i>${Math.round(h.mmr)}</i>` : '';
+    const rt = h.mmr && h.mmr.rating, r = rt ? ` <i>${(rt / 1000).toFixed(1).replace('.', ',')} k</i>` : ''; // rating as the game leaderboard tools show it: 8,8 k
     return `<div class="ol ${h.hp <= 0 ? 'dead' : ''}" style="left:${z.x * W()}px;top:${z.y * H() + i * z.step * H() - sz / 2 - 2}px">${esc(nm)}${r}</div>`;
   }).join('');
   if (box.dataset.k !== html) { box.dataset.k = html; box.innerHTML = html; }
